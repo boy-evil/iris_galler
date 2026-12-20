@@ -361,6 +361,7 @@ fun MediaThumbnail(
     targetSizePx: Int = 320,
     showVideoDuration: Boolean = true,
     showFormatBadge: Boolean = true,
+    showMotionBadge: Boolean = true,
     isFavorite: Boolean = false,
     animateGifs: Boolean = false,
     isScrubbing: Boolean = false,
@@ -514,7 +515,7 @@ fun MediaThumbnail(
                 image.isGif -> "GIF"
                 image.isSvg -> "SVG"
                 image.isPanorama -> "PANO"
-                image.isMotionPhoto -> "MOTION"
+                showMotionBadge && image.isMotionPhoto -> "MOTION"
                 isDepth -> "DEPTH"
                 isHdr || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && bitmap?.hasGainmap() == true) -> "HDR"
                 else -> null

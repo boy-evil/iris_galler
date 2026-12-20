@@ -1253,6 +1253,7 @@ internal fun GalleryScaffold(
                     cornerStyle = settings.cornerStyle,
                     gridSpacing = settings.gridSpacing,
                     showVideoDuration = settings.showVideoDurationBadge,
+                    showMotionBadge = false,
                     showFormatBadge = settings.showMediaFormatBadge,
                     selectedIds = selectedIds,
                     favorites = favorites,
