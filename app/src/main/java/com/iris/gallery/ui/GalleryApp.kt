@@ -14,12 +14,10 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -1157,14 +1155,7 @@ private fun PermissionScreen(onGrant: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(96.dp),
-            ) {
-                Image(painterResource(R.mipmap.ic_launcher_foreground), stringResource(R.string.app_name),
-                    modifier = Modifier.padding(4.dp))
-            }
+            IrisAppIcon(Modifier.size(96.dp))
             Spacer(modifier = Modifier.height(24.dp))
             Text(
                 text = stringResource(R.string.permission_title),

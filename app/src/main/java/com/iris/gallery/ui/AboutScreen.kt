@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,7 +61,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -118,18 +116,9 @@ fun AboutScreen(
                     .padding(vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
+                IrisAppIcon(
                     modifier = Modifier
                         .size(92.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(
-                                    Color(0xFF9D34F5),
-                                    Color(0xFF4F16D8)
-                                )
-                            )
-                        )
                         .clickable {
                             eggClicks++
                             activeToast?.cancel()
@@ -144,14 +133,7 @@ fun AboutScreen(
                                 activeToast = Toast.makeText(context, message, Toast.LENGTH_SHORT).apply { show() }
                             }
                         },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(id = R.mipmap.ic_launcher_foreground),
-                        contentDescription = "Iris Gallery Logo",
-                        modifier = Modifier.size(76.dp)
-                    )
-                }
+                )
 
                 Spacer(Modifier.height(14.dp))
                 Text(

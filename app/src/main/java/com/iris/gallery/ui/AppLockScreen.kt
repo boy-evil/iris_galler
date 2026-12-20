@@ -14,7 +14,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
@@ -67,7 +66,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -288,31 +286,20 @@ fun AppLockScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                // Botanical App Icon with Pulsing Halo on Unlock
                 val logoScale by animateFloatAsState(
                     targetValue = if (isUnlockedSuccess) 1.08f else 1f,
                     animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
                     label = "logoScale"
                 )
 
-                Box(
+                IrisAppIcon(
                     modifier = Modifier
                         .size(76.dp)
                         .graphicsLayer {
                             scaleX = logoScale
                             scaleY = logoScale
-                        }
-                        .clip(MaterialTheme.shapes.large)
-                        .background(if (isUnlockedSuccess) MaterialTheme.colorScheme.secondary
-                            else MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(id = R.mipmap.ic_launcher_foreground),
-                        contentDescription = stringResource(R.string.app_name),
-                        modifier = Modifier.size(60.dp)
-                    )
-                }
+                        },
+                )
 
                 Spacer(Modifier.height(14.dp))
 
