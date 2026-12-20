@@ -73,13 +73,14 @@ internal fun DuplicateReviewScreen(
         Modifier
             .fillMaxSize()
             .padding(start = startPadding, top = topPadding, end = endPadding, bottom = 0.dp),
-        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + bottomPadding),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 12.dp + bottomPadding),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Card(Modifier.fillMaxWidth()) {
+            Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+                colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.duplicates_hero_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.duplicates_hero_title), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.duplicates_hero_desc),
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     when {
@@ -92,7 +93,7 @@ internal fun DuplicateReviewScreen(
                                 TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
                             }
                         }
-                        else -> Button(onClick = onScan) { Text(if (state.hasScanned) stringResource(R.string.duplicates_scan_again) else stringResource(R.string.duplicates_scan_library)) }
+                        else -> Button(onClick = onScan, modifier = Modifier.fillMaxWidth()) { Text(if (state.hasScanned) stringResource(R.string.duplicates_scan_again) else stringResource(R.string.duplicates_scan_library)) }
                     }
                     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -116,7 +117,8 @@ internal fun DuplicateReviewScreen(
                 }
             }
             items(state.groups, key = { group -> group.items.joinToString { it.id.toString() } }) { group ->
-                Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+                colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Column(Modifier.padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp),
                             horizontalArrangement = Arrangement.SpaceBetween) {

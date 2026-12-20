@@ -52,8 +52,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -143,7 +141,7 @@ fun FolderBrowserScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            IrisTopBar(
                 title = {
                     Column {
                         Text(
@@ -181,7 +179,6 @@ fun FolderBrowserScreen(
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         },
         modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())
@@ -313,7 +310,7 @@ fun FolderBrowserScreen(
                             Card(
                                 shape = RoundedCornerShape(cornerStyle.dp.dp),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -481,7 +478,7 @@ fun FolderBrowserScreen(
                             Card(
                                 shape = RoundedCornerShape(cornerStyle.dp.dp),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()

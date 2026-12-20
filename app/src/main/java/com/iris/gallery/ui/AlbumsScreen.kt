@@ -1214,7 +1214,7 @@ fun AlbumsGrid(
                 }
             }
     ) {
-        val screenWidthDp = LocalConfiguration.current.screenWidthDp.toFloat()
+        val screenWidthDp = LocalGalleryWidth.current?.value ?: LocalConfiguration.current.screenWidthDp.toFloat()
         val density = LocalDensity.current
         val actualColumns = remember(screenWidthDp, cellSize, gridSpacing, density, startPadding, endPadding) {
             GridCalculations.calculateAlbumColumns(
@@ -1832,14 +1832,14 @@ fun AlbumsGrid(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 6.dp, start = 2.dp, end = 2.dp),
+                                    .padding(top = 9.dp, start = 4.dp, end = 4.dp),
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 if (showLabels) {
                                     Text(
                                         entry.displayName,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -2315,26 +2315,26 @@ private fun AlbumCategoryFilterRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FilterChip(
-            selected = selectedCategory == AlbumCategory.ALL,
-            onClick = { onSelect(AlbumCategory.ALL) },
-            label = { Text(stringResource(R.string.filter_all_albums)) }
+        val categories = listOf(
+            AlbumCategory.ALL to R.string.filter_all_albums,
+            AlbumCategory.CAMERA_SYSTEM to R.string.filter_camera_system,
+            AlbumCategory.APPS to R.string.filter_apps,
+            AlbumCategory.VIDEOS to R.string.filter_videos,
         )
-        FilterChip(
-            selected = selectedCategory == AlbumCategory.CAMERA_SYSTEM,
-            onClick = { onSelect(AlbumCategory.CAMERA_SYSTEM) },
-            label = { Text(stringResource(R.string.filter_camera_system)) }
-        )
-        FilterChip(
-            selected = selectedCategory == AlbumCategory.APPS,
-            onClick = { onSelect(AlbumCategory.APPS) },
-            label = { Text(stringResource(R.string.filter_apps)) }
-        )
-        FilterChip(
-            selected = selectedCategory == AlbumCategory.VIDEOS,
-            onClick = { onSelect(AlbumCategory.VIDEOS) },
-            label = { Text(stringResource(R.string.filter_videos)) }
-        )
+        categories.forEach { (category, label) ->
+            val active = selectedCategory == category
+            Surface(
+                selected = active,
+                onClick = { onSelect(category) },
+                shape = RoundedCornerShape(50),
+                color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+            ) {
+                Text(stringResource(label), Modifier.padding(horizontal = 17.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
+            }
+        }
     }
 }
 

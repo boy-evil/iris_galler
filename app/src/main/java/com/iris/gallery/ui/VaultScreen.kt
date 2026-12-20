@@ -30,8 +30,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -247,18 +245,14 @@ internal fun VaultContent(
             .fillMaxSize()
             .padding(top = topPad)
     ) {
-        TabRow(selectedTabIndex = vaultTab) {
-            Tab(
-                selected = vaultTab == 0,
-                onClick = { onVaultTabChange(0) },
-                text = { Text(stringResource(R.string.vault_tab_albums) + " (${vaultAlbums.size})") }
-            )
-            Tab(
-                selected = vaultTab == 1,
-                onClick = { onVaultTabChange(1) },
-                text = { Text(stringResource(R.string.vault_tab_all_photos) + " (${lockedMedia.size})") }
-            )
-        }
+        IrisSegments(
+            listOf(
+                stringResource(R.string.vault_tab_albums) + " (${vaultAlbums.size})",
+                stringResource(R.string.tab_media) + " (${lockedMedia.size})",
+            ),
+            vaultTab, onVaultTabChange,
+            Modifier.fillMaxWidth().padding(start = 12.dp + startPad, end = 12.dp + endPad, bottom = 6.dp),
+        )
 
         if (vaultTab == 0) {
             if (filteredVaultAlbums.isEmpty() && searchQuery.isNotBlank()) {

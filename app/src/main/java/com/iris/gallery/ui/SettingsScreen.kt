@@ -8,14 +8,13 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -55,19 +54,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.provider.DocumentsContract
 import java.io.File
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LocationOff
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
@@ -77,12 +73,8 @@ import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.outlined.ViewDay
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -91,15 +83,15 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Checkbox
+import androidx.compose.material.icons.filled.ArrowDropDown
+import com.iris.gallery.data.PhotoGridLayout
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -107,8 +99,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -116,7 +110,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -158,11 +151,9 @@ import com.iris.gallery.data.PreferredEditor
 import com.iris.gallery.data.SecureSharingMode
 import com.iris.gallery.data.SettingsPreferences
 import com.iris.gallery.data.SettingsState
-import com.iris.gallery.data.StartupTab
 import com.iris.gallery.data.SUPPORTED_LANGUAGES
 import com.iris.gallery.data.ThemeMode
 import com.iris.gallery.data.TimelineDateFormat
-import com.iris.gallery.data.ViewerHeaderStyle
 import com.iris.gallery.data.getSystemDefaultLocale
 import com.iris.gallery.ui.LanguageSelectionBottomSheet
 import com.iris.gallery.ui.setAppLanguage
@@ -214,9 +205,9 @@ fun SettingsScreen(
     var showExcludedFoldersDialog by remember { mutableStateOf(false) }
     var showSecureSharingDialog by remember { mutableStateOf(false) }
     var showSelectionPillCustomizer by remember { mutableStateOf(false) }
-    var activeCategory by remember { mutableStateOf<SettingsCategory?>(null) }
-    var isSearching by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
+    var activeCategory by rememberSaveable { mutableStateOf<SettingsCategory?>(null) }
+    var isSearching by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     val searchFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(isSearching) {
@@ -254,55 +245,18 @@ fun SettingsScreen(
             ?: SUPPORTED_LANGUAGES.first()
     }
 
+    val headerScroll = rememberHeaderScroll(activeCategory to isSearching)
+    val hub = activeCategory == null && !isSearching
     Scaffold(
+        modifier = Modifier.nestedScroll(headerScroll),
         topBar = {
-            TopAppBar(
+            IrisTopBar(
+                large = hub,
+                compact = headerScroll.compact,
                 title = {
                     if (isSearching) {
-                        OutlinedTextField(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(searchFocusRequester),
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(
-                                platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
-                            ),
-                            placeholder = {
-                                Text(
-                                    text = stringResource(R.string.search_settings_placeholder),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Outlined.Search,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            },
-                            trailingIcon = {
-                                if (searchQuery.isNotEmpty()) {
-                                    IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(
-                                            Icons.Filled.Clear,
-                                            contentDescription = stringResource(R.string.clear_search)
-                                        )
-                                    }
-                                }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(24.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                unfocusedBorderColor = Color.Transparent,
-                                focusedBorderColor = MaterialTheme.colorScheme.primary
-                            )
-                        )
+                        IrisSearchField(searchQuery, { searchQuery = it },
+                            stringResource(R.string.search_settings_placeholder), searchFocusRequester)
                     } else {
                         val headerTitleRes = when (activeCategory) {
                             SettingsCategory.APPEARANCE -> R.string.settings_section_appearance
@@ -343,7 +297,6 @@ fun SettingsScreen(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
     ) { scaffoldPadding ->
@@ -663,6 +616,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(scaffoldPadding),
+            contentAlignment = Alignment.TopCenter,
             transitionSpec = {
                 when {
                     targetState == "search" || initialState == "search" -> {
@@ -682,66 +636,68 @@ fun SettingsScreen(
         ) { viewKey ->
             if (viewKey == "hub") {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    modifier = Modifier.widthIn(max = 740.dp).fillMaxSize(),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item(key = "hub_visual") {
-                        SettingsHubGroupCard(
-                            listOf(
-                                SettingsHubEntry(Icons.Outlined.Palette, appearanceSectionTitle, hubAppearanceDesc) {
-                                    activeCategory = SettingsCategory.APPEARANCE
-                                },
-                                SettingsHubEntry(Icons.Outlined.GridView, layoutSectionTitle, hubLayoutDesc) {
-                                    activeCategory = SettingsCategory.LAYOUT
-                                },
-                                SettingsHubEntry(Icons.Outlined.ViewDay, badgesSectionTitle, hubBadgesDesc) {
-                                    activeCategory = SettingsCategory.TIMELINE_BADGES
-                                },
-                                SettingsHubEntry(Icons.Outlined.PlayCircle, viewerSectionTitle, hubViewerDesc) {
-                                    activeCategory = SettingsCategory.VIEWER
-                                },
-                            )
-                        )
+                    item(key = "display") {
+                        GroupLabel(stringResource(R.string.group_display))
+                        SettingsHubGroupCard(listOf(
+                            SettingsHubEntry(Icons.Outlined.Palette, 4, appearanceSectionTitle, hubAppearanceDesc) {
+                                activeCategory = SettingsCategory.APPEARANCE
+                            },
+                            SettingsHubEntry(Icons.Outlined.GridView, 1, layoutSectionTitle, hubLayoutDesc) {
+                                activeCategory = SettingsCategory.LAYOUT
+                            },
+                            SettingsHubEntry(Icons.Outlined.Navigation, 2, behaviorSectionTitle, hubNavBehaviorDesc) {
+                                activeCategory = SettingsCategory.NAVIGATION_BEHAVIOR
+                            },
+                        ))
                     }
-                    item(key = "hub_behavior") {
-                        SettingsHubGroupCard(
-                            listOf(
-                                SettingsHubEntry(Icons.Outlined.Navigation, behaviorSectionTitle, hubNavBehaviorDesc) {
-                                    activeCategory = SettingsCategory.NAVIGATION_BEHAVIOR
-                                },
-                                SettingsHubEntry(Icons.Outlined.Security, privacySectionTitle, hubPrivacyDesc) {
-                                    activeCategory = SettingsCategory.PRIVACY_SECURITY
-                                },
-                                SettingsHubEntry(Icons.Outlined.Notifications, memoriesSectionTitle, hubMemoriesDesc) {
-                                    activeCategory = SettingsCategory.MEMORIES
-                                },
-                            )
-                        )
+                    item(key = "playback") {
+                        GroupLabel(stringResource(R.string.group_playback))
+                        SettingsHubGroupCard(listOf(
+                            SettingsHubEntry(Icons.Outlined.PlayCircle, 5, viewerSectionTitle, hubViewerDesc) {
+                                activeCategory = SettingsCategory.VIEWER
+                            },
+                            SettingsHubEntry(Icons.Outlined.ViewDay, 1, badgesSectionTitle, hubBadgesDesc) {
+                                activeCategory = SettingsCategory.TIMELINE_BADGES
+                            },
+                            SettingsHubEntry(Icons.Outlined.Notifications, 3, memoriesSectionTitle, hubMemoriesDesc) {
+                                activeCategory = SettingsCategory.MEMORIES
+                            },
+                        ))
                     }
-                    item(key = "hub_system") {
-                        SettingsHubGroupCard(
-                            listOf(
-                                SettingsHubEntry(Icons.Outlined.CleaningServices, storageSectionTitle, hubStorageDesc) {
-                                    activeCategory = SettingsCategory.STORAGE
-                                },
-                                SettingsHubEntry(Icons.Outlined.Language, languageTitle, langLabel) {
-                                    showLanguageDialog = true
-                                },
-                                SettingsHubEntry(Icons.Outlined.Info, aboutTitle, aboutSubtitle) {
-                                    onOpenAbout()
-                                },
-                            )
-                        )
+                    item(key = "privacy") {
+                        GroupLabel(stringResource(R.string.group_privacy))
+                        SettingsHubGroupCard(listOf(
+                            SettingsHubEntry(Icons.Outlined.Security, 2, privacySectionTitle, hubPrivacyDesc) {
+                                activeCategory = SettingsCategory.PRIVACY_SECURITY
+                            },
+                            SettingsHubEntry(Icons.Outlined.CloudSync, 1, stringResource(R.string.cloud_title),
+                                stringResource(R.string.cloud_description), onOpenCloud),
+                            SettingsHubEntry(Icons.Outlined.CleaningServices, 3, storageSectionTitle, hubStorageDesc) {
+                                activeCategory = SettingsCategory.STORAGE
+                            },
+                        ))
+                    }
+                    item(key = "general") {
+                        GroupLabel(stringResource(R.string.group_general))
+                        SettingsHubGroupCard(listOf(
+                            SettingsHubEntry(Icons.Outlined.Language, 4, languageTitle, langLabel) {
+                                showLanguageDialog = true
+                            },
+                            SettingsHubEntry(Icons.Outlined.Info, 0, aboutTitle, aboutSubtitle) { onOpenAbout() },
+                        ))
                     }
                 }
             } else {
                 val isSearchView = viewKey == "search"
                 val selectedCategory = if (isSearchView) null else runCatching { SettingsCategory.valueOf(viewKey) }.getOrNull()
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    modifier = Modifier.widthIn(max = 740.dp).fillMaxSize(),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
         if (isSearchView && !hasAnyMatches) {
             item(key = "settings_empty_search") {
@@ -776,9 +732,9 @@ fun SettingsScreen(
 
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.large,
                 onClick = { showLanguageDialog = true },
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -828,30 +784,13 @@ fun SettingsScreen(
                 if (showThemeMode) {
                     add {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(themeModeTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        ThemeMode.values().forEach { mode ->
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.themeMode == mode,
-                                onClick = { preferences.setThemeMode(mode) },
-                                label = {
-                                    Text(
-                                        when (mode) {
-                                            ThemeMode.SYSTEM -> themeSystemStr
-                                            ThemeMode.LIGHT -> themeLightStr
-                                            ThemeMode.DARK -> themeDarkStr
-                                        },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
+                            Text(themeModeTitle, style = MaterialTheme.typography.titleMedium)
+                            IrisSegments(
+                                listOf(themeSystemStr, themeLightStr, themeDarkStr),
+                                settings.themeMode.ordinal,
+                                { preferences.setThemeMode(ThemeMode.entries[it]) },
+                                Modifier.fillMaxWidth(),
                             )
-                        }
-                    }
                         }
                     }
                 }
@@ -1013,21 +952,12 @@ fun SettingsScreen(
                 if (showGridLayout) {
                     add {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(gridLayoutTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(
-                                    modifier = Modifier.weight(1f),
-                                    selected = settings.photoGridLayout == com.iris.gallery.data.PhotoGridLayout.MOSAIC,
-                                    onClick = { preferences.setPhotoGridLayout(com.iris.gallery.data.PhotoGridLayout.MOSAIC) },
-                                    label = { Text(gridLayoutMosaic, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                                )
-                                FilterChip(
-                                    modifier = Modifier.weight(1f),
-                                    selected = settings.photoGridLayout == com.iris.gallery.data.PhotoGridLayout.GRID,
-                                    onClick = { preferences.setPhotoGridLayout(com.iris.gallery.data.PhotoGridLayout.GRID) },
-                                    label = { Text(gridLayoutSquare, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                                )
-                            }
+                            Text(gridLayoutTitle, style = MaterialTheme.typography.titleMedium)
+                            IrisSegments(
+                                listOf(gridLayoutMosaic, gridLayoutSquare), settings.photoGridLayout.ordinal,
+                                { preferences.setPhotoGridLayout(PhotoGridLayout.entries[it]) },
+                                Modifier.fillMaxWidth(),
+                            )
                         }
                     }
                 }
@@ -1788,8 +1718,8 @@ fun SettingsScreen(
 
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1876,99 +1806,61 @@ fun SettingsScreen(
             val behaviorBlocks = buildList<@Composable () -> Unit> {
                 if (showNavTabs) {
                     add {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(navTabsTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Text(navTabsDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.showMediaTab,
-                                onClick = {
-                                    val next = !settings.showMediaTab
-                                    preferences.setShowMediaTab(next)
-                                    if (!next && settings.startupTab == StartupTab.MEDIA) {
-                                        val fallback = when {
-                                            settings.showAlbumsTab -> StartupTab.ALBUMS
-                                            settings.showFavoritesTab -> StartupTab.FAVORITES
-                                            settings.showLibraryTab -> StartupTab.LIBRARY
-                                            else -> StartupTab.MEDIA
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(navTabsTitle, style = MaterialTheme.typography.titleMedium)
+                            Text(navTabsDesc, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val visible = settings.visibleTabs
+                            GalleryTab.entries.chunked(2).forEach { pair ->
+                                Row(Modifier.fillMaxWidth()) {
+                                    pair.forEach { item ->
+                                        val active = item.tab in visible
+                                        val enabled = !active || visible.size > 1
+                                        Row(
+                                            Modifier.weight(1f).toggleable(
+                                                active, enabled = enabled, role = Role.Checkbox,
+                                                onValueChange = { preferences.setTabVisibility(item.tab, it) },
+                                            ).padding(vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        ) {
+                                            Checkbox(checked = active, enabled = enabled, onCheckedChange = null)
+                                            Text(stringResource(item.labelRes), style = MaterialTheme.typography.bodyLarge)
                                         }
-                                        preferences.setStartupTab(fallback)
                                     }
-                                },
-                                label = { Text(tabMediaStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.showAlbumsTab,
-                                onClick = {
-                                    val next = !settings.showAlbumsTab
-                                    preferences.setShowAlbumsTab(next)
-                                    if (!next && settings.startupTab == StartupTab.ALBUMS) {
-                                        val fallback = when {
-                                            settings.showMediaTab -> StartupTab.MEDIA
-                                            settings.showFavoritesTab -> StartupTab.FAVORITES
-                                            settings.showLibraryTab -> StartupTab.LIBRARY
-                                            else -> StartupTab.MEDIA
-                                        }
-                                        preferences.setStartupTab(fallback)
-                                    }
-                                },
-                                label = { Text(tabAlbumsStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                        }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.showFavoritesTab,
-                                onClick = {
-                                    val next = !settings.showFavoritesTab
-                                    preferences.setShowFavoritesTab(next)
-                                    if (!next && settings.startupTab == StartupTab.FAVORITES) {
-                                        val fallback = when {
-                                            settings.showMediaTab -> StartupTab.MEDIA
-                                            settings.showAlbumsTab -> StartupTab.ALBUMS
-                                            settings.showLibraryTab -> StartupTab.LIBRARY
-                                            else -> StartupTab.MEDIA
-                                        }
-                                        preferences.setStartupTab(fallback)
-                                    }
-                                },
-                                label = { Text(tabFavoritesStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.showLibraryTab,
-                                onClick = {
-                                    val next = !settings.showLibraryTab
-                                    preferences.setShowLibraryTab(next)
-                                    if (!next && settings.startupTab == StartupTab.LIBRARY) {
-                                        val fallback = when {
-                                            settings.showMediaTab -> StartupTab.MEDIA
-                                            settings.showAlbumsTab -> StartupTab.ALBUMS
-                                            settings.showFavoritesTab -> StartupTab.FAVORITES
-                                            settings.showVaultTab -> StartupTab.VAULT
-                                            else -> StartupTab.MEDIA
-                                        }
-                                        preferences.setStartupTab(fallback)
-                                    }
-                                },
-                                label = { Text(tabLibraryStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                        }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                modifier = Modifier.fillMaxWidth(),
-                                selected = settings.showVaultTab,
-                                onClick = {
-                                    preferences.setShowVaultTab(!settings.showVaultTab)
-                                },
-                                label = { Text(tabVaultStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
+                                }
+                            }
                         }
                     }
+                }
+                if (showStartupTab) {
+                    add {
+                        val tabs = GalleryTab.entries.filter { it.tab in settings.visibleTabs }
+                        val current = tabs.firstOrNull { it.tab == settings.startupTab } ?: tabs.first()
+                        var expanded by remember { mutableStateOf(false) }
+                        Row(
+                            Modifier.fillMaxWidth().clickable { expanded = true }.padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(startupTabTitle, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                            Box {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(current.labelRes), color = MaterialTheme.colorScheme.primary)
+                                    Icon(Icons.Filled.ArrowDropDown, null)
+                                }
+                                DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+                                    tabs.forEach { item ->
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(item.labelRes)) },
+                                            leadingIcon = { Icon(item.icon, null) },
+                                            onClick = {
+                                                expanded = false
+                                                preferences.setStartupTab(item.tab)
+                                            },
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1985,54 +1877,24 @@ fun SettingsScreen(
                 if (showNavBarStyle) {
                     add {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(navBarStyleTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                FilterChip(
-                                    modifier = Modifier.weight(1f),
-                                    selected = settings.navBarStyle == NavBarStyle.DOCKED,
-                                    onClick = { preferences.setNavBarStyle(NavBarStyle.DOCKED) },
-                                    label = { Text(navBarDockedStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                                )
-                                FilterChip(
-                                    modifier = Modifier.weight(1f),
-                                    selected = settings.navBarStyle == NavBarStyle.FLOATING,
-                                    onClick = { preferences.setNavBarStyle(NavBarStyle.FLOATING) },
-                                    label = { Text(navBarFloatingStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                                )
-                            }
+                            Text(navBarStyleTitle, style = MaterialTheme.typography.titleMedium)
+                            IrisSegments(
+                                listOf(navBarDockedStr, navBarFloatingStr), settings.navBarStyle.ordinal,
+                                { preferences.setNavBarStyle(NavBarStyle.entries[it]) },
+                                Modifier.fillMaxWidth(),
+                            )
                         }
                     }
                 }
                 if (showNavLabelMode) {
                     add {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(navLabelModeTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                FilterChip(
-                                    modifier = Modifier.weight(1f),
-                                    selected = settings.navLabelMode == NavLabelMode.ALWAYS,
-                                    onClick = { preferences.setNavLabelMode(NavLabelMode.ALWAYS) },
-                                    label = { Text(navLabelAlwaysStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                                )
-                                FilterChip(
-                                    modifier = Modifier.weight(1f),
-                                    selected = settings.navLabelMode == NavLabelMode.SELECTED_ONLY,
-                                    onClick = { preferences.setNavLabelMode(NavLabelMode.SELECTED_ONLY) },
-                                    label = { Text(navLabelSelectedStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                                )
-                                FilterChip(
-                                    modifier = Modifier.weight(1f),
-                                    selected = settings.navLabelMode == NavLabelMode.HIDDEN,
-                                    onClick = { preferences.setNavLabelMode(NavLabelMode.HIDDEN) },
-                                    label = { Text(navLabelHiddenStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                                )
-                            }
+                            Text(navLabelModeTitle, style = MaterialTheme.typography.titleMedium)
+                            IrisSegments(
+                                listOf(navLabelAlwaysStr, navLabelSelectedStr, navLabelHiddenStr), settings.navLabelMode.ordinal,
+                                { preferences.setNavLabelMode(NavLabelMode.entries[it]) },
+                                Modifier.fillMaxWidth(),
+                            )
                         }
                     }
                 }
@@ -2145,59 +2007,6 @@ fun SettingsScreen(
                             checked = settings.showHiddenItems,
                             onCheckedChange = onToggleShowHiddenItems
                         )
-                    }
-                }
-                if (showStartupTab) {
-                    add {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(startupTabTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.startupTab == StartupTab.MEDIA,
-                                enabled = settings.showMediaTab,
-                                onClick = { preferences.setStartupTab(StartupTab.MEDIA) },
-                                label = { Text(tabMediaStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.startupTab == StartupTab.ALBUMS,
-                                enabled = settings.showAlbumsTab,
-                                onClick = { preferences.setStartupTab(StartupTab.ALBUMS) },
-                                label = { Text(tabAlbumsStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                        }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.startupTab == StartupTab.FAVORITES,
-                                enabled = settings.showFavoritesTab,
-                                onClick = { preferences.setStartupTab(StartupTab.FAVORITES) },
-                                label = { Text(tabFavoritesStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.startupTab == StartupTab.LIBRARY,
-                                enabled = settings.showLibraryTab,
-                                onClick = { preferences.setStartupTab(StartupTab.LIBRARY) },
-                                label = { Text(tabLibraryStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                        }
-                        if (settings.showVaultTab) {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    selected = settings.startupTab == StartupTab.VAULT,
-                                    enabled = settings.showVaultTab,
-                                    onClick = { preferences.setStartupTab(StartupTab.VAULT) },
-                                    label = { Text(tabVaultStr, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                                )
-                            }
-                        }
-                    }
-                        }
                     }
                 }
                 if (showPreferredEditor) {
@@ -2504,29 +2313,11 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.deleteMode == DeleteMode.TRASH,
-                                onClick = { preferences.setDeleteMode(DeleteMode.TRASH) },
-                                label = { Text(deleteModeTrash, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                            )
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.deleteMode == DeleteMode.PERMANENT,
-                                onClick = { preferences.setDeleteMode(DeleteMode.PERMANENT) },
-                                label = { Text(deleteModePerm, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                            )
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.deleteMode == DeleteMode.ALWAYS_ASK,
-                                onClick = { preferences.setDeleteMode(DeleteMode.ALWAYS_ASK) },
-                                label = { Text(deleteModeAsk, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                            )
-                        }
+                        IrisSegments(
+                            listOf(deleteModeTrash, deleteModePerm, deleteModeAsk), settings.deleteMode.ordinal,
+                            { preferences.setDeleteMode(DeleteMode.entries[it]) },
+                            Modifier.fillMaxWidth(),
+                        )
                     }
                     }
                 }
@@ -2605,12 +2396,12 @@ fun SettingsScreen(
             }
         }
 
-        if (showCloudBackup) {
+        if (isSearchView && showCloudBackup) {
             item {
                 Card(
                     onClick = onOpenCloud,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     ListItem(
@@ -2642,8 +2433,8 @@ fun SettingsScreen(
         if (showRescanMedia || showExcludedFoldersBtn || showClearCache || showResetAll) {
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2704,9 +2495,9 @@ fun SettingsScreen(
 
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.large,
                 onClick = onOpenAbout,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -3113,7 +2904,7 @@ fun ExcludedFoldersDialog(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Card(
                         shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
@@ -3149,7 +2940,7 @@ fun ExcludedFoldersDialog(
 
                     Card(
                         shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
@@ -3225,7 +3016,7 @@ fun ExcludedFoldersDialog(
                                     containerColor = if (isAlreadyExcluded)
                                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
                                     else
-                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                        MaterialTheme.colorScheme.surfaceContainer
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -3291,8 +3082,8 @@ fun ExcludedFoldersDialog(
 @Composable
 private fun SettingsSectionCard(blocks: List<@Composable () -> Unit>) {
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -3333,20 +3124,32 @@ internal fun SettingsSwitchRow(
     onCheckedChange: (Boolean) -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().toggleable(
+            value = checked, role = Role.Switch, onValueChange = onCheckedChange,
+        ).padding(vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(
+            checked = checked, onCheckedChange = null,
+            colors = androidx.compose.material3.SwitchDefaults.colors(
+                uncheckedTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.34f),
+                uncheckedBorderColor = Color.Transparent,
+                uncheckedThumbColor = Color.White,
+            ),
+            thumbContent = {},
+        )
     }
 }
 
 private data class SettingsHubEntry(
     val icon: ImageVector,
+    val tone: Int,
     val title: String,
     val subtitle: String,
     val onClick: () -> Unit,
@@ -3354,66 +3157,10 @@ private data class SettingsHubEntry(
 
 @Composable
 private fun SettingsHubGroupCard(entries: List<SettingsHubEntry>) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            entries.forEachIndexed { index, entry ->
-                if (index > 0) {
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                        modifier = Modifier.padding(start = 68.dp, end = 16.dp)
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = entry.onClick)
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = entry.icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = entry.title,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = entry.subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.ArrowForwardIos,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column {
+            entries.forEach { entry ->
+                PreferenceLink(entry.icon, entry.tone, entry.title, entry.subtitle, entry.onClick)
             }
         }
     }

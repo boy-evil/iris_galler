@@ -256,7 +256,7 @@ internal fun CloudBackupScreen(
         )
     } else Scaffold(
         topBar = {
-            TopAppBar(
+            IrisTopBar(
                 title = { Text(stringResource(R.string.cloud_title)) },
                 navigationIcon = {
                     IconButton(onClick = ::back) {
@@ -277,7 +277,7 @@ internal fun CloudBackupScreen(
         },
     ) { padding ->
         Column(
-            Modifier.padding(padding).fillMaxSize().imePadding().padding(horizontal = 16.dp),
+            Modifier.padding(padding).fillMaxSize().imePadding().padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (loading || busy) {
@@ -422,36 +422,40 @@ private fun CloudForm(
     ) {
         Text(stringResource(if (returnToStatus) R.string.cloud_status_hint else R.string.cloud_hint),
             style = MaterialTheme.typography.bodyMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Provider.entries.forEach { provider ->
-                FilterChip(
-                    selected = config.provider == provider,
-                    onClick = { if (provider != config.provider) onChange(CloudConfig(provider)) },
-                    label = { Text(if (provider == Provider.S3) "S3" else "WebDAV") }
-                )
+        IrisSegments(
+            Provider.entries.map { if (it == Provider.S3) "S3" else "WebDAV" },
+            config.provider.ordinal,
+            onSelect = { index ->
+                val provider = Provider.entries[index]
+                if (provider != config.provider) onChange(CloudConfig(provider))
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                CloudField(config.endpoint, if (config.s3) R.string.cloud_endpoint else R.string.cloud_url) {
+                    onChange(config.copy(endpoint = it.trim(), allowHttp = false))
+                }
+                if (config.endpoint.startsWith("http:", ignoreCase = true)) {
+                    CloudCheck(config.allowHttp, R.string.cloud_http) { onChange(config.copy(allowHttp = it)) }
+                }
+                if (config.s3) {
+                    CloudField(config.bucket, R.string.cloud_bucket) { onChange(config.copy(bucket = it.trim())) }
+                    CloudField(config.region, R.string.cloud_region) { onChange(config.copy(region = it.trim())) }
+                }
+                CloudField(config.user, if (config.s3) R.string.cloud_access_key else R.string.cloud_user) {
+                    onChange(config.copy(user = if (config.s3) it.trim() else it))
+                }
+                CloudField(config.password, if (config.s3) R.string.cloud_secret_key else R.string.cloud_password, true) {
+                    onChange(config.copy(password = it))
+                }
+                if (config.s3) {
+                    CloudField(config.sessionToken, R.string.cloud_session_token, true) {
+                        onChange(config.copy(sessionToken = it.trim()))
+                    }
+                    CloudCheck(config.pathStyle, R.string.cloud_path_style) { onChange(config.copy(pathStyle = it)) }
+                }
             }
-        }
-        CloudField(config.endpoint, if (config.s3) R.string.cloud_endpoint else R.string.cloud_url) {
-            onChange(config.copy(endpoint = it.trim(), allowHttp = false))
-        }
-        if (config.endpoint.startsWith("http:", ignoreCase = true)) {
-            CloudCheck(config.allowHttp, R.string.cloud_http) { onChange(config.copy(allowHttp = it)) }
-        }
-        if (config.s3) {
-            CloudField(config.bucket, R.string.cloud_bucket) { onChange(config.copy(bucket = it.trim())) }
-            CloudField(config.region, R.string.cloud_region) { onChange(config.copy(region = it.trim())) }
-        }
-        CloudField(config.user, if (config.s3) R.string.cloud_access_key else R.string.cloud_user) {
-            onChange(config.copy(user = if (config.s3) it.trim() else it))
-        }
-        CloudField(config.password, if (config.s3) R.string.cloud_secret_key else R.string.cloud_password, true) {
-            onChange(config.copy(password = it))
-        }
-        if (config.s3) {
-            CloudField(config.sessionToken, R.string.cloud_session_token, true) {
-                onChange(config.copy(sessionToken = it.trim()))
-            }
-            CloudCheck(config.pathStyle, R.string.cloud_path_style) { onChange(config.copy(pathStyle = it)) }
         }
         Button(
             onClick = onConnect, modifier = Modifier.fillMaxWidth(),
@@ -469,6 +473,12 @@ private fun CloudField(value: String, label: Int, secret: Boolean = false, onCha
     OutlinedTextField(
         value = value, onValueChange = onChange, singleLine = true, modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(label)) },
+        shape = MaterialTheme.shapes.small,
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
         keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Uri),
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None
     )

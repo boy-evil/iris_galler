@@ -9,7 +9,7 @@
     <string name="tab_photos">照片</string>
     <string name="tab_albums">相册</string>
     <string name="tab_favorites">收藏</string>
-    <string name="tab_library">媒体库</string>
+    <string name="tab_library">工具</string>
 
     <!-- Sections -->
     <string name="section_settings">设置</string>
@@ -80,9 +80,9 @@
     <string name="first_launch_lang_detected">系统默认语言</string>
 
     <!-- Permission Screen -->
-    <string name="permission_title">你的相册，尽享优雅</string>
-    <string name="permission_desc">请授予照片访问权限以浏览你的媒体库。Iris 绝不会上传或分析你的照片。</string>
-    <string name="permission_button">选择照片</string>
+    <string name="permission_title">让 Iris 访问照片和视频</string>
+    <string name="permission_desc">授权后即可在本机浏览、整理和编辑照片。只有在你设置云同步后，照片才会上传到你指定的服务器。</string>
+    <string name="permission_button">选择访问范围</string>
 
     <!-- Empty States -->
     <string name="empty_photos">未找到照片</string>
@@ -355,7 +355,7 @@
     <string name="action_edit_builtin">使用 Iris 编辑器编辑</string>
     <string name="action_edit_external">使用外部应用编辑</string>
 
-    <string name="settings_section_storage">存储与重置</string>
+    <string name="settings_section_storage">存储与备份</string>
     <string name="settings_clear_cache">清除图片与视频缩略图缓存</string>
     <string name="settings_reset_all">恢复所有设置到默认值</string>
     <string name="settings_reset_dialog_title">重置所有设置？</string>
@@ -660,8 +660,8 @@
     <string name="toast_folder_unexcluded">文件夹已恢复至画廊</string>
     <string name="no_excluded_folders">无已排除文件夹</string>
     <string name="filter_all_albums">全部</string>
-    <string name="filter_camera_system">相機與系統</string>
-    <string name="filter_apps">應用</string>
+    <string name="filter_camera_system">相机与系统</string>
+    <string name="filter_apps">应用</string>
     <string name="sort_apply_this_album_only">僅套用於此相冊</string>
     <string name="album_options_title">相册选项</string>
     <string name="folder_up">返回上一级</string>
@@ -716,7 +716,7 @@
     <string name="editor_resize_result">结果：%1$d × %2$d 像素</string>
 
     <string name="settings_navigation_tabs_title">导航标签页</string>
-    <string name="settings_navigation_tabs_desc">选择在底部导航栏中显示的标签页</string>
+    <string name="settings_navigation_tabs_desc">选择在导航栏中显示的标签页</string>
     <string name="settings_multi_stage_zoom_title">多级缩放</string>
     <string name="settings_multi_stage_zoom_desc">双击在适应屏幕、填满屏幕和 1:1 原始像素大小之间循环</string>
     <string name="format_svg">SVG</string>

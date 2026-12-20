@@ -366,7 +366,7 @@ internal fun PhotoGrid(
     val endPadding = padding.calculateEndPadding(layoutDirection)
     val topPadding = padding.calculateTopPadding()
     val bottomPadding = padding.calculateBottomPadding()
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp.toFloat()
+    val screenWidthDp = LocalGalleryWidth.current?.value ?: LocalConfiguration.current.screenWidthDp.toFloat()
     val density = LocalDensity.current
     val actualColumns = remember(screenWidthDp, cellSize, gridSpacing, density, startPadding, endPadding) {
         GridCalculations.calculatePhotoColumns(
@@ -877,16 +877,20 @@ internal fun PhotoGrid(
                                 animMod
                                     .fillMaxWidth()
                                     .then(headerClickModifier)
-                                    .padding(start = 12.dp, end = 12.dp, top = 18.dp, bottom = 8.dp),
+                                    .padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    entry.title,
-                                    Modifier.weight(1f),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    entry.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface,
                                 )
+                                if (selectedIds.isEmpty()) {
+                                    Text(
+                                        stringResource(R.string.album_items_count, entry.itemIds.size),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                                 AnimatedVisibility(selectedIds.isNotEmpty()) {
                                     Text(
                                         if (wholeDateSelected) stringResource(R.string.action_deselect_date) else stringResource(R.string.action_select_date),
@@ -1120,13 +1124,20 @@ internal fun PhotoGrid(
                                 (if (scrubberDragging) Modifier else Modifier.animateItem(fadeInSpec = null))
                                     .fillMaxWidth()
                                     .then(headerClickModifier)
-                                    .padding(start = 12.dp, end = 12.dp, top = 18.dp, bottom = 8.dp),
+                                    .padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     group.key, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
+                                    fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface,
                                 )
+                                if (selectedIds.isEmpty()) {
+                                    Text(
+                                        stringResource(R.string.album_items_count, ids.size),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                                 AnimatedVisibility(selectedIds.isNotEmpty()) {
                                     Text(
                                         if (wholeDateSelected) stringResource(R.string.action_deselect_date) else stringResource(R.string.action_select_date),

@@ -246,6 +246,28 @@ data class SettingsState(
     val autoBackupConsecutiveFailures: Int = 0,
 ) {
     val hasPin: Boolean get() = appLockPinHash.isNotEmpty()
+
+    val visibleTabs: List<StartupTab>
+        get() = buildList {
+            if (showMediaTab) add(StartupTab.MEDIA)
+            if (showAlbumsTab) add(StartupTab.ALBUMS)
+            if (showFavoritesTab) add(StartupTab.FAVORITES)
+            if (showLibraryTab) add(StartupTab.LIBRARY)
+            if (showVaultTab) add(StartupTab.VAULT)
+        }.ifEmpty { listOf(StartupTab.MEDIA) }
+
+    internal fun withTabVisibility(tab: StartupTab, visible: Boolean): SettingsState {
+        if (!visible && visibleTabs == listOf(tab)) return this
+        val changed = when (tab) {
+            StartupTab.MEDIA -> copy(showMediaTab = visible)
+            StartupTab.ALBUMS -> copy(showAlbumsTab = visible)
+            StartupTab.FAVORITES -> copy(showFavoritesTab = visible)
+            StartupTab.LIBRARY -> copy(showLibraryTab = visible)
+            StartupTab.VAULT -> copy(showVaultTab = visible)
+        }
+        val available = changed.visibleTabs
+        return if (startupTab in available) changed else changed.copy(startupTab = available.first())
+    }
 }
 
 class SettingsPreferences(context: Context) {
@@ -316,29 +338,7 @@ class SettingsPreferences(context: Context) {
     fun setMultiStageZoom(enabled: Boolean) = update { copy(multiStageZoom = enabled) }
     fun setStartupTab(tab: StartupTab) = update { copy(startupTab = tab) }
     fun setMediaFilter(filter: Int) = update { copy(mediaFilter = filter) }
-    fun setShowMediaTab(show: Boolean) = update {
-        if (!show && !showAlbumsTab && !showFavoritesTab && !showLibraryTab && !showVaultTab) this
-        else copy(showMediaTab = show)
-    }
-    fun setShowAlbumsTab(show: Boolean) = update {
-        if (!show && !showMediaTab && !showFavoritesTab && !showLibraryTab && !showVaultTab) this
-        else copy(showAlbumsTab = show)
-    }
-    fun setShowFavoritesTab(show: Boolean) = update {
-        if (!show && !showMediaTab && !showAlbumsTab && !showLibraryTab && !showVaultTab) this
-        else copy(showFavoritesTab = show)
-    }
-    fun setShowLibraryTab(show: Boolean) = update {
-        if (!show && !showMediaTab && !showAlbumsTab && !showFavoritesTab && !showVaultTab) this
-        else copy(showLibraryTab = show)
-    }
-    fun setShowVaultTab(show: Boolean) = update {
-        if (!show && !showMediaTab && !showAlbumsTab && !showFavoritesTab && !showLibraryTab) this
-        else copy(
-            showVaultTab = show,
-            startupTab = if (!show && startupTab == StartupTab.VAULT) StartupTab.MEDIA else startupTab
-        )
-    }
+    fun setTabVisibility(tab: StartupTab, visible: Boolean) = update { withTabVisibility(tab, visible) }
     fun setShowAlbumFilterChips(show: Boolean) = update { copy(showAlbumFilterChips = show) }
     fun setTiltNavIcons(tilt: Boolean) = update { copy(tiltNavIcons = tilt) }
     fun setNavBarStyle(style: NavBarStyle) = update { copy(navBarStyle = style) }

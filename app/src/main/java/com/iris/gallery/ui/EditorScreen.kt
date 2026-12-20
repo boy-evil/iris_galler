@@ -454,7 +454,7 @@ fun EditorScreen(
 
     val canvasPane: @Composable (Modifier) -> Unit = { modifier ->
         Box(
-            modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest),
+            modifier = modifier.background(Color.Black),
             contentAlignment = Alignment.Center
         ) {
             AndroidView(
@@ -518,11 +518,11 @@ fun EditorScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.5.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(28.dp), color = Color.White, strokeWidth = 2.5.dp)
                     Text(
                         stringResource(R.string.editor_preparing),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = Color.White
                     )
                 }
             }
@@ -730,8 +730,8 @@ fun EditorScreen(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        contentColor = MaterialTheme.colorScheme.onSurface
+        color = Color.Black,
+        contentColor = Color.White
     ) {
         Column(Modifier.fillMaxSize()) {
             // Compact Top Bar
@@ -882,6 +882,7 @@ fun EditorScreen(
                 canvasPane(Modifier.weight(1f).fillMaxWidth())
 
                 Surface(
+                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.fillMaxWidth()
@@ -1139,8 +1140,8 @@ private fun EditorCategoryBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(54.dp)
-            .padding(horizontal = 6.dp, vertical = 4.dp),
+            .height(66.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1148,9 +1149,9 @@ private fun EditorCategoryBar(
             val isSelected = selected == cat
             Surface(
                 onClick = { onSelect(cat) },
-                shape = RoundedCornerShape(14.dp),
-                color = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                contentColor = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                shape = MaterialTheme.shapes.medium,
+                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -1162,13 +1163,13 @@ private fun EditorCategoryBar(
                 ) {
                     Icon(
                         imageVector = icon,
-                        contentDescription = label,
-                        modifier = Modifier.size(19.dp)
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp)
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis

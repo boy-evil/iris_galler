@@ -1,6 +1,14 @@
 package com.iris.gallery.ui.theme
 
 import android.os.Build
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -13,91 +21,48 @@ import androidx.compose.ui.platform.LocalContext
 import com.iris.gallery.data.AccentColor
 import com.iris.gallery.data.ThemeMode
 
-private fun createLightPalette(primary: Color, secondary: Color, tertiary: Color) = lightColorScheme(
-    primary = primary,
-    onPrimary = Color.White,
-    primaryContainer = primary.copy(alpha = 0.15f),
-    onPrimaryContainer = primary,
-    secondary = secondary,
-    onSecondary = Color.White,
-    secondaryContainer = secondary.copy(alpha = 0.15f),
-    onSecondaryContainer = secondary,
-    tertiary = tertiary,
-    background = Color(0xFFFBF8FE),
-    surface = Color(0xFFFBF8FE),
-    surfaceVariant = Color(0xFFE7E0EC),
-    onSurface = Color(0xFF1D1B20),
-    onSurfaceVariant = Color(0xFF49454E),
+private val irisShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
-private fun createDarkPalette(primary: Color, secondary: Color, tertiary: Color, amoled: Boolean) = darkColorScheme(
-    primary = primary,
-    onPrimary = Color(0xFF381E72),
-    primaryContainer = primary.copy(alpha = 0.25f),
-    onPrimaryContainer = primary,
-    secondary = secondary,
-    onSecondary = Color(0xFF332D41),
-    secondaryContainer = secondary.copy(alpha = 0.25f),
-    onSecondaryContainer = secondary,
-    tertiary = tertiary,
-    background = if (amoled) Color.Black else Color(0xFF141218),
-    surface = if (amoled) Color.Black else Color(0xFF141218),
-    surfaceContainer = if (amoled) Color.Black else Color(0xFF1E1B24),
-    surfaceContainerLow = if (amoled) Color.Black else Color(0xFF19171D),
-    surfaceContainerLowest = if (amoled) Color.Black else Color(0xFF0F0D13),
-    surfaceContainerHigh = if (amoled) Color(0xFF161618) else Color(0xFF28252E),
-    surfaceContainerHighest = if (amoled) Color(0xFF201E26) else Color(0xFF332F39),
-    surfaceVariant = if (amoled) Color(0xFF161616) else Color(0xFF49454E),
-    onSurface = Color(0xFFE6E1E5),
-    onSurfaceVariant = Color(0xFFCAC4D0),
+private val irisType = Typography(
+    headlineLarge = TextStyle(fontSize = 34.sp, lineHeight = 42.sp, fontWeight = FontWeight.Medium),
+    headlineMedium = TextStyle(fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Medium),
+    titleLarge = TextStyle(fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium),
+    titleMedium = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
+    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 23.sp),
+    bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 21.sp),
+    bodySmall = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
+    labelLarge = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
 )
 
-private fun createMonochromeLightPalette() = lightColorScheme(
-    primary = Color(0xFF18181B),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFE4E4E7),
-    onPrimaryContainer = Color(0xFF09090B),
-    secondary = Color(0xFF3F3F46),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFF4F4F5),
-    onSecondaryContainer = Color(0xFF18181B),
-    tertiary = Color(0xFF71717A),
-    onTertiary = Color.White,
-    background = Color(0xFFFAFAFA),
-    surface = Color(0xFFFFFFFF),
-    surfaceVariant = Color(0xFFF4F4F5),
-    surfaceContainerHigh = Color(0xFFEAEAEA),
-    surfaceContainerHighest = Color(0xFFE4E4E7),
-    onSurface = Color(0xFF09090B),
-    onSurfaceVariant = Color(0xFF52525B),
-    outline = Color(0xFFD4D4D8),
-    outlineVariant = Color(0xFFE4E4E7),
-)
-
-private fun createMonochromeDarkPalette(amoled: Boolean) = darkColorScheme(
-    primary = Color(0xFFF4F4F5),
-    onPrimary = Color(0xFF09090B),
-    primaryContainer = Color(0xFF27272A),
-    onPrimaryContainer = Color(0xFFFAFAFA),
-    secondary = Color(0xFFD4D4D8),
-    onSecondary = Color(0xFF18181B),
-    secondaryContainer = if (amoled) Color(0xFF141414) else Color(0xFF202023),
-    onSecondaryContainer = Color(0xFFE4E4E7),
-    tertiary = Color(0xFFA1A1AA),
-    onTertiary = Color(0xFF09090B),
-    background = if (amoled) Color.Black else Color(0xFF09090B),
-    surface = if (amoled) Color.Black else Color(0xFF09090B),
-    surfaceContainer = if (amoled) Color.Black else Color(0xFF121215),
-    surfaceContainerLow = if (amoled) Color.Black else Color(0xFF0D0D10),
-    surfaceContainerLowest = if (amoled) Color.Black else Color(0xFF060608),
-    surfaceContainerHigh = if (amoled) Color(0xFF1C1C1F) else Color(0xFF27272A),
-    surfaceContainerHighest = if (amoled) Color(0xFF242428) else Color(0xFF323238),
-    surfaceVariant = if (amoled) Color(0xFF141414) else Color(0xFF18181B),
-    onSurface = Color(0xFFFAFAFA),
-    onSurfaceVariant = Color(0xFFA1A1AA),
-    outline = Color(0xFF3F3F46),
-    outlineVariant = Color(0xFF27272A),
-)
+private fun neutralPalette(dark: Boolean, black: Boolean) = if (dark) {
+    val canvas = if (black) Color.Black else Color(0xFF101012)
+    val card = if (black) Color(0xFF141416) else Color(0xFF1D1D20)
+    darkColorScheme(
+        background = canvas, surface = canvas, onBackground = Color(0xFFF5F5F7),
+        surfaceContainerLowest = canvas, surfaceContainerLow = card, surfaceContainer = card,
+        surfaceContainerHigh = Color(0xFF262629), surfaceContainerHighest = Color(0xFF313134),
+        surfaceVariant = Color(0xFF303034), onSurface = Color(0xFFF5F5F7),
+        onSurfaceVariant = Color(0xFFAEAFB6), outline = Color(0xFF85858C),
+        outlineVariant = Color(0xFF39393D), surfaceTint = Color.Transparent,
+    )
+} else {
+    val canvas = Color(0xFFF6F6F8)
+    lightColorScheme(
+        background = canvas, surface = canvas, onBackground = Color(0xFF161619),
+        surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White,
+        surfaceContainer = Color.White, surfaceContainerHigh = Color.White,
+        surfaceContainerHighest = Color(0xFFEAEAEF), surfaceVariant = Color(0xFFECECF0),
+        onSurface = Color(0xFF161619), onSurfaceVariant = Color(0xFF676871),
+        outline = Color(0xFF888991), outlineVariant = Color(0xFFE4E4E9),
+        surfaceTint = Color.Transparent,
+    )
+}
 
 @Composable
 fun IrisTheme(
@@ -114,35 +79,36 @@ fun IrisTheme(
         ThemeMode.DARK -> true
     }
 
-    val colors = if (accentColor == AccentColor.MONOCHROME) {
-        if (isDark) createMonochromeDarkPalette(amoledBlack) else createMonochromeLightPalette()
-    } else if (accentColor == AccentColor.MATERIAL_YOU && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val dynamicScheme = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        if (isDark && amoledBlack) {
-            dynamicScheme.copy(
-                background = Color.Black,
-                surface = Color.Black,
-                surfaceContainer = Color.Black,
-                surfaceContainerLow = Color.Black,
-                surfaceContainerLowest = Color.Black,
-                surfaceVariant = Color(0xFF141414)
-            )
-        } else dynamicScheme
+    val base = neutralPalette(isDark, amoledBlack)
+    val colors = if (accentColor == AccentColor.MATERIAL_YOU && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val dynamic = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        base.copy(
+            primary = dynamic.primary, onPrimary = dynamic.onPrimary,
+            primaryContainer = dynamic.primaryContainer, onPrimaryContainer = dynamic.onPrimaryContainer,
+            secondary = dynamic.secondary, onSecondary = dynamic.onSecondary,
+            secondaryContainer = dynamic.secondaryContainer, onSecondaryContainer = dynamic.onSecondaryContainer,
+            tertiary = dynamic.tertiary, onTertiary = dynamic.onTertiary,
+            tertiaryContainer = dynamic.tertiaryContainer, onTertiaryContainer = dynamic.onTertiaryContainer,
+            inversePrimary = dynamic.inversePrimary,
+        )
     } else {
-        val (primary, secondary, tertiary) = when (accentColor) {
-            AccentColor.IRIS -> Triple(Color(0xFF8A4AF3), Color(0xFF6C5CE7), Color(0xFFD0BCFF))
-            AccentColor.LAPIS_MESOPOTAMIA -> Triple(Color(0xFF1976D2), Color(0xFF0288D1), Color(0xFFFFD700))
-            AccentColor.EMERALD -> Triple(Color(0xFF00897B), Color(0xFF26A69A), Color(0xFF80CBC4))
-            AccentColor.ISHTAR_AMBER -> Triple(Color(0xFFF57C00), Color(0xFFFFA726), Color(0xFFFFD54F))
-            AccentColor.ROSE -> Triple(Color(0xFFD81B60), Color(0xFFEC407A), Color(0xFFFF80AB))
-            AccentColor.MATERIAL_YOU, AccentColor.MONOCHROME -> Triple(Color(0xFF8A4AF3), Color(0xFF6C5CE7), Color(0xFFD0BCFF))
+        val accent = when (accentColor) {
+            AccentColor.IRIS -> Color(0xFF7442DF)
+            AccentColor.MATERIAL_YOU, AccentColor.LAPIS_MESOPOTAMIA -> Color(0xFF0866E9)
+            AccentColor.EMERALD -> Color(0xFF00796A)
+            AccentColor.ISHTAR_AMBER -> Color(0xFFBA5400)
+            AccentColor.ROSE -> Color(0xFFCA175C)
+            AccentColor.MONOCHROME -> base.onSurface
         }
-
-        if (isDark) {
-            createDarkPalette(primary, secondary, tertiary, amoledBlack)
-        } else {
-            createLightPalette(primary, secondary, tertiary)
-        }
+        val primary = if (isDark) lerp(accent, Color.White, 0.46f) else accent
+        val container = lerp(base.surfaceContainer, primary, if (isDark) 0.18f else 0.11f)
+        val ink = if (isDark) Color.Black else Color.White
+        base.copy(
+            primary = primary, onPrimary = ink, primaryContainer = container, onPrimaryContainer = primary,
+            secondary = primary, onSecondary = ink, secondaryContainer = container, onSecondaryContainer = primary,
+            tertiary = primary, onTertiary = ink, tertiaryContainer = container, onTertiaryContainer = primary,
+            inversePrimary = if (isDark) accent else lerp(primary, Color.White, 0.55f),
+        )
     }
 
     val view = androidx.compose.ui.platform.LocalView.current
@@ -157,5 +123,5 @@ fun IrisTheme(
         }
     }
 
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = colors, shapes = irisShapes, typography = irisType, content = content)
 }

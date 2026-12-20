@@ -346,6 +346,8 @@ internal fun PhotoViewer(
         window?.let { WindowCompat.getInsetsController(it, it.decorView) }
     }
     DisposableEffect(insetsController, activity) {
+        val lightStatus = insetsController?.isAppearanceLightStatusBars ?: false
+        val lightNavigation = insetsController?.isAppearanceLightNavigationBars ?: false
         insetsController?.apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -363,6 +365,8 @@ internal fun PhotoViewer(
                 }
             }
             insetsController?.apply {
+                isAppearanceLightStatusBars = lightStatus
+                isAppearanceLightNavigationBars = lightNavigation
                 systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
                 show(WindowInsetsCompat.Type.systemBars())
             }
@@ -1639,13 +1643,12 @@ internal fun PhotoViewer(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
-                shape = RoundedCornerShape(32.dp),
-                tonalElevation = 8.dp,
+                color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f),
+                shape = MaterialTheme.shapes.extraLarge,
             ) {
               val isFav = current.id in favorites || (current.pairedRaw != null && current.pairedRaw.id in favorites)
               val favScale by animateFloatAsState(
-                  targetValue = if (isFav) 1.25f else 1.0f,
+                  targetValue = if (isFav) 1.12f else 1.0f,
                   animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
                   label = "fav_scale"
               )
@@ -1694,6 +1697,13 @@ internal fun PhotoViewer(
                             doShareList(listOf(activeMedia))
                         }
                     }
+                    ViewerIconButton(
+                        icon = Icons.Outlined.Edit,
+                        label = stringResource(R.string.action_edit),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        handleEditClick(activeMedia)
+                    }
                     if (current.id > 0) {
                         ViewerIconButton(
                             icon = if (isFav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
@@ -1710,13 +1720,6 @@ internal fun PhotoViewer(
                                 onToggleFavorite(current.id)
                             }
                         }
-                    }
-                    ViewerIconButton(
-                        icon = Icons.Outlined.Edit,
-                        label = stringResource(R.string.action_edit),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        handleEditClick(activeMedia)
                     }
                     if (isLocked) {
                         ViewerIconButton(
@@ -2399,14 +2402,18 @@ private fun ViewerIconButton(
     badgeColor: Color = MaterialTheme.colorScheme.primary,
     onClick: () -> Unit
 ) {
-    IconButton(
-        onClick = onClick,
-        modifier = modifier.height(48.dp)
+    val showLabel = !wideGalleryWindow()
+    Column(
+        modifier = modifier.clip(MaterialTheme.shapes.medium).clickable(
+            role = androidx.compose.ui.semantics.Role.Button, onClick = onClick,
+        ).padding(vertical = if (showLabel) 7.dp else 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
-                contentDescription = label,
+                contentDescription = if (showLabel) null else label,
                 tint = tint,
                 modifier = Modifier
                     .size(24.dp)
@@ -2420,6 +2427,10 @@ private fun ViewerIconButton(
                         .background(badgeColor, CircleShape)
                 )
             }
+        }
+        if (showLabel) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = tint,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

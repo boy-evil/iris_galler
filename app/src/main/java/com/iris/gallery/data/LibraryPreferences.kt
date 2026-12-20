@@ -19,16 +19,20 @@ data class AlbumGroup(
 )
 
 internal val DEFAULT_LIBRARY_ORDER = listOf(
-    "memories",
-    "duplicates",
-    "locked",
-    "trash",
-    "editor",
-    "formats",
-    "folder_view",
-    "excluded_folders",
-    "rescan"
+    "memories", "editor",
+    "folder_view", "formats",
+    "locked", "trash", "duplicates",
+    "excluded_folders", "rescan",
 )
+
+// Old versions wrote the default order even when only a favorite changed.
+private val legacyLibraryOrder = listOf(
+    "memories", "duplicates", "locked", "trash", "editor", "formats",
+    "folder_view", "excluded_folders", "rescan",
+)
+
+internal fun readLibraryOrder(saved: List<String>): List<String> =
+    if (saved == legacyLibraryOrder) DEFAULT_LIBRARY_ORDER else normalizeLibraryOrder(saved)
 
 internal fun normalizeLibraryOrder(saved: List<String>): List<String> {
     val validSaved = saved.filter { it in DEFAULT_LIBRARY_ORDER }.distinct()
@@ -279,7 +283,7 @@ class LibraryPreferences(context: Context) {
             if (album != null && media != null) album to media else null
         }.toMap(),
         albumOrder = prefs.getString("album_order", "").orEmpty().split(',').mapNotNull(String::toLongOrNull),
-        libraryOrder = normalizeLibraryOrder(
+        libraryOrder = readLibraryOrder(
             prefs.getString("library_order", "").orEmpty().split(',').filter(String::isNotBlank)
         ),
         albumSort = runCatching { AlbumSort.valueOf(prefs.getString("album_sort", null).orEmpty()) }

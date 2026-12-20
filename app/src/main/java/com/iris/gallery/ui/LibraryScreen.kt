@@ -2,18 +2,23 @@ package com.iris.gallery.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -25,10 +30,10 @@ import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,10 +41,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.iris.gallery.R
 import com.iris.gallery.data.DEFAULT_LIBRARY_ORDER
 import com.iris.gallery.data.normalizeLibraryOrder
@@ -81,103 +85,134 @@ fun LibraryScreen(
     val entriesByKey = entries.associateBy { it.key }
     val orderedKeys = remember(order) { normalizeLibraryOrder(order) }
 
-    LazyColumn(
-        Modifier
-            .fillMaxSize()
-            .padding(start = startPadding, top = topPadding, end = endPadding, bottom = 0.dp),
-        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + bottomPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    val grouped = orderedKeys == DEFAULT_LIBRARY_ORDER && !isEditingOrder
+    val headings = mapOf(
+        2 to R.string.group_browse,
+        4 to R.string.group_organize,
+        7 to R.string.group_maintenance,
+    )
+    Box(
+        Modifier.fillMaxSize().padding(start = startPadding, top = topPadding, end = endPadding),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        item(key = "library_header") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    stringResource(R.string.library_header),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                if (isEditingOrder && orderedKeys != DEFAULT_LIBRARY_ORDER) {
-                    TextButton(onClick = { onOrderChanged(DEFAULT_LIBRARY_ORDER) }) {
-                        Text(stringResource(R.string.library_reset_order))
+        LazyColumn(
+            Modifier.widthIn(max = 720.dp).fillMaxSize(),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp + bottomPadding),
+        ) {
+            if (!isEditingOrder) {
+                item(key = "shortcuts", contentType = "shortcuts") {
+                    Row(
+                        Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                            .height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        orderedKeys.take(2).forEach { key ->
+                            val entry = entriesByKey.getValue(key)
+                            Surface(
+                                onClick = { onOpen(key) },
+                                shape = MaterialTheme.shapes.large,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            ) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    MenuGlyph(entry.icon, toneFor(key))
+                                    Text(entry.title, style = MaterialTheme.typography.titleMedium)
+                                    Text(entry.subtitle, style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                item(key = "reset") {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(enabled = orderedKeys != DEFAULT_LIBRARY_ORDER,
+                            onClick = { onOrderChanged(DEFAULT_LIBRARY_ORDER) }) {
+                            Text(stringResource(R.string.library_reset_order))
+                        }
                     }
                 }
             }
-        }
-        itemsIndexed(orderedKeys, key = { _, key -> key }) { index, key ->
-            val entry = entriesByKey[key] ?: return@itemsIndexed
-            LibraryCard(
-                icon = entry.icon,
-                title = entry.title,
-                subtitle = entry.subtitle,
-                modifier = Modifier.animateItem(),
-                isEditingOrder = isEditingOrder,
-                canMoveUp = index > 0,
-                canMoveDown = index < orderedKeys.lastIndex,
-                onMoveUp = {
-                    val mutable = orderedKeys.toMutableList()
-                    val item = mutable.removeAt(index)
-                    mutable.add(index - 1, item)
-                    onOrderChanged(mutable)
-                },
-                onMoveDown = {
-                    val mutable = orderedKeys.toMutableList()
-                    val item = mutable.removeAt(index)
-                    mutable.add(index + 1, item)
-                    onOrderChanged(mutable)
-                },
-                onClick = { if (!isEditingOrder) onOpen(entry.key) },
-            )
+
+            val rows = if (isEditingOrder) orderedKeys else orderedKeys.drop(2)
+            itemsIndexed(rows, key = { _, key -> key }, contentType = { _, _ -> "entry" }) { index, key ->
+                val position = index + if (isEditingOrder) 0 else 2
+                val entry = entriesByKey.getValue(key)
+                val first = index == 0 || (grouped && position in headings)
+                val last = index == rows.lastIndex || (grouped && position + 1 in headings)
+                val top = if (first) 20.dp else 0.dp
+                val bottom = if (last) 20.dp else 0.dp
+                Column(Modifier.animateItem().padding(bottom = if (last) 12.dp else 0.dp)) {
+                    if (grouped) headings[position]?.let { GroupLabel(stringResource(it)) }
+                    Surface(
+                        shape = RoundedCornerShape(top, top, bottom, bottom),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                    ) {
+                        fun move(delta: Int) {
+                            val updated = orderedKeys.toMutableList()
+                            updated.add(position + delta, updated.removeAt(position))
+                            onOrderChanged(updated)
+                        }
+                        PreferenceLink(
+                            icon = entry.icon, tone = toneFor(key), title = entry.title, subtitle = entry.subtitle,
+                            onClick = if (isEditingOrder) null else ({ onOpen(key) }),
+                        ) {
+                            if (isEditingOrder) {
+                                IconButton(onClick = { move(-1) }, enabled = position > 0) {
+                                    Icon(Icons.Outlined.ArrowUpward, stringResource(R.string.action_move_up))
+                                }
+                                IconButton(onClick = { move(1) }, enabled = position < orderedKeys.lastIndex) {
+                                    Icon(Icons.Outlined.ArrowDownward, stringResource(R.string.action_move_down))
+                                }
+                            } else if (key != "rescan") {
+                                PreferenceArrow()
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
+private fun toneFor(key: String) = when (key) {
+    "memories", "locked" -> 4
+    "editor", "formats" -> 1
+    "folder_view", "duplicates" -> 3
+    "trash" -> 5
+    "rescan" -> 2
+    else -> 0
+}
+
 @Composable
-private fun LibraryCard(
+internal fun PreferenceArrow() {
+    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+        tint = MaterialTheme.colorScheme.outline)
+}
+
+@Composable
+internal fun PreferenceLink(
     icon: ImageVector,
+    tone: Int,
     title: String,
     subtitle: String,
-    modifier: Modifier = Modifier,
-    isEditingOrder: Boolean = false,
-    canMoveUp: Boolean = false,
-    canMoveDown: Boolean = false,
-    onMoveUp: () -> Unit = {},
-    onMoveDown: () -> Unit = {},
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
+    trailing: @Composable () -> Unit = { PreferenceArrow() },
 ) {
-    Card(
-        onClick = onClick,
-        enabled = !isEditingOrder,
-        modifier = modifier.fillMaxWidth(),
+    Row(
+        Modifier.fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (isEditingOrder) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = onMoveUp, enabled = canMoveUp) {
-                        Icon(Icons.Outlined.ArrowUpward, stringResource(R.string.action_move_up))
-                    }
-                    IconButton(onClick = onMoveDown, enabled = canMoveDown) {
-                        Icon(Icons.Outlined.ArrowDownward, stringResource(R.string.action_move_down))
-                    }
-                }
-            }
+        MenuGlyph(icon, tone)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        Row { trailing() }
     }
 }
