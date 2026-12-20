@@ -1,0 +1,1 @@
+Local gallery with photo editor and optional WebDAV or S3 backup
