@@ -16,10 +16,10 @@ enum class PhotoGridLayout { MOSAIC, GRID }
 enum class AlbumsViewMode { GRID, LIST }
 enum class NavBarStyle { DOCKED, FLOATING }
 enum class NavLabelMode { ALWAYS, SELECTED_ONLY, HIDDEN }
-enum class StartupTab(val pageIndex: Int) { MEDIA(0), ALBUMS(1), FAVORITES(2), LIBRARY(3), VAULT(4) }
+enum class StartupTab(val pageIndex: Int) { MEDIA(0), ALBUMS(1), FAVORITES(2), LIBRARY(3) }
 
-val DEFAULT_SELECTION_PILL_ACTIONS = listOf("share", "move", "favorite", "lock", "delete")
-val ALL_SELECTION_PILL_ACTIONS = listOf("share", "move", "copy", "favorite", "lock", "delete", "delete_permanent", "select_all")
+val DEFAULT_SELECTION_PILL_ACTIONS = listOf("share", "move", "favorite", "delete")
+val ALL_SELECTION_PILL_ACTIONS = listOf("share", "move", "copy", "favorite", "delete", "delete_permanent", "select_all")
 enum class PreferredEditor { ALWAYS_ASK, BUILT_IN, EXTERNAL }
 enum class DeleteMode { TRASH, PERMANENT, ALWAYS_ASK }
 enum class AlbumPickerSort { FOLLOW_ALBUMS, RECENT, NAME }
@@ -196,21 +196,17 @@ data class SettingsState(
     val doubleTapZoomLevel: Float = 2.5f,
     val multiStageZoom: Boolean = true,
     val startupTab: StartupTab = StartupTab.MEDIA,
-    val mediaFilter: Int = 0,
     val showMediaTab: Boolean = true,
     val showAlbumsTab: Boolean = true,
-    val showFavoritesTab: Boolean = true,
-    val showLibraryTab: Boolean = true,
-    val showVaultTab: Boolean = false,
+    val showFavoritesTab: Boolean = false,
+    val showLibraryTab: Boolean = false,
     val showAlbumFilterChips: Boolean = true,
-    val tiltNavIcons: Boolean = true,
-    val navBarStyle: NavBarStyle = NavBarStyle.DOCKED,
+    val tiltNavIcons: Boolean = false,
+    val navBarStyle: NavBarStyle = NavBarStyle.FLOATING,
     val navLabelMode: NavLabelMode = NavLabelMode.ALWAYS,
     val useFloatingSelectionToolbar: Boolean = false,
     val selectionPillActions: List<String> = DEFAULT_SELECTION_PILL_ACTIONS,
     val albumPickerSort: AlbumPickerSort = AlbumPickerSort.FOLLOW_ALBUMS,
-    val biometricLockEnabled: Boolean = true,
-    val vaultHideFromStorage: Boolean = true,
     val appLockEnabled: Boolean = false,
     val appLockPinHash: String = "",
     val appLockPinSalt: String = "",
@@ -229,10 +225,6 @@ data class SettingsState(
     val editorOverwriteOriginal: Boolean = false,
     val language: String = "",
     val firstLaunchLanguageSetupDone: Boolean = false,
-    val memoriesNotificationEnabled: Boolean = true,
-    val memoriesNotificationHour: Int = 10,
-    val memoriesNotificationMinute: Int = 0,
-    val dismissedMemoriesTip: Boolean = false,
     val secureSharingMode: SecureSharingMode = SecureSharingMode.OFF,
     val dismissedSecureSharingTip: Boolean = false,
     val autoBackupEnabled: Boolean = false,
@@ -247,13 +239,36 @@ data class SettingsState(
 ) {
     val hasPin: Boolean get() = appLockPinHash.isNotEmpty()
 
+    // Old preferences and imported backups may hide the only route to a collection.
+    internal fun withStandardLayout() = copy(
+        startupTab = StartupTab.MEDIA,
+        showMediaTab = true,
+        showAlbumsTab = true,
+        showFavoritesTab = false,
+        showLibraryTab = false,
+        tiltNavIcons = false,
+        navBarStyle = NavBarStyle.FLOATING,
+        navLabelMode = NavLabelMode.ALWAYS,
+        useFloatingSelectionToolbar = false,
+        cornerStyle = CornerStyle.ROUNDED,
+        gridSpacing = GridSpacing.STANDARD,
+        globalAlbumSearch = true,
+        showAlbumFilterChips = true,
+        showTimelineHeaders = true,
+        showVideoDurationBadge = true,
+        showMediaFormatBadge = true,
+        showAlbumCount = true,
+        showAlbumLabels = true,
+        useRelativeDates = true,
+        smartYearHiding = true,
+    )
+
     val visibleTabs: List<StartupTab>
         get() = buildList {
             if (showMediaTab) add(StartupTab.MEDIA)
             if (showAlbumsTab) add(StartupTab.ALBUMS)
             if (showFavoritesTab) add(StartupTab.FAVORITES)
             if (showLibraryTab) add(StartupTab.LIBRARY)
-            if (showVaultTab) add(StartupTab.VAULT)
         }.ifEmpty { listOf(StartupTab.MEDIA) }
 
     internal fun withTabVisibility(tab: StartupTab, visible: Boolean): SettingsState {
@@ -263,7 +278,6 @@ data class SettingsState(
             StartupTab.ALBUMS -> copy(showAlbumsTab = visible)
             StartupTab.FAVORITES -> copy(showFavoritesTab = visible)
             StartupTab.LIBRARY -> copy(showLibraryTab = visible)
-            StartupTab.VAULT -> copy(showVaultTab = visible)
         }
         val available = changed.visibleTabs
         return if (startupTab in available) changed else changed.copy(startupTab = available.first())
@@ -273,7 +287,7 @@ data class SettingsState(
 class SettingsPreferences(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("iris_gallery_settings", Context.MODE_PRIVATE)
     private val _state: MutableStateFlow<SettingsState> = synchronized(sharedLock) {
-        sharedState ?: MutableStateFlow(read()).also { sharedState = it }
+        sharedState ?: MutableStateFlow(read().withStandardLayout()).also { sharedState = it }
     }
     val state: StateFlow<SettingsState> = _state.asStateFlow()
 
@@ -297,9 +311,6 @@ class SettingsPreferences(context: Context) {
     fun setPhotoGridSize(size: Float) = update { copy(photoGridSize = size.coerceIn(36f, 340f)) }
     fun setMosaicRowSize(size: Float) = update { copy(mosaicRowSize = size.coerceIn(56f, 260f)) }
     fun setAlbumGridSize(size: Float) = update { copy(albumGridSize = size.coerceIn(48f, 450f)) }
-    fun setAlbumsViewMode(mode: AlbumsViewMode) = update { copy(albumsViewMode = mode) }
-    fun setGroupDirectSubfolders(enabled: Boolean) = update { copy(groupDirectSubfolders = enabled) }
-    fun setAlbumHierarchyDepth(depth: Int) = update { copy(albumHierarchyDepth = depth.coerceIn(0, 4)) }
     fun setGlobalAlbumSearch(enabled: Boolean) = update { copy(globalAlbumSearch = enabled) }
     fun setShowTimelineHeaders(show: Boolean) = update { copy(showTimelineHeaders = show) }
     fun setTimelineDateSource(source: TimelineDateSource) = update { copy(timelineDateSource = source) }
@@ -337,7 +348,6 @@ class SettingsPreferences(context: Context) {
     fun setDoubleTapZoomLevel(level: Float) = update { copy(doubleTapZoomLevel = level) }
     fun setMultiStageZoom(enabled: Boolean) = update { copy(multiStageZoom = enabled) }
     fun setStartupTab(tab: StartupTab) = update { copy(startupTab = tab) }
-    fun setMediaFilter(filter: Int) = update { copy(mediaFilter = filter) }
     fun setTabVisibility(tab: StartupTab, visible: Boolean) = update { withTabVisibility(tab, visible) }
     fun setShowAlbumFilterChips(show: Boolean) = update { copy(showAlbumFilterChips = show) }
     fun setTiltNavIcons(tilt: Boolean) = update { copy(tiltNavIcons = tilt) }
@@ -349,8 +359,6 @@ class SettingsPreferences(context: Context) {
         copy(selectionPillActions = if (valid.isEmpty()) DEFAULT_SELECTION_PILL_ACTIONS else valid)
     }
     fun setAlbumPickerSort(sort: AlbumPickerSort) = update { copy(albumPickerSort = sort) }
-    fun setBiometricLockEnabled(enabled: Boolean) = update { copy(biometricLockEnabled = enabled) }
-    fun setVaultHideFromStorage(enabled: Boolean) = update { copy(vaultHideFromStorage = enabled) }
     fun setAppLockEnabled(enabled: Boolean) = update { copy(appLockEnabled = enabled) }
     fun setAppLockBiometricsEnabled(enabled: Boolean) = update { copy(appLockBiometricsEnabled = enabled) }
     fun setConfirmDelete(enabled: Boolean) = update { copy(confirmDelete = enabled) }
@@ -384,9 +392,6 @@ class SettingsPreferences(context: Context) {
     fun setLastUsedVideoEditorId(id: String) = update { copy(lastUsedVideoEditorId = id) }
     fun resetPreferredVideoEditor() = update { copy(preferredVideoEditorComponent = "") }
     fun setEditorOverwriteOriginal(enabled: Boolean) = update { copy(editorOverwriteOriginal = enabled) }
-    fun setMemoriesNotificationEnabled(enabled: Boolean) = update { copy(memoriesNotificationEnabled = enabled) }
-    fun setMemoriesNotificationTime(hour: Int, minute: Int) = update { copy(memoriesNotificationHour = hour, memoriesNotificationMinute = minute) }
-    fun setDismissedMemoriesTip(dismissed: Boolean) = update { copy(dismissedMemoriesTip = dismissed) }
     fun setSecureSharingMode(mode: SecureSharingMode) = update { copy(secureSharingMode = mode) }
     fun setDismissedSecureSharingTip(dismissed: Boolean) = update { copy(dismissedSecureSharingTip = dismissed) }
     fun setAutoBackupEnabled(enabled: Boolean) = update {
@@ -554,7 +559,7 @@ class SettingsPreferences(context: Context) {
     fun restoreFromBackup(restored: SettingsState) {
         synchronized(sharedLock) {
             val current = _state.value
-            val merged = restored.copy(
+            val merged = restored.withStandardLayout().copy(
                 appLockPinHash = current.appLockPinHash,
                 appLockPinSalt = current.appLockPinSalt,
                 appLockEnabled = current.appLockEnabled,
@@ -648,17 +653,15 @@ class SettingsPreferences(context: Context) {
             doubleTapZoomLevel = prefs.getFloat("double_tap_zoom_level", 2.5f),
             multiStageZoom = prefs.getBoolean("multi_stage_zoom_v2", true),
             startupTab = runCatching { StartupTab.valueOf(startupStr.orEmpty()) }.getOrDefault(StartupTab.MEDIA),
-            mediaFilter = prefs.getInt("media_filter", if (prefs.getBoolean("photos_only", false)) 1 else 0),
             showMediaTab = prefs.getBoolean("show_media_tab", prefs.getBoolean("show_photos_tab", true)),
             showAlbumsTab = prefs.getBoolean("show_albums_tab", true),
             showFavoritesTab = prefs.getBoolean("show_favorites_tab", true),
-            showLibraryTab = prefs.getBoolean("show_library_tab", true),
-            showVaultTab = prefs.getBoolean("show_vault_tab", false),
+            showLibraryTab = prefs.getBoolean("show_library_tab", false),
             showAlbumFilterChips = prefs.getBoolean("show_album_filter_chips", true),
             tiltNavIcons = prefs.getBoolean("tilt_nav_icons", true),
             navBarStyle = runCatching {
                 NavBarStyle.valueOf(prefs.getString("nav_bar_style", null).orEmpty())
-            }.getOrDefault(NavBarStyle.DOCKED),
+            }.getOrDefault(NavBarStyle.FLOATING),
             navLabelMode = runCatching {
                 NavLabelMode.valueOf(prefs.getString("nav_label_mode", null).orEmpty())
             }.getOrDefault(NavLabelMode.ALWAYS),
@@ -670,8 +673,6 @@ class SettingsPreferences(context: Context) {
                 ?.takeIf { it.isNotEmpty() }
                 ?: DEFAULT_SELECTION_PILL_ACTIONS,
             albumPickerSort = runCatching { AlbumPickerSort.valueOf(prefs.getString("album_picker_sort", null).orEmpty()) }.getOrDefault(AlbumPickerSort.FOLLOW_ALBUMS),
-            biometricLockEnabled = prefs.getBoolean("biometric_lock_enabled", true),
-            vaultHideFromStorage = prefs.getBoolean("vault_hide_from_storage", true),
             appLockEnabled = prefs.getBoolean("app_lock_enabled", false),
             appLockPinHash = prefs.getString("app_lock_pin_hash", "").orEmpty(),
             appLockPinSalt = prefs.getString("app_lock_pin_salt", "").orEmpty(),
@@ -690,10 +691,6 @@ class SettingsPreferences(context: Context) {
             editorOverwriteOriginal = prefs.getBoolean("editor_overwrite_original", false),
             language = prefs.getString("app_language", "").orEmpty(),
             firstLaunchLanguageSetupDone = prefs.getBoolean("first_launch_lang_done", false),
-            memoriesNotificationEnabled = prefs.getBoolean("memories_notification_enabled", true),
-            memoriesNotificationHour = prefs.getInt("memories_notification_hour", 10),
-            memoriesNotificationMinute = prefs.getInt("memories_notification_minute", 0),
-            dismissedMemoriesTip = prefs.getBoolean("dismissed_memories_tip", false),
             secureSharingMode = runCatching { SecureSharingMode.valueOf(prefs.getString("secure_sharing_mode", null).orEmpty()) }.getOrDefault(SecureSharingMode.OFF),
             dismissedSecureSharingTip = prefs.getBoolean("dismissed_secure_sharing_tip", false),
             autoBackupEnabled = prefs.getBoolean("auto_backup_enabled", false),
@@ -756,12 +753,10 @@ class SettingsPreferences(context: Context) {
             .putFloat("double_tap_zoom_level", state.doubleTapZoomLevel)
             .putBoolean("multi_stage_zoom_v2", state.multiStageZoom)
             .putString("startup_tab", state.startupTab.name)
-            .putInt("media_filter", state.mediaFilter)
             .putBoolean("show_media_tab", state.showMediaTab)
             .putBoolean("show_albums_tab", state.showAlbumsTab)
             .putBoolean("show_favorites_tab", state.showFavoritesTab)
             .putBoolean("show_library_tab", state.showLibraryTab)
-            .putBoolean("show_vault_tab", state.showVaultTab)
             .putBoolean("show_album_filter_chips", state.showAlbumFilterChips)
             .putBoolean("tilt_nav_icons", state.tiltNavIcons)
             .putString("nav_bar_style", state.navBarStyle.name)
@@ -769,8 +764,6 @@ class SettingsPreferences(context: Context) {
             .putBoolean("use_floating_selection_toolbar", state.useFloatingSelectionToolbar)
             .putString("selection_pill_actions", state.selectionPillActions.joinToString(","))
             .putString("album_picker_sort", state.albumPickerSort.name)
-            .putBoolean("biometric_lock_enabled", state.biometricLockEnabled)
-            .putBoolean("vault_hide_from_storage", state.vaultHideFromStorage)
             .putBoolean("app_lock_enabled", state.appLockEnabled)
             .putString("app_lock_pin_hash", state.appLockPinHash)
             .putString("app_lock_pin_salt", state.appLockPinSalt)
@@ -789,10 +782,6 @@ class SettingsPreferences(context: Context) {
             .putBoolean("editor_overwrite_original", state.editorOverwriteOriginal)
             .putString("app_language", state.language)
             .putBoolean("first_launch_lang_done", state.firstLaunchLanguageSetupDone)
-            .putBoolean("memories_notification_enabled", state.memoriesNotificationEnabled)
-            .putInt("memories_notification_hour", state.memoriesNotificationHour)
-            .putInt("memories_notification_minute", state.memoriesNotificationMinute)
-            .putBoolean("dismissed_memories_tip", state.dismissedMemoriesTip)
             .putString("secure_sharing_mode", state.secureSharingMode.name)
             .putBoolean("dismissed_secure_sharing_tip", state.dismissedSecureSharingTip)
             .putBoolean("auto_backup_enabled", state.autoBackupEnabled)

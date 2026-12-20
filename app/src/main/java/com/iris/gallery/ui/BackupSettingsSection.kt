@@ -19,10 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Upload
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -30,15 +27,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,12 +43,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.iris.gallery.IrisPhotoWidget
-import com.iris.gallery.MemoriesNotifications
 import com.iris.gallery.R
 import com.iris.gallery.data.AutoBackupFrequency
 import com.iris.gallery.data.AutoBackupManager
@@ -65,16 +55,11 @@ import com.iris.gallery.data.BackupPreview
 import com.iris.gallery.data.BackupRestoreSummary
 import com.iris.gallery.data.SettingsPreferences
 import com.iris.gallery.data.SettingsState
-import com.iris.gallery.data.VaultBackupCrypto
-import com.iris.gallery.data.VaultBackupExportResult
-import com.iris.gallery.data.VaultBackupImportResult
-import com.iris.gallery.data.VaultWrongPasswordException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -84,16 +69,6 @@ data class BackupSettingsActions(
     val onParseBackupPreview: (String) -> Result<BackupPreview> = { Result.failure(IllegalStateException("Backup unavailable")) },
     val onImportBackupJson: suspend (String) -> Result<BackupRestoreSummary> = { Result.failure(IllegalStateException("Backup unavailable")) },
     val onRunAutoBackupNow: suspend () -> Result<String> = { Result.failure(IllegalStateException("Backup unavailable")) },
-    val vaultFileCount: Int = 0,
-    val vaultTotalBytes: Long = 0L,
-    val lockedAuthorized: Boolean = false,
-    val onRequestUnlock: () -> Unit = {},
-    val onExportVaultBackup: suspend (Uri, CharArray, (Int, Int) -> Unit) -> Result<VaultBackupExportResult> = { _, _, _ ->
-        Result.failure(IllegalStateException("Vault backup unavailable"))
-    },
-    val onImportVaultBackup: suspend (Uri, CharArray, (Int, Int) -> Unit) -> Result<VaultBackupImportResult> = { _, _, _ ->
-        Result.failure(IllegalStateException("Vault backup unavailable"))
-    },
 )
 
 private data class PendingExistingFolderBackup(
@@ -104,22 +79,13 @@ private data class PendingExistingFolderBackup(
     val preview: BackupPreview,
 )
 
-private data class VaultBackupUiProgress(
-    val isImport: Boolean,
-    val done: Int,
-    val total: Int,
-)
-
 internal class BackupSettingsController(
-    val actions: BackupSettingsActions,
     val isBusy: () -> Boolean,
     val launchExportJson: () -> Unit,
     val launchImportJson: () -> Unit,
     val launchPickFolder: () -> Unit,
     val runBackupNow: () -> Unit,
     val restoreLatestFromFolder: () -> Unit,
-    val requestExportVault: () -> Unit,
-    val launchImportVault: () -> Unit,
 )
 
 @Composable
@@ -134,85 +100,6 @@ internal fun rememberBackupSettingsController(
     var backupBusy by remember { mutableStateOf(false) }
     var pendingBackupPreview by remember { mutableStateOf<BackupPreview?>(null) }
     var pendingExistingFolderBackup by remember { mutableStateOf<PendingExistingFolderBackup?>(null) }
-    var showVaultExportPasswordDialog by remember { mutableStateOf(false) }
-    var pendingVaultExportAfterAuth by remember { mutableStateOf(false) }
-    var pendingVaultExportPassword by remember { mutableStateOf<CharArray?>(null) }
-    var pendingVaultImportUri by remember { mutableStateOf<Uri?>(null) }
-    var vaultImportPasswordError by remember { mutableStateOf<String?>(null) }
-    var vaultBackupProgress by remember { mutableStateOf<VaultBackupUiProgress?>(null) }
-
-    LaunchedEffect(actions.lockedAuthorized) {
-        if (actions.lockedAuthorized && pendingVaultExportAfterAuth) {
-            pendingVaultExportAfterAuth = false
-            showVaultExportPasswordDialog = true
-        }
-    }
-
-    val exportVaultBackupLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/octet-stream")
-    ) { uri ->
-        val pw = pendingVaultExportPassword
-        pendingVaultExportPassword = null
-        if (uri == null || pw == null) {
-            pw?.fill('\u0000')
-            return@rememberLauncherForActivityResult
-        }
-        backupBusy = true
-        vaultBackupProgress = VaultBackupUiProgress(isImport = false, done = 0, total = actions.vaultFileCount)
-        scope.launch {
-            val result = try {
-                actions.onExportVaultBackup(uri, pw) { done, total ->
-                    vaultBackupProgress = VaultBackupUiProgress(isImport = false, done = done, total = total)
-                }
-            } finally {
-                pw.fill('\u0000')
-            }
-            vaultBackupProgress = null
-            backupBusy = false
-            result
-                .onSuccess { res ->
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.toast_vault_backup_exported, res.exportedCount),
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-                .onFailure {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.toast_vault_backup_export_failed),
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-        }
-    }
-
-    val importVaultBackupLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        backupBusy = true
-        scope.launch {
-            val isValidHeader = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openInputStream(uri)?.use { stream ->
-                        VaultBackupCrypto.isVaultBackupHeader(stream)
-                    } ?: false
-                }.getOrDefault(false)
-            }
-            backupBusy = false
-            if (isValidHeader) {
-                vaultImportPasswordError = null
-                pendingVaultImportUri = uri
-            } else {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.toast_vault_backup_invalid),
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
-    }
 
     val pickAutoBackupFolderLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
@@ -331,218 +218,6 @@ internal fun rememberBackupSettingsController(
     }
 
     // Dialogs stay anchored to SettingsScreen so scrolling LazyColumn never drops them.
-    if (showVaultExportPasswordDialog) {
-        var password by remember { mutableStateOf("") }
-        var confirmPassword by remember { mutableStateOf("") }
-        var showPassword by remember { mutableStateOf(false) }
-        val tooShort = password.isNotEmpty() && password.length < 6
-        val mismatch = confirmPassword.isNotEmpty() && password != confirmPassword
-        val canSubmit = password.length >= 6 && password == confirmPassword
-        AlertDialog(
-            onDismissRequest = { showVaultExportPasswordDialog = false },
-            title = { Text(stringResource(R.string.settings_vault_backup_password_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_vault_backup_password_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
-                        singleLine = true,
-                        label = { Text(stringResource(R.string.settings_vault_backup_password_label)) },
-                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            IconButton(onClick = { showPassword = !showPassword }) {
-                                Icon(
-                                    if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = null,
-                                )
-                            }
-                        },
-                        isError = tooShort,
-                        supportingText = if (tooShort) {
-                            { Text(stringResource(R.string.settings_vault_backup_password_too_short)) }
-                        } else null,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = confirmPassword,
-                        onValueChange = { confirmPassword = it },
-                        singleLine = true,
-                        label = { Text(stringResource(R.string.settings_vault_backup_password_confirm_label)) },
-                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                        isError = mismatch,
-                        supportingText = if (mismatch) {
-                            { Text(stringResource(R.string.settings_vault_backup_password_mismatch)) }
-                        } else null,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    enabled = canSubmit,
-                    onClick = {
-                        pendingVaultExportPassword?.fill('\u0000')
-                        pendingVaultExportPassword = password.toCharArray()
-                        showVaultExportPasswordDialog = false
-                        val stamp = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-                        exportVaultBackupLauncher.launch("iris-vault-backup-$stamp.irisvault")
-                    },
-                ) {
-                    Text(stringResource(R.string.settings_vault_backup_export))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showVaultExportPasswordDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
-        )
-    }
-
-    if (vaultBackupProgress == null) {
-        pendingVaultImportUri?.let { importUri ->
-            var password by remember(importUri) { mutableStateOf("") }
-            var showPassword by remember(importUri) { mutableStateOf(false) }
-            AlertDialog(
-                onDismissRequest = {
-                    if (!backupBusy) {
-                        pendingVaultImportUri = null
-                        vaultImportPasswordError = null
-                    }
-                },
-                title = { Text(stringResource(R.string.settings_vault_backup_unlock_title)) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = stringResource(R.string.settings_vault_backup_unlock_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        OutlinedTextField(
-                            value = password,
-                            onValueChange = {
-                                password = it
-                                if (vaultImportPasswordError != null) vaultImportPasswordError = null
-                            },
-                            singleLine = true,
-                            label = { Text(stringResource(R.string.settings_vault_backup_password_label)) },
-                            visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                            trailingIcon = {
-                                IconButton(onClick = { showPassword = !showPassword }) {
-                                    Icon(
-                                        if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                        contentDescription = null,
-                                    )
-                                }
-                            },
-                            isError = vaultImportPasswordError != null,
-                            supportingText = vaultImportPasswordError?.let { err -> { Text(err) } },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                },
-                confirmButton = {
-                    Button(
-                        enabled = password.isNotEmpty() && !backupBusy,
-                        onClick = {
-                            val pwChars = password.toCharArray()
-                            backupBusy = true
-                            vaultBackupProgress = VaultBackupUiProgress(isImport = true, done = 0, total = 0)
-                            scope.launch {
-                                val result = try {
-                                    actions.onImportVaultBackup(importUri, pwChars) { done, total ->
-                                        vaultBackupProgress = VaultBackupUiProgress(isImport = true, done = done, total = total)
-                                    }
-                                } finally {
-                                    pwChars.fill('\u0000')
-                                }
-                                vaultBackupProgress = null
-                                backupBusy = false
-                                result
-                                    .onSuccess { res ->
-                                        pendingVaultImportUri = null
-                                        vaultImportPasswordError = null
-                                        val msg = when {
-                                            res.importedCount == 0 && res.skippedDuplicates > 0 ->
-                                                context.getString(R.string.toast_vault_backup_all_duplicates, res.skippedDuplicates)
-                                            res.skippedDuplicates > 0 ->
-                                                context.getString(R.string.toast_vault_backup_imported_with_skipped, res.importedCount, res.skippedDuplicates)
-                                            else ->
-                                                context.getString(R.string.toast_vault_backup_imported, res.importedCount)
-                                        }
-                                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                                    }
-                                    .onFailure { err ->
-                                        if (err is VaultWrongPasswordException) {
-                                            vaultImportPasswordError = context.getString(R.string.settings_vault_backup_wrong_password)
-                                        } else {
-                                            pendingVaultImportUri = null
-                                            vaultImportPasswordError = null
-                                            Toast.makeText(
-                                                context,
-                                                context.getString(R.string.toast_vault_backup_import_failed),
-                                                Toast.LENGTH_LONG
-                                            ).show()
-                                        }
-                                    }
-                            }
-                        },
-                    ) {
-                        Text(stringResource(R.string.settings_backup_restore_confirm))
-                    }
-                },
-                dismissButton = {
-                    TextButton(
-                        enabled = !backupBusy,
-                        onClick = {
-                            pendingVaultImportUri = null
-                            vaultImportPasswordError = null
-                        },
-                    ) {
-                        Text(stringResource(R.string.action_cancel))
-                    }
-                },
-            )
-        }
-    }
-
-    vaultBackupProgress?.let { progress ->
-        AlertDialog(
-            onDismissRequest = {},
-            title = {
-                Text(
-                    stringResource(
-                        if (progress.isImport) R.string.settings_vault_backup_progress_import_title
-                        else R.string.settings_vault_backup_progress_export_title
-                    )
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (progress.total > 0) {
-                        LinearProgressIndicator(
-                            progress = { (progress.done.toFloat() / progress.total.toFloat()).coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_vault_backup_progress_count, progress.done, progress.total),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    }
-                }
-            },
-            confirmButton = {},
-        )
-    }
-
     pendingExistingFolderBackup?.let { pending ->
         val dateText = rememberBackupTimestamp(pending.preview.exportedAt)
         AlertDialog(
@@ -589,7 +264,6 @@ internal fun rememberBackupSettingsController(
                                         }
                                         preferences.setAutoBackupFolder(pending.treeUri, pending.label, enableIfBlank = true)
                                         AutoBackupScheduler.scheduleFromSettings(context)
-                                        MemoriesNotifications.scheduleFromSettings(context)
                                         IrisPhotoWidget.refreshAll(context)
                                         Toast.makeText(
                                             context,
@@ -696,7 +370,6 @@ internal fun rememberBackupSettingsController(
                             backupBusy = false
                             importResult
                                 .onSuccess { summary ->
-                                    MemoriesNotifications.scheduleFromSettings(context)
                                     IrisPhotoWidget.refreshAll(context)
                                     Toast.makeText(
                                         context,
@@ -729,7 +402,6 @@ internal fun rememberBackupSettingsController(
     }
 
     return BackupSettingsController(
-        actions = actions,
         isBusy = { backupBusy },
         launchExportJson = { exportBackupLauncher.launch(BackupManager.defaultBackupFileName()) },
         launchImportJson = { importBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
@@ -766,15 +438,6 @@ internal fun rememberBackupSettingsController(
                     }
             }
         },
-        requestExportVault = {
-            if (settings.biometricLockEnabled && !actions.lockedAuthorized) {
-                pendingVaultExportAfterAuth = true
-                actions.onRequestUnlock()
-            } else {
-                showVaultExportPasswordDialog = true
-            }
-        },
-        launchImportVault = { importVaultBackupLauncher.launch(arrayOf("*/*")) },
     )
 }
 
@@ -1046,80 +709,6 @@ internal fun BackupAndRestoreCard(
                     ) {
                         Text(stringResource(R.string.settings_auto_backup_restore_latest))
                     }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun EncryptedVaultBackupCard(
-    controller: BackupSettingsController,
-) {
-    val context = LocalContext.current
-    val busy = controller.isBusy()
-    val vaultCount = controller.actions.vaultFileCount
-    val formattedVaultSize = remember(controller.actions.vaultTotalBytes) {
-        android.text.format.Formatter.formatShortFileSize(context, controller.actions.vaultTotalBytes)
-    }
-
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(
-                    Icons.Outlined.Lock,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = stringResource(R.string.settings_vault_backup_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Text(
-                text = stringResource(R.string.settings_vault_backup_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = if (vaultCount > 0) {
-                    stringResource(R.string.settings_vault_backup_status, vaultCount, formattedVaultSize)
-                } else {
-                    stringResource(R.string.settings_vault_backup_empty)
-                },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Button(
-                    onClick = controller.requestExportVault,
-                    enabled = !busy && vaultCount > 0,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.Outlined.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.settings_vault_backup_export))
-                }
-                OutlinedButton(
-                    onClick = controller.launchImportVault,
-                    enabled = !busy,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.settings_vault_backup_import))
                 }
             }
         }

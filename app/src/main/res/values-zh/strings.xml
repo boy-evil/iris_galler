@@ -6,7 +6,6 @@
     <string name="version_format">版本 %1$s (构建号 %2$d)</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_photos">照片</string>
     <string name="tab_albums">相册</string>
     <string name="tab_favorites">收藏</string>
     <string name="tab_library">工具</string>
@@ -15,7 +14,6 @@
     <string name="section_settings">设置</string>
     <string name="section_about">关于 Iris</string>
     <string name="section_trash">回收站</string>
-    <string name="section_locked">私密相册</string>
     <string name="section_duplicates">重复项</string>
     <string name="section_memories">回忆</string>
 
@@ -34,8 +32,6 @@
     <string name="action_more_options">更多选项</string>
     <string name="action_select_all">全选</string>
     <string name="action_set_album_cover">设为相册封面</string>
-    <string name="action_remove_from_locked">移出私密相册</string>
-    <string name="action_move_to_locked">移至私密相册</string>
     <string name="action_favorite">收藏</string>
     <string name="action_favorited">已收藏</string>
     <string name="action_unfavorite">取消收藏</string>
@@ -47,16 +43,11 @@
     <string name="action_save">保存</string>
     <string name="action_save_copy">保存副本</string>
     <string name="action_saving">正在保存…</string>
-    <string name="action_grant">授权</string>
     <string name="action_grant_access">授予权限</string>
-    <string name="action_use_system_popup">使用系统弹窗</string>
     <string name="action_close">关闭</string>
     <string name="action_continue">继续</string>
     <string name="action_edit">编辑</string>
-    <string name="action_unlock">解锁</string>
-    <string name="action_lock">锁定</string>
     <string name="action_details">详情</string>
-    <string name="action_filter">筛选</string>
     <string name="action_backspace">删除</string>
     <string name="action_mute">静音</string>
     <string name="action_unmute">取消静音</string>
@@ -88,8 +79,6 @@
     <string name="empty_photos">未找到照片</string>
     <string name="empty_favorites">收藏的照片将显示在此处</string>
     <string name="empty_trash">回收站为空</string>
-    <string name="empty_locked">暂无私密项目</string>
-    <string name="empty_locked_locked_state">解锁以查看私密项目</string>
     <string name="empty_memories">今天暂无回忆</string>
     <string name="empty_editable">没有可编辑的图片</string>
     <string name="empty_formats">未找到 RAW、GIF、动态照片或全景照片</string>
@@ -113,20 +102,12 @@
     <string name="delete_permanent_video_title">永久删除视频？</string>
     <string name="delete_permanent_photo_title">永久删除照片？</string>
     <string name="delete_permanent_desc">该项目将从您的设备中永久删除。此操作无法撤消。</string>
-    <string name="delete_vault_desc">该项目将从您的私密相册中永久移除。</string>
-    <string name="dialog_delete_vault_item_title">永久删除 %1$s？</string>
-    <string name="dialog_delete_vault_item_message">该项目将从您的私密相册中永久移除。</string>
-    <string name="prompt_free_vault_title">免提示私密相册</string>
-    <string name="prompt_free_vault_desc">授予“所有文件访问权限”后，Iris Gallery 可以在将照片移入私密相册并隐藏时无需 Android 系统每次弹出删除确认提示。</string>
-    <string name="dialog_prompt_free_vault_title">免提示私密相册</string>
-    <string name="dialog_prompt_free_vault_message">授予“所有文件访问权限”后，Iris Gallery 可以在将照片移入私密相册并隐藏时无需 Android 系统每次弹出删除确认提示。</string>
 
     <!-- Media Types & Titles -->
     <string name="media_type_photo">照片</string>
     <string name="media_type_video">视频</string>
     <string name="format_image">图片</string>
     <string name="format_video">视频</string>
-    <string name="media_page_indicator">%1$d / %2$d</string>
     <string name="viewer_page_count">%1$d / %2$d</string>
 
     <!-- Albums Screen -->
@@ -148,8 +129,6 @@
     <string name="library_memories_subtitle">重温今天与往年同日的精彩瞬间</string>
     <string name="library_duplicates_title">重复项</string>
     <string name="library_duplicates_subtitle">查找完全相同的副本和视觉相似的照片</string>
-    <string name="library_locked_title">私密相册</string>
-    <string name="library_locked_subtitle">%1$d 个私密项目</string>
     <string name="library_trash_title">回收站</string>
     <string name="library_trash_subtitle">%1$d 个项目 · Android 会在 30 天后自动清除</string>
     <string name="library_editor_title">编辑器</string>
@@ -167,7 +146,6 @@
     <string name="format_gif">GIF (%1$d)</string>
     <string name="format_panorama">全景 (%1$d)</string>
     <string name="format_motion">动态照片 (%1$d)</string>
-    <string name="filter_all_count">全部 (%1$d)</string>
     <string name="filter_raw_count">RAW (%1$d)</string>
     <string name="filter_gifs_count">GIF (%1$d)</string>
     <string name="filter_panoramas_count">全景 (%1$d)</string>
@@ -256,7 +234,7 @@
     <string name="settings_material_you_desc">自动从设备壁纸中提取主题强调色</string>
     <string name="settings_custom_accents">自定义强调色调色板</string>
 
-    <string name="settings_section_layout">布局与网格样式</string>
+    <string name="settings_section_layout">照片与相册</string>
     <string name="settings_corner_style">缩略图圆角样式</string>
     <string name="settings_corner_sharp">直角 (0dp)</string>
     <string name="settings_corner_subtle">微圆角 (8dp)</string>
@@ -330,13 +308,6 @@
     <string name="settings_change_pin">修改相册 PIN 码</string>
     <string name="settings_biometric_unlock_title">指纹 / 生物识别解锁</string>
     <string name="settings_biometric_unlock_desc">允许使用指纹解锁 Iris Gallery</string>
-    <string name="settings_hide_vault_title">从存储中隐藏私密媒体</string>
-    <string name="settings_hide_vault_desc">将锁定的照片和视频移至私有应用存储空间，其他应用和文件管理器将无法查看。禁用时，项目仅在 Iris Gallery 内隐藏。</string>
-    <string name="settings_silent_vault_title">免提示私密相册管理</string>
-    <string name="settings_silent_vault_desc_granted">已授予所有文件访问权限 —— 私密相册操作静默完成，无系统确认弹窗。</string>
-    <string name="settings_silent_vault_desc_prompt">授予“所有文件访问权限”，使 Iris 将照片移入私密相册并隐藏时无需 Android 系统确认弹窗。</string>
-    <string name="settings_vault_biometric_title">私密相册生物识别锁</string>
-    <string name="settings_vault_biometric_desc">查看已锁定的私密项目时需要验证设备凭据/PIN 码</string>
     <string name="settings_confirm_delete_title">删除前确认</string>
     <string name="settings_confirm_delete_desc">在移至回收站或永久删除前显示确认对话框</string>
     <string name="settings_preferred_editor_title">默认照片编辑器</string>
@@ -457,33 +428,9 @@
     <string name="about_vid_engine_title">视频引擎</string>
     <string name="about_vid_engine_desc">Media3 ExoPlayer，支持手势快进快退、自动播放与传感器旋转</string>
     <string name="about_features_title">功能特性</string>
-    <string name="about_features_desc">双指缩放网格、Exif 编辑、回收站、私密相册、重复项扫描</string>
-
-    <!-- Notifications & Widgets -->
-    <string name="notification_channel_memories">每日回忆</string>
-    <string name="notification_channel_desc">往年今日拍摄的照片和视频</string>
-    <string name="notification_memory_waiting">有 %1$d 条回忆等待重温</string>
-    <string name="notification_memories_waiting">有 %1$d 条回忆等待重温</string>
-    <string name="memories_phrase_1">往年今日</string>
-    <string name="memories_phrase_2">重温旧日时光</string>
-    <string name="memories_phrase_3">还记得这一天吗？</string>
-    <string name="memories_phrase_4">属于今天的回忆</string>
-    <string name="settings_section_memories">回忆与通知</string>
-    <string name="setting_memories_notifications">每日回忆通知</string>
-    <string name="setting_memories_notifications_desc">当往年今日有照片或视频时接收提醒通知</string>
-    <string name="setting_memories_time">提醒时间</string>
-    <string name="setting_memories_time_desc">每天检查并推送回忆的时间</string>
-    <string name="memories_tip_title">每日回忆</string>
-    <string name="memories_tip_desc">您可以随时在“设置”中自定义提醒时间或关闭每日通知。</string>
+    <string name="about_features_desc">双指缩放网格、Exif 编辑、回收站、重复项扫描</string>
 
     <!-- Toasts -->
-    <string name="toast_items_vaulted">%1$d 个项目已移至私密相册</string>
-    <string name="toast_vault_index_failed">无法保存私密相册索引，未删除任何文件，请重试。</string>
-    <string name="toast_vault_items_moved">%1$d 个项目已移至私密相册</string>
-    <string name="toast_vault_items_locked_gallery">%1$d 个项目已在 Iris Gallery 中隐藏</string>
-    <string name="toast_vault_items_restored">%1$d 个项目已从私密相册中恢复</string>
-    <string name="toast_vault_items_deleted">%1$d 个项目已永久删除</string>
-    <string name="toast_lock_cancelled">已取消锁定</string>
     <string name="toast_could_not_request_removal">无法请求存储删除权限</string>
     <string name="toast_could_not_request_metadata">无法请求元数据访问权限</string>
     <string name="toast_error_storage_removal">无法请求存储删除权限</string>
@@ -646,14 +593,11 @@
     <string name="settings_rescan_media">重新扫描媒体库</string>
     <string name="settings_rescan_media_desc">检索内部存储与 SD 卡以重新索引缺失的文件</string>
     <string name="action_set_as_wallpaper">设为壁纸</string>
-    <string name="action_lock_album">加锁相册</string>
     <string name="action_exclude_folder">排除文件夹</string>
     <string name="action_edit_order">编辑顺序</string>
     <string name="action_done_editing">完成</string>
     <string name="action_move_to_top">移至顶部</string>
     <string name="action_move_to_bottom">移至底部</string>
-    <string name="section_folder_view">文件夹视图</string>
-    <string name="section_folder_view_desc">按目录层级浏览照片与视频</string>
     <string name="excluded_folders_title">已排除的文件夹</string>
     <string name="excluded_folders_desc">管理画廊中隐藏的文件夹</string>
     <string name="toast_folder_excluded">文件夹已从画廊中排除</string>
@@ -664,20 +608,8 @@
     <string name="filter_apps">应用</string>
     <string name="sort_apply_this_album_only">僅套用於此相冊</string>
     <string name="album_options_title">相册选项</string>
-    <string name="folder_up">返回上一级</string>
-    <string name="folder_empty">此文件夹中没有媒体文件</string>
-    <string name="folder_section_folders">文件夹 (%1$d)</string>
-    <string name="folder_section_media">媒体 (%1$d)</string>
-    <string name="folder_items_count">%1$d 项</string>
-    <string name="view_grid">网格视图</string>
-    <string name="view_list">列表视图</string>
-    <string name="vault_tab_albums">相册</string>
-    <string name="vault_tab_all_photos">所有照片与视频</string>
-    <string name="lock_album_desc">将此相册及其内容移至隐私空间</string>
     <string name="action_exclude_album">排除相册</string>
     <string name="exclude_album_desc">在图库中隐藏此相册</string>
-    <string name="dialog_restore_album_title">恢复相册</string>
-    <string name="dialog_restore_album_desc">将“%2$s”中的所有 %1$d 个项目恢复到图库？</string>
     <string name="action_save_as">另存为…</string>
     <string name="export_format_title">导出格式</string>
     <string name="format_jpeg_desc">压缩，适合照片</string>

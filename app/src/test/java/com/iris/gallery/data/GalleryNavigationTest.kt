@@ -7,7 +7,7 @@ import org.junit.Test
 class GalleryNavigationTest {
     @Test
     fun visibilityChangesAlwaysLeaveAReachableStartupTab() {
-        // Walk all non-empty combinations, including a vault-only configuration.
+        // Walk all non-empty tab combinations.
         val tabs = StartupTab.entries
         for (mask in 1 until (1 shl tabs.size)) {
             val visible = tabs.filterIndexed { index, _ -> mask and (1 shl index) != 0 }
@@ -16,7 +16,6 @@ class GalleryNavigationTest {
                 showAlbumsTab = StartupTab.ALBUMS in visible,
                 showFavoritesTab = StartupTab.FAVORITES in visible,
                 showLibraryTab = StartupTab.LIBRARY in visible,
-                showVaultTab = StartupTab.VAULT in visible,
                 startupTab = visible.last(),
             )
             assertEquals(visible, state.visibleTabs)
@@ -31,27 +30,21 @@ class GalleryNavigationTest {
     }
 
     @Test
-    fun freshLibraryStartsWithShortcutsAndIncludesEveryToolOnce() {
-        val keys = normalizeLibraryOrder(emptyList())
-        assertEquals(listOf("memories", "editor"), keys.take(2))
-        assertEquals(9, keys.distinct().size)
-        assertEquals(keys.distinct(), keys)
-    }
-
-    @Test
-    fun onlyTheUnmodifiedLegacyOrderAdoptsTheNewGroups() {
-        val old = listOf("memories", "duplicates", "locked", "trash", "editor", "formats",
-            "folder_view", "excluded_folders", "rescan")
-        assertEquals(DEFAULT_LIBRARY_ORDER, readLibraryOrder(old))
-        assertEquals(old.reversed(), readLibraryOrder(old.reversed()))
-    }
-
-    @Test
-    fun customOrderSurvivesCleanupAndNewToolsAreAppended() {
-        val custom = listOf("rescan", "formats", "locked")
-        val normalized = normalizeLibraryOrder(custom + listOf("unknown", "locked"))
-        assertEquals(custom, normalized.take(custom.size))
-        assertEquals(DEFAULT_LIBRARY_ORDER.toSet(), normalized.toSet())
-        assertEquals(DEFAULT_LIBRARY_ORDER.size, normalized.size)
+    fun oldLayoutsKeepCollectionsReachableWithoutDuplicateTabs() {
+        val legacy = SettingsState(
+            showAlbumsTab = false, showLibraryTab = true,
+            showFavoritesTab = true, startupTab = StartupTab.FAVORITES,
+            showAlbumLabels = false, showTimelineHeaders = false,
+            appLockEnabled = true, showHiddenItems = false, confirmDelete = true,
+        )
+        val layout = legacy.withStandardLayout()
+        val tabs = listOf(StartupTab.MEDIA, StartupTab.ALBUMS)
+        assertEquals(NavBarStyle.FLOATING, layout.navBarStyle)
+        assertEquals(tabs, SettingsState().visibleTabs)
+        assertEquals(tabs, layout.visibleTabs)
+        assertEquals(StartupTab.MEDIA, layout.startupTab)
+        assertTrue(layout.showAlbumLabels && layout.showTimelineHeaders)
+        assertTrue(layout.appLockEnabled && !layout.showHiddenItems && layout.confirmDelete)
+        assertEquals(layout, layout.withStandardLayout())
     }
 }

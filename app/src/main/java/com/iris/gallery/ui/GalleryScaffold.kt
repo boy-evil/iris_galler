@@ -6,7 +6,6 @@ import android.app.Activity
 import android.content.Intent
 import android.content.ClipData
 import android.net.Uri
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -38,7 +37,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -48,7 +46,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.RestoreFromTrash
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.PushPin
@@ -62,10 +59,8 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Search
@@ -74,11 +69,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
@@ -97,8 +88,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -127,8 +116,6 @@ import com.iris.gallery.data.isMotionPhoto
 import com.iris.gallery.ui.DuplicateScanState
 import com.iris.gallery.ui.AlbumsGrid
 import com.iris.gallery.ui.MediaAlbum
-import com.iris.gallery.ui.LibraryScreen
-import com.iris.gallery.ui.FolderBrowserScreen
 import com.iris.gallery.ui.EditorScreen
 import com.iris.gallery.data.SettingsPreferences
 import com.iris.gallery.data.SettingsState
@@ -195,15 +182,6 @@ internal fun filterMediaList(list: List<MediaImage>, query: String): List<MediaI
     return list.filter { item ->
         matchesSingle(item) || (item.pairedRaw != null && matchesSingle(item.pairedRaw))
     }
-}
-
-private enum class MediaFormatFilter(val label: String) {
-    ALL("All"),
-    VIDEOS("Videos"),
-    RAW("RAW"),
-    GIF("GIFs"),
-    PANORAMA("Panoramas"),
-    MOTION("Motion Photos"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -306,36 +284,23 @@ internal fun GalleryScaffold(
     settingsPreferences: SettingsPreferences,
     images: List<MediaImage>,
     trashed: List<MediaImage>,
-    lockedIds: Set<Long>,
-    lockedMedia: List<MediaImage>,
     pinnedAlbums: Set<Long>,
     albumCovers: Map<Long, Long>,
     albumSort: com.iris.gallery.data.AlbumSort,
     albumOrder: List<Long>,
-    libraryOrder: List<String> = com.iris.gallery.data.DEFAULT_LIBRARY_ORDER,
     albumMediaSort: com.iris.gallery.data.MediaSort = com.iris.gallery.data.MediaSort.DATE_DESC,
     albumMediaSortOverrides: Map<Long, com.iris.gallery.data.MediaSort> = emptyMap(),
     albumGroups: List<AlbumGroup> = emptyList(),
-    vaultAlbumSort: AlbumSort = AlbumSort.NEWEST,
-    vaultMediaSort: MediaSort = MediaSort.DATE_DESC,
-    lockedAuthorized: Boolean,
-    onLockVault: () -> Unit = {},
     loading: Boolean,
     error: String?,
     favorites: Set<Long>,
     onToggleFavorite: (Long) -> Unit,
-    onLockMedia: (List<MediaImage>, onConfirmed: (() -> Unit)?) -> Unit,
-    onUnlockMedia: (List<MediaImage>, onConfirmed: (() -> Unit)?) -> Unit,
-    onDeleteFromLocked: (List<MediaImage>, () -> Unit) -> Unit,
     onTogglePinnedAlbum: (Long) -> Unit,
     onSetAlbumCover: (Long, Long) -> Unit,
     onSetAlbumSort: (com.iris.gallery.data.AlbumSort) -> Unit,
     onSetAlbumOrder: (List<Long>) -> Unit,
-    onSetLibraryOrder: (List<String>) -> Unit = {},
     onSetAlbumMediaSort: (com.iris.gallery.data.MediaSort) -> Unit = {},
     onSetAlbumMediaSortOverride: (Long, com.iris.gallery.data.MediaSort?) -> Unit = { _, _ -> },
-    onSetVaultAlbumSort: (AlbumSort) -> Unit = {},
-    onSetVaultMediaSort: (MediaSort) -> Unit = {},
     onCreateAlbumGroup: (String, List<Long>) -> Unit = { _, _ -> },
     onRenameAlbumGroup: (String, String) -> Unit = { _, _ -> },
     onSetAlbumGroupCover: (String, Long?) -> Unit = { _, _ -> },
@@ -344,7 +309,6 @@ internal fun GalleryScaffold(
     onAddAlbumToGroup: (String, Long) -> Unit = { _, _ -> },
     onRemoveAlbumFromGroup: (String, Long) -> Unit = { _, _ -> },
     onToggleShowHiddenItems: (Boolean) -> Unit = {},
-    onRequestUnlock: () -> Unit,
     onPick: ((MediaImage) -> Unit)?,
     onTrash: (List<MediaImage>, onConfirmed: (() -> Unit)?) -> Unit,
     onRestore: (List<MediaImage>, onConfirmed: (() -> Unit)?) -> Unit,
@@ -364,10 +328,6 @@ internal fun GalleryScaffold(
     onParseBackupPreview: (String) -> Result<com.iris.gallery.data.BackupPreview> = { Result.failure(IllegalStateException("Backup unavailable")) },
     onImportBackupJson: suspend (String) -> Result<com.iris.gallery.data.BackupRestoreSummary> = { Result.failure(IllegalStateException("Backup unavailable")) },
     onRunAutoBackupNow: suspend () -> Result<String> = { Result.failure(IllegalStateException("Backup unavailable")) },
-    vaultFileCount: Int = 0,
-    vaultTotalBytes: Long = 0L,
-    onExportVaultBackup: suspend (Uri, CharArray, (Int, Int) -> Unit) -> Result<com.iris.gallery.data.VaultBackupExportResult> = { _, _, _ -> Result.failure(IllegalStateException("Vault backup unavailable")) },
-    onImportVaultBackup: suspend (Uri, CharArray, (Int, Int) -> Unit) -> Result<com.iris.gallery.data.VaultBackupImportResult> = { _, _, _ -> Result.failure(IllegalStateException("Vault backup unavailable")) },
     onRenameMedia: (MediaImage, String, (MediaImage?) -> Unit) -> Unit = { _, _, _ -> },
     excludedFolders: Set<String> = emptySet(),
     onAddExcludedFolder: (String) -> Unit = {},
@@ -377,16 +337,16 @@ internal fun GalleryScaffold(
     initialEditMode: Boolean = false,
     initialOpenLatest: Boolean = false,
     initialIntentGeneration: Long = 0L,
-    onEnterVault: () -> Unit = {},
     onInvalidMedia: ((MediaImage) -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    val visibleTabs = remember(settings.showMediaTab, settings.showAlbumsTab, settings.showFavoritesTab, settings.showLibraryTab, settings.showVaultTab) {
-        val tabs = settings.visibleTabs
-        GalleryTab.entries.filter { it.tab in tabs }
+    var activeOverlayScreen by remember { mutableStateOf<String?>(null) }
+    val configuredTabs = settings.visibleTabs
+    val visibleTabs = remember(configuredTabs) {
+        GalleryTab.entries.filter { it.tab in configuredTabs }
     }
     var lastSettledTab by androidx.compose.runtime.saveable.rememberSaveable {
-        mutableStateOf(if (initialMemories) StartupTab.LIBRARY else settings.startupTab)
+        mutableStateOf(if (initialMemories) StartupTab.ALBUMS else settings.startupTab)
     }
     // Keep each pager's count and key provider tied to the same immutable list. Changing
     // visibility can otherwise invalidate an old key provider with the new page count.
@@ -410,50 +370,21 @@ internal fun GalleryScaffold(
     var selectedAlbumId by remember { mutableStateOf<Long?>(null) }
     var selectedAlbumGroupId by remember { mutableStateOf<String?>(null) }
     var selectedFolderClusterPath by remember { mutableStateOf<String?>(null) }
-    var showAlbumsViewOptionsDialog by remember { mutableStateOf(false) }
     var showCreateAlbumGroupDialog by remember { mutableStateOf(false) }
     var showEditGroupMembersDialog by remember { mutableStateOf(false) }
     var showGroupCoverPickerSheet by remember { mutableStateOf(false) }
     var pendingDeleteAlbum by remember { mutableStateOf<MediaAlbum?>(null) }
-    var selectedLockedAlbum by remember { mutableStateOf<String?>(null) }
-    var vaultTab by remember { mutableIntStateOf(0) }
-    var vaultSearchQuery by remember { mutableStateOf("") }
-    var isVaultSearching by remember { mutableStateOf(false) }
-    val vaultSearchFocus = remember { FocusRequester() }
-    var vaultSortMenuExpanded by remember { mutableStateOf(false) }
-    var librarySection by remember { mutableStateOf<String?>(if (initialMemories) "memories" else null) }
+    var albumSection by androidx.compose.runtime.saveable.rememberSaveable {
+        mutableStateOf<AlbumSection?>(if (initialMemories) AlbumSection.MEMORIES else null)
+    }
     var editorImage by remember { mutableStateOf<MediaImage?>(null) }
-    var activeOverlayScreen by remember { mutableStateOf<String?>(null) }
     var lastCloudTransfer by remember { mutableStateOf<CloudTransferNotice?>(null) }
     var viewerSessionId by remember { mutableStateOf(0L) }
     var isEditingAlbumOrder by remember { mutableStateOf(false) }
-    var isEditingLibraryOrder by remember { mutableStateOf(false) }
     val boundsResolvers = remember { mutableMapOf<String, (Long) -> androidx.compose.ui.geometry.Rect?>() }
     var activeViewerSourceKey by remember { mutableStateOf<String?>(null) }
 
-    val isVaultActive = destination == 4 || (destination == 3 && librarySection == "locked")
-
-    LaunchedEffect(isVaultActive) {
-        if (isVaultActive) {
-            onEnterVault()
-            if (!lockedAuthorized) {
-                onRequestUnlock()
-            }
-        } else {
-            onLockVault()
-            selectedLockedAlbum = null
-            if (isVaultSearching) {
-                isVaultSearching = false
-                vaultSearchQuery = ""
-            }
-            vaultSortMenuExpanded = false
-        }
-    }
-
-    LaunchedEffect(destination, librarySection, selectedAlbumId) {
-        if (destination != 3 || librarySection != null) {
-            isEditingLibraryOrder = false
-        }
+    LaunchedEffect(destination, albumSection, selectedAlbumId) {
         if (destination != 1 || selectedAlbumId != null) {
             isEditingAlbumOrder = false
         }
@@ -565,7 +496,6 @@ internal fun GalleryScaffold(
     var customCellSize by remember { mutableStateOf(settings.photoGridSize.dp) }
     var customMosaicRowSize by remember { mutableStateOf(settings.mosaicRowSize.dp) }
     var customAlbumCellSize by remember { mutableStateOf(settings.albumGridSize.dp) }
-    val mediaFilter = settings.mediaFilter.coerceIn(0, 2)
 
     LaunchedEffect(settings.photoGridSize) {
         customCellSize = settings.photoGridSize.dp
@@ -578,20 +508,17 @@ internal fun GalleryScaffold(
     }
 
     var confirmEmptyTrash by remember { mutableStateOf(false) }
-    var showExcludedFoldersDialog by remember { mutableStateOf(false) }
-    var pendingRestoreAlbum by remember { mutableStateOf<MediaAlbum?>(null) }
     var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
-    val photoGridState = androidx.compose.runtime.key(mediaFilter) { rememberLazyGridState() }
+    val photoGridState = rememberLazyGridState()
     val overviewGridState = rememberLazyGridState()
     val albumGridState = androidx.compose.runtime.key(albumPage, selectedAlbumGroupId, selectedFolderClusterPath) {
         rememberLazyGridState()
     }
     val albumPhotoGridState = androidx.compose.runtime.key(albumPage, selectedAlbumId) { rememberLazyGridState() }
     val favoriteGridState = rememberLazyGridState()
-    val libraryGridState = rememberLazyGridState()
+    val memoriesGridState = rememberLazyGridState()
     val mediaTabLabel = stringResource(R.string.tab_media)
     val favoritesTabLabel = stringResource(R.string.tab_favorites)
-    val libraryTabLabel = stringResource(R.string.tab_library)
     val photoCellSize = customCellSize
     val onCellSizeChange: (androidx.compose.ui.unit.Dp) -> Unit = { newSize ->
         customCellSize = newSize
@@ -602,7 +529,7 @@ internal fun GalleryScaffold(
         customMosaicRowSize = newSize
         settingsPreferences.setMosaicRowSize(newSize.value)
     }
-    val isMosaicLayout = settings.photoGridLayout == com.iris.gallery.data.PhotoGridLayout.MOSAIC
+    val isMosaicLayout = settings.photoGridLayout == PhotoGridLayout.MOSAIC
     val activeGridCellSize = if (isMosaicLayout) mosaicRowSize else photoCellSize
     val activeOnCellSizeChange = if (isMosaicLayout) onMosaicRowSizeChange else onCellSizeChange
     val onAlbumCellSizeChange: (androidx.compose.ui.unit.Dp) -> Unit = { newSize ->
@@ -648,12 +575,12 @@ internal fun GalleryScaffold(
     val albumSearchFocus = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val albumCount = remember(allHierarchyAlbums) { allHierarchyAlbums.size }
-    val isAlbumsRoot = destination == 1 && selectedAlbumId == null && !albumPage.showsMedia
-    val overviewVisible = albumPage == AlbumPage.OVERVIEW && activeAlbumGroup == null &&
+    val isAlbumsRoot = destination == 1 && albumSection == null && selectedAlbumId == null && !albumPage.showsMedia
+    val overviewVisible = albumSection == null && albumPage == AlbumPage.OVERVIEW && activeAlbumGroup == null &&
         activeFolderCluster == null && !isAlbumSearching && !isEditingAlbumOrder
     val isAlbumTrash = albumPage == AlbumPage.TRASH
     val canSearchAlbumMedia = (selectedAlbum != null || albumPage.showsMedia) && !isAlbumTrash
-    val isTrashSelection = (destination == 3 && librarySection == "trash") || (destination == 1 && isAlbumTrash)
+    val isTrashSelection = destination == 1 && isAlbumTrash
     fun leaveAlbumPage() {
         when {
             isEditingAlbumOrder -> isEditingAlbumOrder = false
@@ -663,16 +590,6 @@ internal fun GalleryScaffold(
                 selectedFolderClusterPath = null
             }
             else -> albumPage = AlbumPage.OVERVIEW
-        }
-    }
-
-    LaunchedEffect(isVaultSearching) {
-        if (isVaultSearching) {
-            vaultSortMenuExpanded = false
-            withFrameNanos { }
-            kotlinx.coroutines.delay(80)
-            runCatching { vaultSearchFocus.requestFocus() }
-            keyboardController?.show()
         }
     }
 
@@ -697,7 +614,7 @@ internal fun GalleryScaffold(
         }
     }
 
-    LaunchedEffect(destination, librarySection, selectedAlbumId, albumPage) {
+    LaunchedEffect(destination, albumSection, selectedAlbumId, albumPage) {
         val canSearch = destination == 0 || destination == 2 || (destination == 1 && canSearchAlbumMedia)
         if (!canSearch && isFileSearching) {
             isFileSearching = false
@@ -714,15 +631,6 @@ internal fun GalleryScaffold(
 
     val displayedFavoritePhotos = remember(favoriteImages, fileSearchQuery) { filterMediaList(favoriteImages, fileSearchQuery) }
     val displayedMedia = remember(images, fileSearchQuery) { filterMediaList(images, fileSearchQuery) }
-    val (displayedVideos, displayedPhotos) = remember(displayedMedia) { displayedMedia.partition { it.isVideo } }
-    val displayedItems = remember(mediaFilter, displayedMedia, displayedPhotos, displayedVideos) {
-        when (mediaFilter) {
-            0 -> displayedMedia
-            1 -> displayedPhotos
-            2 -> displayedVideos
-            else -> displayedMedia
-        }
-    }
     val albumHighlights = androidx.compose.runtime.produceState<AlbumHighlights?>(null, images) {
         value = withContext(Dispatchers.Default) { buildHighlights(images) }
     }.value
@@ -757,63 +665,21 @@ internal fun GalleryScaffold(
             }
         } ?: emptyList()
     }
-    val activeVaultMedia = remember(lockedMedia, selectedLockedAlbum, vaultSearchQuery, vaultMediaSort) {
-        val scoped = if (selectedLockedAlbum != null) {
-            lockedMedia.filter { it.bucketName.ifBlank { "Locked" } == selectedLockedAlbum }
-        } else {
-            lockedMedia
-        }
-        filterMediaList(sortVaultMediaList(scoped, vaultMediaSort), vaultSearchQuery)
-    }
     // The grid and selection toolbar must operate on the very same subset, including paired RAWs.
     val today = LocalDate.now()
-    val memories = remember(images, today, librarySection) {
-        if (librarySection == "memories") images.filter {
+    val memories = remember(images, today, albumSection) {
+        if (albumSection == AlbumSection.MEMORIES) images.filter {
             val date = Instant.ofEpochMilli(it.dateTaken).atZone(ZoneId.systemDefault()).toLocalDate()
             date.year < today.year && date.month == today.month && date.dayOfMonth == today.dayOfMonth
         } else emptyList()
     }
-    var formatFilter by remember(librarySection) { mutableStateOf(MediaFormatFilter.ALL) }
-    val formatImages = if (librarySection == "formats") images else emptyList()
-    val allVideos = remember(formatImages) { formatImages.filter { it.isVideo } }
-    val allRaw = remember(formatImages) { formatImages.mapNotNull { if (it.isRaw) it else it.pairedRaw } }
-    val allGifs = remember(formatImages) { formatImages.filter { it.isGif } }
-    val allPanos = remember(formatImages) { formatImages.filter { it.isPanorama } }
-    val allMotion = remember(formatImages) { formatImages.filter { it.isMotionPhoto } }
-    val allSpecial = remember(allVideos, allRaw, allGifs, allPanos, allMotion, settings.timelineDateSource) {
-        (allVideos + allRaw + allGifs + allPanos + allMotion)
-            .distinctBy { it.id }
-            .sortedWith(com.iris.gallery.data.timelineComparator(settings.timelineDateSource))
-    }
-    val currentFiltered = when (formatFilter) {
-        MediaFormatFilter.ALL -> allSpecial
-        MediaFormatFilter.VIDEOS -> allVideos
-        MediaFormatFilter.RAW -> allRaw
-        MediaFormatFilter.GIF -> allGifs
-        MediaFormatFilter.PANORAMA -> allPanos
-        MediaFormatFilter.MOTION -> allMotion
-    }
-
     val activeMedia = when {
-        destination == 3 && librarySection == "memories" -> memories
-        destination == 3 && librarySection == "formats" -> currentFiltered
-        destination == 3 && librarySection == "trash" -> trashed
-        isVaultActive -> activeVaultMedia
+        destination == 1 && albumSection == AlbumSection.MEMORIES -> memories
         destination == 1 && (selectedAlbum != null || albumPage.showsMedia) -> displayedAlbumPhotos
         destination == 2 -> displayedFavoritePhotos
-        else -> displayedItems
+        else -> displayedMedia
     }
-    val isLockedActive = isVaultActive
-    DisposableEffect(isLockedActive) {
-        val window = (context as? android.app.Activity)?.window
-        if (isLockedActive) {
-            window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-        }
-        onDispose {
-            window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-        }
-    }
-    // File actions (share, move, edit, vault, delete) must never operate on private preview JPEGs.
+    // File actions (share, move, edit, delete) must never operate on private preview JPEGs.
     val previewIds = remember(images) { images.filter { it.isCloudOnly }.mapTo(hashSetOf()) { it.id } }
     val selectableIds = remember(activeMedia) { activeMedia.filterNot { it.isCloudOnly }.mapTo(hashSetOf()) { it.id } }
     fun toggleSelection(id: Long) {
@@ -935,13 +801,7 @@ internal fun GalleryScaffold(
                     selectedAlbumId = null
                     selectedAlbumGroupId = null
                     selectedFolderClusterPath = null
-                }
-                if (targetTab == GalleryTab.LIBRARY) {
-                    librarySection = null
-                    selectedLockedAlbum = null
-                }
-                if (targetTab == GalleryTab.VAULT) {
-                    selectedLockedAlbum = null
+                    albumSection = null
                 }
             } else if (kotlin.math.abs(current - index) > 1) {
                 tabPagerState.scrollToPage(index)
@@ -963,11 +823,6 @@ internal fun GalleryScaffold(
     val executeSelectionAction: (String) -> Unit = { actionKey ->
         when (actionKey) {
             "restore" -> handleRestore(activeMedia.filter { it.id in selectedIds }) { clearSelection() }
-            "unlock" -> {
-                val selected = activeMedia.filter { it.id in selectedIds }
-                clearSelection()
-                onUnlockMedia(selected, null)
-            }
             "share" -> shareSelection()
             "move" -> {
                 val selected = activeMedia.filter { it.id in selectedIds }.expandPairedRaw()
@@ -998,19 +853,10 @@ internal fun GalleryScaffold(
                 }
                 clearSelection()
             }
-            "lock" -> {
-                val selected = activeMedia.filter { it.id in selectedIds }.expandPairedRaw()
-                if (selected.isNotEmpty()) {
-                    clearSelection()
-                    onLockMedia(selected, null)
-                }
-            }
             "delete" -> {
                 val selected = activeMedia.filter { it.id in selectedIds }.expandPairedRaw()
                 if (selected.isNotEmpty()) {
-                    if (isTrashSelection || isVaultActive) {
-                        pendingDeleteItems = selected
-                    } else if (settings.deleteMode == DeleteMode.ALWAYS_ASK || settings.confirmDelete) {
+                    if (isTrashSelection || settings.deleteMode == DeleteMode.ALWAYS_ASK || settings.confirmDelete) {
                         pendingDeleteItems = selected
                     } else if (settings.deleteMode == DeleteMode.PERMANENT) {
                         clearSelection()
@@ -1033,14 +879,15 @@ internal fun GalleryScaffold(
         }
     }
 
-    val inSubpage = (destination == 1 && (albumPage != AlbumPage.OVERVIEW || selectedAlbum != null || activeAlbumGroup != null || activeFolderCluster != null)) ||
-        (destination == 3 && librarySection != null) || (destination == 4 && selectedLockedAlbum != null)
+    val inSubpage = currentVisibleTab == GalleryTab.ALBUMS &&
+        (albumSection != null || albumPage != AlbumPage.OVERVIEW || selectedAlbum != null ||
+            activeAlbumGroup != null || activeFolderCluster != null)
     val canSearchOnScreen = destination == 0 || destination == 2 || (destination == 1 && canSearchAlbumMedia)
-    val searching = selectedIds.isEmpty() && ((isVaultSearching && isVaultActive && lockedAuthorized) ||
-        (isAlbumSearching && isAlbumsRoot) || (isFileSearching && canSearchOnScreen))
+    val searching = selectedIds.isEmpty() &&
+        ((isAlbumSearching && isAlbumsRoot) || (isFileSearching && canSearchOnScreen))
     val rootHeader = !inSubpage && !searching && selectedIds.isEmpty()
     val showNavigation = visibleTabs.size > 1 && rootHeader
-    val headerScroll = rememberHeaderScroll(Triple(currentVisibleTab, inSubpage, mediaFilter))
+    val headerScroll = rememberHeaderScroll(currentVisibleTab to inSubpage)
     val overviewScrolled by remember(overviewGridState) {
         androidx.compose.runtime.derivedStateOf { overviewGridState.firstVisibleItemIndex > 0 }
     }
@@ -1055,42 +902,25 @@ internal fun GalleryScaffold(
         rail = { if (isWideScreen && showNavigation) navigation() },
         modifier = if (rootHeader) Modifier.nestedScroll(headerScroll) else Modifier,
         topBar = {
-          if (!(destination == 3 && librarySection == "folder_view")) {
             IrisTopBar(
                 large = rootHeader,
                 compact = headerScroll.compact || (destination == 1 && overviewVisible && overviewScrolled),
                 title = {
-                    if (searching && isVaultSearching && isVaultActive && lockedAuthorized) {
-                        IrisSearchField(vaultSearchQuery, { vaultSearchQuery = it },
-                            stringResource(R.string.search_vault_placeholder), vaultSearchFocus)
-                    } else if (searching && isAlbumSearching && isAlbumsRoot) {
+                    if (searching && isAlbumSearching && isAlbumsRoot) {
                         IrisSearchField(albumSearchQuery, { albumSearchQuery = it },
                             stringResource(if (settings.globalAlbumSearch) R.string.search_albums_and_media_placeholder
                                 else R.string.search_albums_placeholder, albumCount), albumSearchFocus)
                     } else if (searching && isFileSearching && canSearchOnScreen) {
-                        val label = when (if (destination == 0) mediaFilter else 0) {
-                            1 -> R.string.search_photos_placeholder
-                            2 -> R.string.search_videos_placeholder
-                            else -> R.string.search_files_placeholder
-                        }
-                        IrisSearchField(fileSearchQuery, { fileSearchQuery = it }, stringResource(label), fileSearchFocus)
+                        IrisSearchField(fileSearchQuery, { fileSearchQuery = it },
+                            stringResource(R.string.search_files_placeholder), fileSearchFocus)
                     } else {
                         val count = if (selectedIds.isNotEmpty()) stringResource(R.string.selected_count, selectedIds.size)
                             else when {
                                 destination == 1 && selectedAlbum != null -> selectedAlbum!!.name
                                 destination == 1 && activeAlbumGroup != null -> activeAlbumGroup.name
                                 destination == 1 && activeFolderCluster != null -> activeFolderCluster.name
-                                destination == 1 -> stringResource(albumPage.title)
-                                destination == 3 && librarySection == "trash" -> stringResource(R.string.section_trash)
-                                isVaultActive -> if (selectedLockedAlbum != null) selectedLockedAlbum!! else stringResource(R.string.section_locked)
-                                destination == 3 && librarySection == "duplicates" -> stringResource(R.string.section_duplicates)
-                                destination == 3 && librarySection == "memories" -> stringResource(R.string.section_memories)
-                                destination == 3 && librarySection == "formats" -> stringResource(R.string.library_formats_title)
-                                destination == 3 && librarySection == "editor" -> stringResource(R.string.library_editor_title)
-                                destination == 3 && librarySection == "folder_view" -> stringResource(R.string.section_folder_view)
-                                destination == 3 && librarySection != null -> librarySection!!.replaceFirstChar { it.uppercase() }
+                                destination == 1 -> stringResource(albumSection?.title ?: albumPage.title)
                                 destination == 2 -> favoritesTabLabel
-                                destination == 3 -> libraryTabLabel
                                 else -> mediaTabLabel
                             }
                         if (selectedIds.isNotEmpty()) {
@@ -1103,15 +933,7 @@ internal fun GalleryScaffold(
                     }
                 },
                 navigationIcon = {
-                    if (searching && isVaultSearching && isVaultActive) {
-                        IconButton(onClick = {
-                            keyboardController?.hide()
-                            isVaultSearching = false
-                            vaultSearchQuery = ""
-                        }) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.clear_search))
-                        }
-                    } else if (searching && isAlbumSearching && isAlbumsRoot) {
+                    if (searching && isAlbumSearching && isAlbumsRoot) {
                         IconButton(onClick = {
                             keyboardController?.hide()
                             isAlbumSearching = false
@@ -1125,18 +947,15 @@ internal fun GalleryScaffold(
                         }
                     } else if (selectedIds.isNotEmpty()) {
                         IconButton(onClick = ::clearSelection) { Icon(Icons.Outlined.Close, stringResource(R.string.action_clear_selection)) }
-                    } else if (destination == 1 && inSubpage) {
+                    } else if (destination == 1 && albumSection == null && inSubpage) {
                         IconButton(onClick = ::leaveAlbumPage) {
                             Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back))
                         }
-                    } else if (isVaultActive && selectedLockedAlbum != null) {
-                        IconButton(onClick = { selectedLockedAlbum = null }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.section_locked)) }
-                    } else if (destination == 3 && librarySection != null) {
+                    } else if (destination == 1 && albumSection != null) {
                         IconButton(onClick = {
-                            librarySection = null
-                            selectedLockedAlbum = null
+                            albumSection = null
                             if (isFileSearching) { isFileSearching = false; fileSearchQuery = "" }
-                        }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, libraryTabLabel) }
+                        }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back)) }
                     }
                 },
                 actions = {
@@ -1152,8 +971,7 @@ internal fun GalleryScaffold(
                             )
                         }
                     } else if (!searching) {
-                        val canSearch = destination == 0 || destination == 2 || (destination == 1 && canSearchAlbumMedia)
-                        if (canSearch && !isFileSearching) {
+                        if (canSearchOnScreen && !isFileSearching) {
                             IconButton(onClick = { isFileSearching = true }) {
                                 Icon(Icons.Outlined.Search, stringResource(R.string.action_search))
                             }
@@ -1252,21 +1070,6 @@ internal fun GalleryScaffold(
                                     val isPinned = selectedAlbum!!.id in pinnedAlbums
                                     val hasCloudOnly = selectedAlbum!!.images.any { it.isCloudOnly }
                                     DropdownMenuItem(
-                                        enabled = !hasCloudOnly,
-                                        text = { Text(stringResource(R.string.action_lock_album)) },
-                                        leadingIcon = { Icon(Icons.Outlined.Lock, null) },
-                                        onClick = {
-                                            albumOptionsMenuExpanded = false
-                                            // Stay in the album until the lock actually happens. The
-                                            // vault prompt and the system delete dialog can still be
-                                            // cancelled, and the album drops out below by itself once
-                                            // its images are filtered out.
-                                            onLockMedia(selectedAlbum!!.images.expandPairedRaw()) {
-                                                selectedAlbumId = null
-                                            }
-                                        }
-                                    )
-                                    DropdownMenuItem(
                                         text = { Text(stringResource(R.string.action_exclude_folder)) },
                                         leadingIcon = { Icon(Icons.Outlined.FolderOff, null) },
                                         onClick = {
@@ -1312,60 +1115,6 @@ internal fun GalleryScaffold(
                                 }
                             }
                         }
-                        if (isVaultActive && lockedAuthorized && !isVaultSearching) {
-                            IconButton(onClick = { isVaultSearching = true }) {
-                                Icon(Icons.Outlined.Search, stringResource(R.string.action_search))
-                            }
-                            Box {
-                                IconButton(onClick = { vaultSortMenuExpanded = true }) {
-                                    Icon(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.action_sort))
-                                }
-                                DropdownMenu(
-                                    expanded = vaultSortMenuExpanded,
-                                    onDismissRequest = { vaultSortMenuExpanded = false }
-                                ) {
-                                    if (selectedLockedAlbum == null && vaultTab == 0) {
-                                        listOf(
-                                            AlbumSort.NEWEST to R.string.sort_recent,
-                                            AlbumSort.OLDEST to R.string.sort_date_asc,
-                                            AlbumSort.NAME to R.string.sort_name,
-                                            AlbumSort.ITEM_COUNT to R.string.sort_size,
-                                        ).forEach { (sortOpt, labelRes) ->
-                                            DropdownMenuItem(
-                                                text = { Text(stringResource(labelRes)) },
-                                                trailingIcon = if (vaultAlbumSort == sortOpt) {
-                                                    { Icon(Icons.Filled.CheckCircle, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }
-                                                } else null,
-                                                onClick = {
-                                                    vaultSortMenuExpanded = false
-                                                    onSetVaultAlbumSort(sortOpt)
-                                                }
-                                            )
-                                        }
-                                    } else {
-                                        listOf(
-                                            MediaSort.DATE_DESC to R.string.sort_date_desc,
-                                            MediaSort.DATE_ASC to R.string.sort_date_asc,
-                                            MediaSort.NAME_ASC to R.string.sort_name_asc,
-                                            MediaSort.NAME_DESC to R.string.sort_name_desc,
-                                            MediaSort.SIZE_DESC to R.string.sort_size_desc,
-                                            MediaSort.SIZE_ASC to R.string.sort_size_asc,
-                                        ).forEach { (sortOpt, labelRes) ->
-                                            DropdownMenuItem(
-                                                text = { Text(stringResource(labelRes)) },
-                                                trailingIcon = if (vaultMediaSort == sortOpt) {
-                                                    { Icon(Icons.Filled.CheckCircle, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }
-                                                } else null,
-                                                onClick = {
-                                                    vaultSortMenuExpanded = false
-                                                    onSetVaultMediaSort(sortOpt)
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
                         if (isAlbumsRoot && !isAlbumSearching && !isEditingAlbumOrder) {
                             IconButton(onClick = { isAlbumSearching = true }) {
                                 Icon(Icons.Outlined.Search, stringResource(R.string.action_search))
@@ -1379,19 +1128,12 @@ internal fun GalleryScaffold(
                                     onSetAlbumSort(value)
                                 },
                                 compact = true,
+                                onStartReorder = if (albumPage == AlbumPage.FOLDERS && activeAlbumGroup == null && activeFolderCluster == null) ({
+                                    onSetAlbumSort(AlbumSort.CUSTOM)
+                                    isEditingAlbumOrder = true
+                                }) else null,
                             )
-                            if (activeAlbumGroup == null && activeFolderCluster == null) {
-                                AlbumActionsMenu(
-                                    onSettings = { activeOverlayScreen = "settings" },
-                                    onCreate = { showCreateAlbumGroupDialog = true },
-                                    onViewOptions = { showAlbumsViewOptionsDialog = true },
-                                    onReorder = {
-                                        albumPage = AlbumPage.FOLDERS
-                                        onSetAlbumSort(AlbumSort.CUSTOM)
-                                        isEditingAlbumOrder = true
-                                    },
-                                )
-                            } else if (activeAlbumGroup != null) {
+                            if (activeAlbumGroup != null) {
                                 IconButton(onClick = { showGroupCoverPickerSheet = true }) {
                                     Icon(Icons.Outlined.Wallpaper, stringResource(R.string.action_set_group_cover))
                                 }
@@ -1404,17 +1146,6 @@ internal fun GalleryScaffold(
                             IconButton(onClick = { isEditingAlbumOrder = false }) {
                                 Icon(Icons.Filled.Check, stringResource(R.string.action_done_editing),
                                     tint = MaterialTheme.colorScheme.primary)
-                            }
-                        }
-                        if (destination == 3 && librarySection == null) {
-                            IconButton(onClick = { isEditingLibraryOrder = !isEditingLibraryOrder }) {
-                                Icon(
-                                    if (isEditingLibraryOrder) Icons.Filled.Check else Icons.Outlined.Edit,
-                                    contentDescription = stringResource(
-                                        if (isEditingLibraryOrder) R.string.action_done_editing else R.string.library_edit_order
-                                    ),
-                                    tint = if (isEditingLibraryOrder) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                )
                             }
                         }
                         if (!inSubpage && destination != 1) {
@@ -1436,19 +1167,8 @@ internal fun GalleryScaffold(
                         if (hint != null) Text(stringResource(hint), Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (destination == 0 && rootHeader) {
-                        MediaFilters(
-                            mediaFilter, displayedMedia.size, displayedPhotos.size, displayedVideos.size,
-                            onSelect = settingsPreferences::setMediaFilter,
-                            hidden = settings.showHiddenItems,
-                            onHiddenChange = onToggleShowHiddenItems,
-                            mosaic = settings.photoGridLayout == PhotoGridLayout.MOSAIC,
-                            onLayoutChange = settingsPreferences::setPhotoGridLayout,
-                        )
-                    }
                 },
             )
-          }
         },
         bottomBar = {
             if (selectedIds.isNotEmpty()) {
@@ -1457,7 +1177,6 @@ internal fun GalleryScaffold(
                     floating = settings.useFloatingSelectionToolbar,
                     customActions = settings.selectionPillActions,
                     trash = isTrashSelection,
-                    vault = isVaultActive,
                     favorites = allSelectedAreFavorites,
                     onSetCover = if (destination == 1 && album != null && selectedIds.size == 1) ({
                         onSetAlbumCover(album.id, selectedIds.first())
@@ -1495,12 +1214,11 @@ internal fun GalleryScaffold(
           state = tabPagerState,
           key = { index -> visibleTabs.getOrNull(index)?.destination ?: -(index + 1) },
           beyondViewportPageCount = (visibleTabs.size - 1).coerceIn(0, 4),
-          userScrollEnabled = !searching && !isEditingAlbumOrder && !isEditingLibraryOrder && selectedIds.isEmpty() &&
+          userScrollEnabled = !searching && !isEditingAlbumOrder && selectedIds.isEmpty() &&
               albumPage == AlbumPage.OVERVIEW && selectedAlbum == null &&
               selectedAlbumGroupId == null &&
               selectedFolderClusterPath == null &&
-              (!isVaultActive || selectedLockedAlbum == null) &&
-              (destination != 3 || librarySection == null),
+              albumSection == null,
           modifier = Modifier.fillMaxSize(),
         ) { page ->
           val activeTab = visibleTabs.getOrNull(page) ?: return@HorizontalPager
@@ -1520,8 +1238,8 @@ internal fun GalleryScaffold(
                 }
               ) {
                 CompositionLocalProvider(LocalOverscrollConfiguration provides null) {
-                  if (displayedItems.isNotEmpty()) PhotoGrid(
-                    displayedItems, gridPadding, photoGridState, cellSize = activeGridCellSize, onCellSizeChange = activeOnCellSizeChange,
+                  if (displayedMedia.isNotEmpty()) PhotoGrid(
+                    displayedMedia, gridPadding, photoGridState, cellSize = activeGridCellSize, onCellSizeChange = activeOnCellSizeChange,
                     layoutMode = settings.photoGridLayout,
                     animateGifThumbnails = settings.animateGifThumbnails,
                     showTimeline = settings.showTimelineHeaders && fileSearchQuery.isBlank(),
@@ -1544,422 +1262,171 @@ internal fun GalleryScaffold(
                     onSetDateSelection = if (onPick == null) ::setDateSelection else null,
                     onInvalidMedia = onInvalidMedia,
                     onRegisterBoundsResolver = { boundsResolvers["media"] = it },
-                  ) { if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { activeViewerSourceKey = "media"; viewerImages = displayedItems; selectedId = it.id } }
+                  ) { if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { activeViewerSourceKey = "media"; viewerImages = displayedMedia; selectedId = it.id } }
                   else if (fileSearchQuery.isNotBlank()) EmptyState(stringResource(R.string.empty_search_files, fileSearchQuery), gridPadding)
-                  else EmptyState(
-                      stringResource(
-                          when (mediaFilter) {
-                              2 -> R.string.empty_videos
-                              else -> R.string.empty_photos
-                          }
-                      ),
-                      gridPadding,
-                      if (mediaFilter == 2) Icons.Outlined.VideoLibrary else Icons.Outlined.PhotoLibrary,
-                  )
+                  else EmptyState(stringResource(R.string.empty_media), gridPadding)
                 }
               }
             }
-            GalleryTab.ALBUMS -> {
-              val pullRefreshState1 = rememberPullToRefreshState()
-              PullToRefreshBox(
-                state = pullRefreshState1,
-                isRefreshing = loading,
-                onRefresh = onRefresh,
-                modifier = Modifier.fillMaxSize().padding(top = topBarInset),
-                indicator = {
-                  IrisPullToRefreshIndicator(
-                    state = pullRefreshState1,
-                    isRefreshing = loading,
-                  )
-                }
-              ) {
-                CompositionLocalProvider(LocalOverscrollConfiguration provides null) {
-                  if (overviewVisible && selectedAlbum == null && albumHighlights == null) {
-                    Box(Modifier.fillMaxSize().padding(gridPadding), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+            GalleryTab.ALBUMS -> when (albumSection) {
+                AlbumSection.MEMORIES -> {
+                    if (memories.isEmpty()) EmptyState(stringResource(R.string.empty_memories), padding) else PhotoGrid(
+                        memories, padding, memoriesGridState, cellSize = activeGridCellSize, onCellSizeChange = activeOnCellSizeChange, showTimeline = true,
+                        layoutMode = settings.photoGridLayout,
+                        animateGifThumbnails = settings.animateGifThumbnails,
+                        timelineDateFormat = settings.timelineDateFormat,
+                        customTimelineDateFormat = settings.customTimelineDateFormat,
+                        useRelativeDates = settings.useRelativeDates,
+                        showDayOfWeek = settings.showDayOfWeek,
+                        cornerStyle = settings.cornerStyle,
+                        gridSpacing = settings.gridSpacing,
+                        showVideoDuration = settings.showVideoDurationBadge,
+                        showFormatBadge = settings.showMediaFormatBadge,
+                        selectedIds = selectedIds,
+                        favorites = favorites,
+                        onToggleSelection = ::toggleSelection,
+                        onSetSelection = ::setSelection,
+                        onSetBatchSelection = ::setBatchSelection,
+                        onRegisterBoundsResolver = { boundsResolvers["memories"] = it },
+                    ) {
+                        if (selectedIds.isNotEmpty()) toggleSelection(it.id)
+                        else { activeViewerSourceKey = "memories"; viewerImages = memories; selectedId = it.id }
                     }
-                  } else if (selectedAlbum != null || albumPage.showsMedia) {
-                    if (collection == null) {
-                        Box(Modifier.fillMaxSize().padding(gridPadding), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
-                        }
-                    } else if (displayedAlbumPhotos.isNotEmpty()) PhotoGrid(
-                      displayedAlbumPhotos, gridPadding, albumPhotoGridState, cellSize = activeGridCellSize, onCellSizeChange = activeOnCellSizeChange,
-                      layoutMode = settings.photoGridLayout,
-                      animateGifThumbnails = settings.animateGifThumbnails,
-                      showTimeline = settings.showTimelineHeaders && fileSearchQuery.isBlank(),
-                      timelineDateSource = settings.timelineDateSource,
-                      timelineDateFormat = settings.timelineDateFormat,
-                      customTimelineDateFormat = settings.customTimelineDateFormat,
-                      useRelativeDates = settings.useRelativeDates,
-                      showDayOfWeek = settings.showDayOfWeek,
-                      abbreviateDayOfWeek = settings.abbreviateDayOfWeek,
-                      smartYearHiding = settings.smartYearHiding,
-                      cornerStyle = settings.cornerStyle,
-                      gridSpacing = settings.gridSpacing,
-                      showVideoDuration = settings.showVideoDurationBadge,
-                      showFormatBadge = settings.showMediaFormatBadge,
-                      selectedIds = selectedIds,
-                      favorites = favorites,
-                      onToggleSelection = if (onPick == null) ::toggleSelection else null,
-                      onSetSelection = if (onPick == null) ::setSelection else null,
-                      onSetBatchSelection = if (onPick == null) ::setBatchSelection else null,
-                      onSetDateSelection = if (onPick == null) ::setDateSelection else null,
-                      showFavoriteBadge = !isAlbumTrash && albumPage != AlbumPage.FAVORITES,
-                      onRegisterBoundsResolver = { boundsResolvers["album"] = it },
-                    ) { if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { activeViewerSourceKey = "album"; viewerImages = displayedAlbumPhotos; selectedId = it.id } }
-                    else if (fileSearchQuery.isNotBlank()) EmptyState(stringResource(R.string.empty_search_files, fileSearchQuery), gridPadding)
-                    else EmptyState(stringResource(when (albumPage) {
-                        AlbumPage.TRASH -> R.string.empty_trash
-                        AlbumPage.FAVORITES -> R.string.empty_favorites
-                        AlbumPage.VIDEOS -> R.string.empty_videos
-                        else -> R.string.album_overview_empty
-                    }), gridPadding)
-                  } else AlbumsGrid(
-                    images = images,
-                    overview = if (overviewVisible && albumHighlights != null) AlbumOverviewState(
-                        highlights = albumHighlights,
-                        favorites = favoriteImages,
-                        grid = overviewGridState,
-                        trashCount = if (onPick == null) trashed.size else null,
-                        onPage = { next -> albumPage = next },
-                        onCreateGroup = { showCreateAlbumGroupDialog = true },
-                    ) else null,
-                    remainingOnly = albumPage == AlbumPage.OTHER && activeAlbumGroup == null &&
-                        activeFolderCluster == null && !isAlbumSearching,
-                    searchQuery = albumSearchQuery,
-                    onClearSearch = { albumSearchQuery = "" },
-                    padding = gridPadding,
-                    state = albumGridState,
-                    cellSize = customAlbumCellSize,
-                    viewMode = settings.albumsViewMode,
-                    groupDirectSubfolders = settings.groupDirectSubfolders,
-                    hierarchyDepth = settings.albumHierarchyDepth,
-                    globalAlbumSearch = settings.globalAlbumSearch,
-                    showFilterChips = settings.showAlbumFilterChips,
-                    onCellSizeChange = onAlbumCellSizeChange,
-                    cornerStyle = settings.cornerStyle,
-                    gridSpacing = settings.gridSpacing,
-                    showCount = settings.showAlbumCount,
-                    showLabels = settings.showAlbumLabels,
-                    pinned = pinnedAlbums,
-                    covers = albumCovers,
-                    sort = albumSort,
-                    customOrder = albumOrder,
-                    isEditingOrder = isEditingAlbumOrder && destination == 1 && selectedAlbumId == null && activeAlbumGroup == null && activeFolderCluster == null && albumSort == com.iris.gallery.data.AlbumSort.CUSTOM,
-                    albumGroups = albumGroups,
-                    activeGroup = activeAlbumGroup,
-                    activeCluster = activeFolderCluster,
-                    onTogglePinned = onTogglePinnedAlbum,
-                    onOrderChanged = onSetAlbumOrder,
-                    onLockAlbum = { album -> onLockMedia(album.images.expandPairedRaw(), null) },
-                    onExcludeFolder = { album ->
-                        val samplePath = album.images.firstOrNull { it.albumPath.isNotBlank() }?.albumPath.orEmpty()
-                        val folderPath = if (samplePath.contains('/')) samplePath.substringBeforeLast('/') else ""
-                        if (folderPath.isNotBlank()) {
-                            onAddExcludedFolder(folderPath)
-                            Toast.makeText(context, R.string.toast_folder_excluded, Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                    onDeleteAlbum = { album -> pendingDeleteAlbum = album },
-                    onOpenFolderCluster = { cluster -> selectedFolderClusterPath = cluster.id },
-                    onOpenAlbumGroup = { group -> selectedAlbumGroupId = group.id },
-                    onCreateAlbumGroup = onCreateAlbumGroup,
-                    onAddAlbumToGroup = onAddAlbumToGroup,
-                    onRemoveAlbumFromGroup = onRemoveAlbumFromGroup,
-                    onRenameAlbumGroup = onRenameAlbumGroup,
-                    onSetAlbumGroupCover = onSetAlbumGroupCover,
-                    onDeleteAlbumGroup = { groupId ->
-                        if (selectedAlbumGroupId == groupId) selectedAlbumGroupId = null
-                        onDeleteAlbumGroup(groupId)
-                    },
-                    onOpenGlobalSearchMedia = { media, list ->
-                        if (onPick != null) onPick(media)
-                        else {
-                            activeViewerSourceKey = null
-                            viewerImages = list
-                            selectedId = media.id
-                        }
-                    },
-                  ) { selectedAlbumId = it.id }
                 }
-              }
-            }
-            GalleryTab.LIBRARY -> {
-                when (librarySection) {
-                        "trash" -> if (trashed.isEmpty()) EmptyState(stringResource(R.string.empty_trash), padding) else PhotoGrid(
-                            images = trashed,
-                            padding = padding,
-                            gridState = libraryGridState,
-                            cellSize = activeGridCellSize,
-                            onCellSizeChange = activeOnCellSizeChange,
+                AlbumSection.DUPLICATES -> DuplicateReviewScreen(
+                    state = duplicateState,
+                    padding = padding,
+                    onScan = onScanDuplicates,
+                    onCancel = onCancelDuplicateScan,
+                    onOpen = { group, media -> viewerImages = group.items; selectedId = media.id },
+                    onTrash = { pendingDeleteItems = it },
+                )
+                null -> {
+                    val pullRefreshState1 = rememberPullToRefreshState()
+                    PullToRefreshBox(
+                      state = pullRefreshState1,
+                      isRefreshing = loading,
+                      onRefresh = onRefresh,
+                      modifier = Modifier.fillMaxSize().padding(top = topBarInset),
+                      indicator = {
+                        IrisPullToRefreshIndicator(
+                          state = pullRefreshState1,
+                          isRefreshing = loading,
+                        )
+                      }
+                    ) {
+                      CompositionLocalProvider(LocalOverscrollConfiguration provides null) {
+                        if (overviewVisible && selectedAlbum == null && albumHighlights == null) {
+                          Box(Modifier.fillMaxSize().padding(gridPadding), contentAlignment = Alignment.Center) {
+                              CircularProgressIndicator()
+                          }
+                        } else if (selectedAlbum != null || albumPage.showsMedia) {
+                          if (collection == null) {
+                              Box(Modifier.fillMaxSize().padding(gridPadding), contentAlignment = Alignment.Center) {
+                                  CircularProgressIndicator()
+                              }
+                          } else if (displayedAlbumPhotos.isNotEmpty()) PhotoGrid(
+                            displayedAlbumPhotos, gridPadding, albumPhotoGridState, cellSize = activeGridCellSize, onCellSizeChange = activeOnCellSizeChange,
                             layoutMode = settings.photoGridLayout,
                             animateGifThumbnails = settings.animateGifThumbnails,
+                            showTimeline = settings.showTimelineHeaders && fileSearchQuery.isBlank(),
+                            timelineDateSource = settings.timelineDateSource,
+                            timelineDateFormat = settings.timelineDateFormat,
+                            customTimelineDateFormat = settings.customTimelineDateFormat,
+                            useRelativeDates = settings.useRelativeDates,
+                            showDayOfWeek = settings.showDayOfWeek,
+                            abbreviateDayOfWeek = settings.abbreviateDayOfWeek,
+                            smartYearHiding = settings.smartYearHiding,
                             cornerStyle = settings.cornerStyle,
                             gridSpacing = settings.gridSpacing,
                             showVideoDuration = settings.showVideoDurationBadge,
                             showFormatBadge = settings.showMediaFormatBadge,
                             selectedIds = selectedIds,
                             favorites = favorites,
-                            showFavoriteBadge = false,
-                            onToggleSelection = ::toggleSelection,
-                            onSetSelection = ::setSelection,
-                            onSetBatchSelection = ::setBatchSelection,
-                            onRegisterBoundsResolver = { boundsResolvers["trash"] = it },
-                        ) {
-                            if (selectedIds.isNotEmpty()) toggleSelection(it.id)
-                            else {
-                                activeViewerSourceKey = "trash"
-                                viewerImages = trashed
-                                selectedId = it.id
-                            }
-                        }
-                        "locked" -> VaultContent(
-                            lockedAuthorized = lockedAuthorized,
-                            lockedMedia = lockedMedia,
-                            vaultTab = vaultTab,
-                            onVaultTabChange = { vaultTab = it },
-                            selectedLockedAlbum = selectedLockedAlbum,
-                            onSelectLockedAlbum = { selectedLockedAlbum = it },
-                            searchQuery = vaultSearchQuery,
-                            onClearSearch = { vaultSearchQuery = "" },
-                            vaultAlbumSort = vaultAlbumSort,
-                            vaultMediaSort = vaultMediaSort,
-                            settings = settings,
-                            padding = padding,
-                            gridState = libraryGridState,
-                            cellSize = activeGridCellSize,
-                            onCellSizeChange = activeOnCellSizeChange,
-                            selectedIds = selectedIds,
-                            favorites = favorites,
-                            onToggleSelection = ::toggleSelection,
-                            onSetSelection = ::setSelection,
-                            onSetBatchSelection = ::setBatchSelection,
-                            onSetDateSelection = ::setDateSelection,
-                            onRequestUnlock = onRequestUnlock,
-                            onRegisterBoundsResolver = { boundsResolvers["vault"] = it },
-                            onOpenMedia = { media, list ->
-                                activeViewerSourceKey = "vault"
-                                viewerImages = list
-                                selectedId = media.id
-                            },
-                        )
-                        "memories" -> {
-                            Column(Modifier.fillMaxSize().padding(padding)) {
-                                androidx.compose.animation.AnimatedVisibility(
-                                    visible = !settings.dismissedMemoriesTip,
-                                    enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
-                                    exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()
-                                ) {
-                                    Card(
-                                        shape = RoundedCornerShape(16.dp),
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
-                                        ),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Outlined.Notifications,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(24.dp)
-                                            )
-                                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Text(
-                                                    text = stringResource(R.string.memories_tip_title),
-                                                    style = MaterialTheme.typography.titleSmall,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                                                )
-                                                Text(
-                                                    text = stringResource(R.string.memories_tip_desc),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
-                                                )
-                                            }
-                                            IconButton(
-                                                onClick = { settingsPreferences.setDismissedMemoriesTip(true) },
-                                                modifier = Modifier.size(32.dp)
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Outlined.Close,
-                                                    contentDescription = stringResource(R.string.action_close),
-                                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-
-                                if (memories.isEmpty()) EmptyState(stringResource(R.string.empty_memories), PaddingValues(0.dp)) else PhotoGrid(
-                                    memories, PaddingValues(0.dp), libraryGridState, cellSize = activeGridCellSize, onCellSizeChange = activeOnCellSizeChange, showTimeline = true,
-                                    layoutMode = settings.photoGridLayout,
-                                    animateGifThumbnails = settings.animateGifThumbnails,
-                                    timelineDateFormat = settings.timelineDateFormat,
-                                    customTimelineDateFormat = settings.customTimelineDateFormat,
-                                    useRelativeDates = settings.useRelativeDates,
-                                    showDayOfWeek = settings.showDayOfWeek,
-                                    cornerStyle = settings.cornerStyle,
-                                    gridSpacing = settings.gridSpacing,
-                                    showVideoDuration = settings.showVideoDurationBadge,
-                                    showFormatBadge = settings.showMediaFormatBadge,
-                                    selectedIds = selectedIds,
-                                    favorites = favorites,
-                                    onToggleSelection = ::toggleSelection,
-                                    onSetSelection = ::setSelection,
-                                    onSetBatchSelection = ::setBatchSelection,
-                                    onRegisterBoundsResolver = { boundsResolvers["memories"] = it },
-                                ) {
-                                    if (selectedIds.isNotEmpty()) toggleSelection(it.id)
-                                    else { activeViewerSourceKey = "memories"; viewerImages = memories; selectedId = it.id }
-                                }
-                            }
-                        }
-                        "formats" -> {
-                            if (allSpecial.isEmpty()) {
-                                EmptyState(stringResource(R.string.empty_special_formats), padding)
-                            } else {
-                                Column(Modifier.fillMaxSize().padding(padding)) {
-                                    LazyRow(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .nestedScroll(ConsumeHorizontalNestedScroll)
-                                            .padding(horizontal = 16.dp, vertical = 6.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        item {
-                                            FilterChip(
-                                                selected = formatFilter == MediaFormatFilter.ALL,
-                                                onClick = { clearSelection(); formatFilter = MediaFormatFilter.ALL },
-                                                label = { Text(stringResource(R.string.filter_all_count, allSpecial.size)) },
-                                            )
-                                        }
-                                        if (allVideos.isNotEmpty()) item {
-                                            FilterChip(
-                                                selected = formatFilter == MediaFormatFilter.VIDEOS,
-                                                onClick = { clearSelection(); formatFilter = MediaFormatFilter.VIDEOS },
-                                                label = { Text(stringResource(R.string.filter_videos_count, allVideos.size)) },
-                                            )
-                                        }
-                                        if (allRaw.isNotEmpty()) item {
-                                            FilterChip(
-                                                selected = formatFilter == MediaFormatFilter.RAW,
-                                                onClick = { clearSelection(); formatFilter = MediaFormatFilter.RAW },
-                                                label = { Text(stringResource(R.string.filter_raw_count, allRaw.size)) },
-                                            )
-                                        }
-                                        if (allGifs.isNotEmpty()) item {
-                                            FilterChip(
-                                                selected = formatFilter == MediaFormatFilter.GIF,
-                                                onClick = { clearSelection(); formatFilter = MediaFormatFilter.GIF },
-                                                label = { Text(stringResource(R.string.filter_gifs_count, allGifs.size)) },
-                                            )
-                                        }
-                                        if (allPanos.isNotEmpty()) item {
-                                            FilterChip(
-                                                selected = formatFilter == MediaFormatFilter.PANORAMA,
-                                                onClick = { clearSelection(); formatFilter = MediaFormatFilter.PANORAMA },
-                                                label = { Text(stringResource(R.string.filter_panoramas_count, allPanos.size)) },
-                                            )
-                                        }
-                                        if (allMotion.isNotEmpty()) item {
-                                            FilterChip(
-                                                selected = formatFilter == MediaFormatFilter.MOTION,
-                                                onClick = { clearSelection(); formatFilter = MediaFormatFilter.MOTION },
-                                                label = { Text(stringResource(R.string.filter_motion_count, allMotion.size)) },
-                                            )
-                                        }
-                                    }
-                                    if (currentFiltered.isEmpty()) {
-                                        EmptyState(stringResource(R.string.empty_format_type, formatFilter.label), PaddingValues(0.dp))
-                                    } else {
-                                        PhotoGrid(
-                                            images = currentFiltered,
-                                            padding = PaddingValues(0.dp),
-                                            gridState = libraryGridState,
-                                            cellSize = activeGridCellSize,
-                                            onCellSizeChange = activeOnCellSizeChange,
-                                            layoutMode = settings.photoGridLayout,
-                                            animateGifThumbnails = settings.animateGifThumbnails,
-                                            timelineDateSource = settings.timelineDateSource,
-                                            cornerStyle = settings.cornerStyle,
-                                            gridSpacing = settings.gridSpacing,
-                                            showVideoDuration = settings.showVideoDurationBadge,
-                                            showFormatBadge = settings.showMediaFormatBadge,
-                                            selectedIds = selectedIds,
-                                            favorites = favorites,
-                                            onToggleSelection = if (onPick == null) ::toggleSelection else null,
-                                            onSetSelection = if (onPick == null) ::setSelection else null,
-                                            onSetBatchSelection = if (onPick == null) ::setBatchSelection else null,
-                                            onRegisterBoundsResolver = { boundsResolvers["formats"] = it },
-                                        ) {
-                                            if (selectedIds.isNotEmpty()) toggleSelection(it.id)
-                                            else if (onPick != null) onPick(it)
-                                            else { activeViewerSourceKey = "formats"; viewerImages = currentFiltered; selectedId = it.id }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        "editor" -> {
-                            val editable = remember(images) { images.filterNot { it.isVideo || it.isCloudOnly } }
-                            if (editable.isEmpty()) EmptyState(stringResource(R.string.empty_editable), padding)
-                            else PhotoGrid(
-                                editable, padding, libraryGridState, cellSize = photoCellSize, onCellSizeChange = onCellSizeChange,
-                                timelineDateSource = settings.timelineDateSource,
-                                cornerStyle = settings.cornerStyle,
-                                gridSpacing = settings.gridSpacing,
-                                showVideoDuration = settings.showVideoDurationBadge,
-                                showFormatBadge = settings.showMediaFormatBadge,
-                                favorites = favorites,
-                            ) { editorImage = it }
-                        }
-                        "duplicates" -> DuplicateReviewScreen(
-                            state = duplicateState,
-                            padding = padding,
-                            onScan = onScanDuplicates,
-                            onCancel = onCancelDuplicateScan,
-                            onOpen = { group, media -> viewerImages = group.items; selectedId = media.id },
-                            onTrash = { pendingDeleteItems = it },
-                        )
-                        "folder_view" -> FolderBrowserScreen(
-                            padding = padding,
-                            cornerStyle = settings.cornerStyle,
-                            gridSpacing = settings.gridSpacing,
-                            timelineDateFormat = settings.timelineDateFormat,
-                            customTimelineDateFormat = settings.customTimelineDateFormat,
-                            favorites = favorites,
-                            onOpenMedia = { media, folderMediaList ->
-                                viewerImages = folderMediaList
-                                selectedId = media.id
-                            },
-                            onBack = { librarySection = null }
-                        )
-                        else -> LibraryScreen(
-                            padding = padding,
-                            trashCount = trashed.size,
-                            lockedCount = lockedMedia.size,
-                            order = libraryOrder,
-                            isEditingOrder = isEditingLibraryOrder && destination == 3 && librarySection == null,
-                            onOrderChanged = onSetLibraryOrder,
-                        ) {
-                            if (it == "rescan") {
-                                onRescanMedia()
-                            } else if (it == "excluded_folders") {
-                                showExcludedFoldersDialog = true
-                            } else {
-                                librarySection = it
-                            }
-                        }
+                            onToggleSelection = if (onPick == null) ::toggleSelection else null,
+                            onSetSelection = if (onPick == null) ::setSelection else null,
+                            onSetBatchSelection = if (onPick == null) ::setBatchSelection else null,
+                            onSetDateSelection = if (onPick == null) ::setDateSelection else null,
+                            showFavoriteBadge = !isAlbumTrash && albumPage != AlbumPage.FAVORITES,
+                            onRegisterBoundsResolver = { boundsResolvers["album"] = it },
+                          ) { if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { activeViewerSourceKey = "album"; viewerImages = displayedAlbumPhotos; selectedId = it.id } }
+                          else if (fileSearchQuery.isNotBlank()) EmptyState(stringResource(R.string.empty_search_files, fileSearchQuery), gridPadding)
+                          else EmptyState(stringResource(when (albumPage) {
+                              AlbumPage.TRASH -> R.string.empty_trash
+                              AlbumPage.FAVORITES -> R.string.empty_favorites
+                              AlbumPage.VIDEOS -> R.string.empty_videos
+                              else -> R.string.album_overview_empty
+                          }), gridPadding)
+                        } else AlbumsGrid(
+                          images = images,
+                          overview = if (overviewVisible && albumHighlights != null) AlbumOverviewState(
+                              highlights = albumHighlights,
+                              favorites = favoriteImages,
+                              grid = overviewGridState,
+                              trashCount = if (onPick == null) trashed.size else null,
+                              onSection = { albumSection = it },
+                              onPage = { next -> albumPage = next },
+                              onCreateGroup = { showCreateAlbumGroupDialog = true },
+                          ) else null,
+                          remainingOnly = albumPage == AlbumPage.OTHER && activeAlbumGroup == null &&
+                              activeFolderCluster == null && !isAlbumSearching,
+                          searchQuery = albumSearchQuery,
+                          onClearSearch = { albumSearchQuery = "" },
+                          padding = gridPadding,
+                          state = albumGridState,
+                          cellSize = customAlbumCellSize,
+                          viewMode = settings.albumsViewMode,
+                          groupDirectSubfolders = settings.groupDirectSubfolders,
+                          hierarchyDepth = settings.albumHierarchyDepth,
+                          globalAlbumSearch = settings.globalAlbumSearch,
+                          showFilterChips = settings.showAlbumFilterChips,
+                          onCellSizeChange = onAlbumCellSizeChange,
+                          cornerStyle = settings.cornerStyle,
+                          gridSpacing = settings.gridSpacing,
+                          showCount = settings.showAlbumCount,
+                          showLabels = settings.showAlbumLabels,
+                          pinned = pinnedAlbums,
+                          covers = albumCovers,
+                          sort = albumSort,
+                          customOrder = albumOrder,
+                          isEditingOrder = isEditingAlbumOrder && destination == 1 && selectedAlbumId == null && activeAlbumGroup == null && activeFolderCluster == null && albumSort == com.iris.gallery.data.AlbumSort.CUSTOM,
+                          albumGroups = albumGroups,
+                          activeGroup = activeAlbumGroup,
+                          activeCluster = activeFolderCluster,
+                          onTogglePinned = onTogglePinnedAlbum,
+                          onOrderChanged = onSetAlbumOrder,
+                          onExcludeFolder = { album ->
+                              val samplePath = album.images.firstOrNull { it.albumPath.isNotBlank() }?.albumPath.orEmpty()
+                              val folderPath = if (samplePath.contains('/')) samplePath.substringBeforeLast('/') else ""
+                              if (folderPath.isNotBlank()) {
+                                  onAddExcludedFolder(folderPath)
+                                  Toast.makeText(context, R.string.toast_folder_excluded, Toast.LENGTH_SHORT).show()
+                              }
+                          },
+                          onDeleteAlbum = { album -> pendingDeleteAlbum = album },
+                          onOpenFolderCluster = { cluster -> selectedFolderClusterPath = cluster.id },
+                          onOpenAlbumGroup = { group -> selectedAlbumGroupId = group.id },
+                          onCreateAlbumGroup = onCreateAlbumGroup,
+                          onAddAlbumToGroup = onAddAlbumToGroup,
+                          onRemoveAlbumFromGroup = onRemoveAlbumFromGroup,
+                          onRenameAlbumGroup = onRenameAlbumGroup,
+                          onSetAlbumGroupCover = onSetAlbumGroupCover,
+                          onDeleteAlbumGroup = { groupId ->
+                              if (selectedAlbumGroupId == groupId) selectedAlbumGroupId = null
+                              onDeleteAlbumGroup(groupId)
+                          },
+                          onOpenGlobalSearchMedia = { media, list ->
+                              if (onPick != null) onPick(media)
+                              else {
+                                  activeViewerSourceKey = null
+                                  viewerImages = list
+                                  selectedId = media.id
+                              }
+                          },
+                        ) { selectedAlbumId = it.id }
+                      }
                     }
+                  }
             }
             GalleryTab.FAVORITES -> {
                 if (displayedFavoritePhotos.isEmpty()) {
@@ -1996,38 +1463,6 @@ internal fun GalleryScaffold(
                     if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { activeViewerSourceKey = "favorites"; viewerImages = displayedFavoritePhotos; selectedId = it.id }
                 }
             }
-            GalleryTab.VAULT -> {
-                VaultContent(
-                    lockedAuthorized = lockedAuthorized,
-                    lockedMedia = lockedMedia,
-                    vaultTab = vaultTab,
-                    onVaultTabChange = { vaultTab = it },
-                    selectedLockedAlbum = selectedLockedAlbum,
-                    onSelectLockedAlbum = { selectedLockedAlbum = it },
-                    searchQuery = vaultSearchQuery,
-                    onClearSearch = { vaultSearchQuery = "" },
-                    vaultAlbumSort = vaultAlbumSort,
-                    vaultMediaSort = vaultMediaSort,
-                    settings = settings,
-                    padding = padding,
-                    gridState = libraryGridState,
-                    cellSize = activeGridCellSize,
-                    onCellSizeChange = activeOnCellSizeChange,
-                    selectedIds = selectedIds,
-                    favorites = favorites,
-                    onToggleSelection = ::toggleSelection,
-                    onSetSelection = ::setSelection,
-                    onSetBatchSelection = ::setBatchSelection,
-                    onSetDateSelection = ::setDateSelection,
-                    onRequestUnlock = onRequestUnlock,
-                    onRegisterBoundsResolver = { boundsResolvers["vault_tab"] = it },
-                    onOpenMedia = { media, list ->
-                        activeViewerSourceKey = "vault_tab"
-                        viewerImages = list
-                        selectedId = media.id
-                    },
-                )
-            }
           }
         }
       }
@@ -2057,57 +1492,6 @@ internal fun GalleryScaffold(
             dismissButton = {
                 TextButton(onClick = { confirmEmptyTrash = false }) { Text(stringResource(R.string.action_cancel)) }
             }
-        )
-    }
-
-    if (showExcludedFoldersDialog) {
-        com.iris.gallery.ui.ExcludedFoldersDialog(
-            excludedFolders = excludedFolders,
-            availableAlbums = availableAlbums,
-            onRemoveExcludedFolder = onRemoveExcludedFolder,
-            onAddExcludedFolder = onAddExcludedFolder,
-            onDismissRequest = { showExcludedFoldersDialog = false }
-        )
-    }
-
-    pendingRestoreAlbum?.let { album ->
-        AlertDialog(
-            onDismissRequest = { pendingRestoreAlbum = null },
-            title = { Text(stringResource(R.string.dialog_restore_album_title)) },
-            text = { Text(stringResource(R.string.dialog_restore_album_desc, album.images.size, album.name)) },
-            confirmButton = {
-                Button(onClick = {
-                    val imagesToRestore = album.images
-                    pendingRestoreAlbum = null
-                    onUnlockMedia(imagesToRestore, null)
-                }) {
-                    Text(stringResource(R.string.action_restore))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingRestoreAlbum = null }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
-        )
-    }
-
-    if (showAlbumsViewOptionsDialog) {
-        AlbumsViewOptionsDialog(
-            viewMode = settings.albumsViewMode,
-            groupDirectSubfolders = settings.groupDirectSubfolders,
-            hierarchyDepth = settings.albumHierarchyDepth,
-            onViewModeChange = { settingsPreferences.setAlbumsViewMode(it) },
-            onGroupDirectSubfoldersChange = {
-                settingsPreferences.setGroupDirectSubfolders(it)
-                if (!it) selectedFolderClusterPath = null
-            },
-            onHierarchyDepthChange = {
-                settingsPreferences.setAlbumHierarchyDepth(it)
-                selectedAlbumId = null
-                selectedFolderClusterPath = null
-            },
-            onDismiss = { showAlbumsViewOptionsDialog = false }
         )
     }
 
@@ -2235,8 +1619,7 @@ internal fun GalleryScaffold(
 
     pendingDeleteItems?.let { items ->
         val isInTrash = isTrashSelection
-        val isLockedSection = isVaultActive
-        val isPermanentMode = isInTrash || isLockedSection || settings.deleteMode == DeleteMode.PERMANENT
+        val isPermanentMode = isInTrash || settings.deleteMode == DeleteMode.PERMANENT
         var deletePermanently by remember { mutableStateOf(isPermanentMode) }
         AlertDialog(
             onDismissRequest = { pendingDeleteItems = null },
@@ -2255,11 +1638,10 @@ internal fun GalleryScaffold(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        if (isLockedSection) stringResource(R.string.delete_vault_desc)
-                        else if (isPermanentMode || deletePermanently) stringResource(R.string.delete_permanent_desc)
+                        if (isPermanentMode || deletePermanently) stringResource(R.string.delete_permanent_desc)
                         else stringResource(R.string.delete_trash_desc)
                     )
-                    if (!isInTrash && !isLockedSection && settings.deleteMode != DeleteMode.PERMANENT) {
+                    if (!isPermanentMode) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -2285,11 +1667,7 @@ internal fun GalleryScaffold(
                     val toDelete = items
                     pendingDeleteItems = null
                     clearSelection()
-                    if (isLockedSection) {
-                        onDeleteFromLocked(toDelete) {
-                            onTrashFeedbackChange(TrashFeedback(TrashFeedbackType.PERMANENTLY_DELETED, toDelete.size))
-                        }
-                    } else if (isInTrash || deletePermanently) {
+                    if (isInTrash || deletePermanently) {
                         handleDeletePermanently(toDelete)
                     } else {
                         handleTrash(toDelete)
@@ -2427,14 +1805,11 @@ internal fun GalleryScaffold(
             selectedIds.isEmpty() &&
             !isFileSearching &&
             !isAlbumSearching &&
-            !isVaultSearching &&
             albumPage == AlbumPage.OVERVIEW && selectedAlbum == null &&
             activeAlbumGroup == null &&
             activeFolderCluster == null &&
-            selectedLockedAlbum == null &&
-            librarySection == null &&
-            !isEditingAlbumOrder &&
-            !isEditingLibraryOrder
+            albumSection == null &&
+            !isEditingAlbumOrder
     ) {
         val now = android.os.SystemClock.uptimeMillis()
         if (now - lastRootBackPressMs <= 2000L) {
@@ -2452,10 +1827,6 @@ internal fun GalleryScaffold(
         }
     }
     BackHandler(enabled = selectedIds.isNotEmpty()) { clearSelection() }
-    BackHandler(enabled = selectedIds.isEmpty() && isVaultActive && isVaultSearching) {
-        isVaultSearching = false
-        vaultSearchQuery = ""
-    }
     BackHandler(enabled = selectedIds.isEmpty() && destination == 1 && selectedAlbum == null && isAlbumSearching) {
         isAlbumSearching = false
         albumSearchQuery = ""
@@ -2463,19 +1834,11 @@ internal fun GalleryScaffold(
     BackHandler(enabled = selectedIds.isEmpty() && destination == 1 && selectedAlbum == null && isEditingAlbumOrder) {
         isEditingAlbumOrder = false
     }
-    BackHandler(enabled = selectedIds.isEmpty() && destination == 3 && librarySection == null && isEditingLibraryOrder) {
-        isEditingLibraryOrder = false
-    }
-    BackHandler(enabled = selectedIds.isEmpty() && destination == 1 && inSubpage && !searching) {
+    BackHandler(enabled = selectedIds.isEmpty() && destination == 1 && albumSection == null && inSubpage && !searching) {
         leaveAlbumPage()
     }
-    BackHandler(enabled = selectedIds.isEmpty() && isVaultActive && selectedLockedAlbum != null && !isVaultSearching) {
-        selectedLockedAlbum = null
-    }
-    BackHandler(enabled = selectedIds.isEmpty() && destination == 3 && librarySection != null && (librarySection != "locked" || selectedLockedAlbum == null) && !isFileSearching && !isVaultSearching) {
-        librarySection = null
-        selectedLockedAlbum = null
-        if (isFileSearching) { isFileSearching = false; fileSearchQuery = "" }
+    BackHandler(enabled = selectedIds.isEmpty() && destination == 1 && albumSection != null && !isFileSearching) {
+        albumSection = null
     }
     BackHandler(enabled = selectedIds.isEmpty() && isFileSearching) {
         isFileSearching = false
@@ -2510,7 +1873,6 @@ internal fun GalleryScaffold(
             timelineDateFormat = settings.timelineDateFormat,
             customTimelineDateFormat = settings.customTimelineDateFormat,
             smartYearHiding = settings.smartYearHiding,
-            isLocked = false,
             isInTrash = false,
             confirmDeleteSetting = settings.confirmDelete,
             deleteMode = settings.deleteMode,
@@ -2558,8 +1920,6 @@ internal fun GalleryScaffold(
                 }
             },
             onEdit = { editorImage = it; externalMedia = null },
-            onLock = { },
-            onUnlock = { },
             onMoveToAlbum = { mediaList, dir, name, onDone ->
                 onMoveToAlbum(mediaList, dir, name) { result ->
                     if (result.successCount > 0) {
@@ -2590,10 +1950,7 @@ internal fun GalleryScaffold(
     selectedId?.let { id ->
         val activeImages = viewerImages ?: images
         val index = activeImages.indexOfFirst { it.id == id || it.pairedRaw?.id == id }
-        val isViewingLocked = activeViewerSourceKey == "vault" || activeViewerSourceKey == "vault_tab" ||
-            (activeViewerSourceKey == null && isVaultActive)
-        val isViewingTrash = activeViewerSourceKey == "trash" ||
-            (activeViewerSourceKey == "album" && isAlbumTrash) || (activeViewerSourceKey == null && isTrashSelection)
+        val isViewingTrash = (activeViewerSourceKey == "album" && isAlbumTrash) || (activeViewerSourceKey == null && isTrashSelection)
         val removeViewerItemAndAdvance: (MediaImage) -> Unit = { media ->
             val activeList = viewerImages ?: images
             val currentIndex = activeList.indexOfFirst { it.id == media.id }
@@ -2630,7 +1987,6 @@ internal fun GalleryScaffold(
             timelineDateFormat = settings.timelineDateFormat,
             customTimelineDateFormat = settings.customTimelineDateFormat,
             smartYearHiding = settings.smartYearHiding,
-            isLocked = isViewingLocked,
             isInTrash = isViewingTrash,
             confirmDeleteSetting = settings.confirmDelete,
             deleteMode = settings.deleteMode,
@@ -2717,11 +2073,6 @@ internal fun GalleryScaffold(
 
                 if (isViewingTrash || deletePermanently) {
                     handleDeletePermanently(mediaList, onConfirmedAction)
-                } else if (isViewingLocked) {
-                    onDeleteFromLocked(mediaList) {
-                        onTrashFeedbackChange(TrashFeedback(TrashFeedbackType.PERMANENTLY_DELETED, mediaList.size))
-                        onConfirmedAction()
-                    }
                 } else {
                     handleTrash(mediaList, onConfirmedAction)
                 }
@@ -2746,22 +2097,6 @@ internal fun GalleryScaffold(
                 }
             },
             onEdit = { editorImage = it; selectedId = null },
-            onLock = { mediaList ->
-                val deletedIds = mediaList.mapTo(HashSet()) { it.id }
-                onLockMedia(mediaList) {
-                    val activeList = viewerImages ?: images
-                    val removedPrimary = activeList.firstOrNull { it.id in deletedIds }
-                    if (removedPrimary != null) removeViewerItemAndAdvance(removedPrimary)
-                }
-            },
-            onUnlock = { mediaList ->
-                val unlockedIds = mediaList.mapTo(HashSet()) { it.id }
-                onUnlockMedia(mediaList) {
-                    val activeList = viewerImages ?: images
-                    val removedPrimary = activeList.firstOrNull { it.id in unlockedIds }
-                    if (removedPrimary != null) removeViewerItemAndAdvance(removedPrimary)
-                }
-            },
             onMoveToAlbum = { mediaList, dir, name, onDone ->
                 onMoveToAlbum(mediaList, dir, name) { result ->
                     if (result.successCount > 0) {
@@ -2930,12 +2265,6 @@ internal fun GalleryScaffold(
                     onParseBackupPreview = onParseBackupPreview,
                     onImportBackupJson = onImportBackupJson,
                     onRunAutoBackupNow = onRunAutoBackupNow,
-                    vaultFileCount = vaultFileCount,
-                    vaultTotalBytes = vaultTotalBytes,
-                    lockedAuthorized = lockedAuthorized,
-                    onRequestUnlock = onRequestUnlock,
-                    onExportVaultBackup = onExportVaultBackup,
-                    onImportVaultBackup = onImportVaultBackup,
                 ),
                 onBack = { activeOverlayScreen = null }
             )
@@ -3001,7 +2330,6 @@ internal fun selectionActionIcon(
     "move" -> Icons.Outlined.DriveFileMove
     "copy" -> Icons.Outlined.ContentCopy
     "favorite" -> if (allSelectedAreFavorites) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder
-    "lock" -> Icons.Outlined.Lock
     "delete" -> Icons.Outlined.DeleteOutline
     "delete_permanent" -> Icons.Outlined.DeleteForever
     "select_all" -> Icons.Outlined.SelectAll
@@ -3016,7 +2344,6 @@ internal fun selectionActionLabelRes(
     "move" -> R.string.selection_action_move
     "copy" -> R.string.selection_action_copy
     "favorite" -> if (allSelectedAreFavorites) R.string.action_unfavorite else R.string.selection_action_favorite
-    "lock" -> R.string.selection_action_lock
     "delete" -> R.string.selection_action_delete
     "delete_permanent" -> R.string.selection_action_delete_permanent
     "select_all" -> R.string.selection_action_select_all

@@ -7,7 +7,6 @@
 
     <!-- Navigation Tabs -->
     <string name="tab_videos">Videos</string>
-    <string name="tab_photos">Fotos</string>
     <string name="tab_media">Medien</string>
     <string name="tab_albums">Alben</string>
     <string name="tab_favorites">Favoriten</string>
@@ -17,7 +16,6 @@
     <string name="section_settings">Einstellungen</string>
     <string name="section_about">Über Iris</string>
     <string name="section_trash">Papierkorb</string>
-    <string name="section_locked">Gesperrt</string>
     <string name="section_duplicates">Duplikate</string>
     <string name="section_memories">Erinnerungen</string>
 
@@ -36,8 +34,6 @@
     <string name="action_more_options">Weitere Optionen</string>
     <string name="action_select_all">Alle auswählen</string>
     <string name="action_set_album_cover">Als Album-Cover festlegen</string>
-    <string name="action_remove_from_locked">Aus „Gesperrt“ entfernen</string>
-    <string name="action_move_to_locked">In „Gesperrt“ verschieben</string>
     <string name="action_favorite">Favorit</string>
     <string name="action_favorited">Favorit</string>
     <string name="action_unfavorite">Aus Favoriten entfernen</string>
@@ -49,14 +45,10 @@
     <string name="action_save">Speichern</string>
     <string name="action_save_copy">Kopie speichern</string>
     <string name="action_saving">Wird gespeichert…</string>
-    <string name="action_grant">Gewähren</string>
     <string name="action_grant_access">Zugriff gewähren</string>
-    <string name="action_use_system_popup">System-Dialog verwenden</string>
     <string name="action_close">Schließen</string>
     <string name="action_continue">Weiter</string>
     <string name="action_edit">Bearbeiten</string>
-    <string name="action_unlock">Entsperren</string>
-    <string name="action_lock">Sperren</string>
     <string name="action_details">Details</string>
     <string name="action_backspace">Rücktaste</string>
     <string name="action_mute">Stummschalten</string>
@@ -89,8 +81,6 @@
     <string name="empty_photos">Keine Fotos gefunden</string>
     <string name="empty_favorites">Favorisierte Fotos werden hier angezeigt</string>
     <string name="empty_trash">Der Papierkorb ist leer</string>
-    <string name="empty_locked">Keine gesperrten Elemente</string>
-    <string name="empty_locked_locked_state">Entsperren, um private Elemente anzuzeigen</string>
     <string name="empty_memories">Noch keine Erinnerungen für heute</string>
     <string name="empty_editable">Keine bearbeitbaren Bilder</string>
     <string name="empty_formats">Keine RAW-, GIF-, Bewegtfotos oder Panoramen gefunden</string>
@@ -114,20 +104,12 @@
     <string name="delete_permanent_video_title">Video dauerhaft löschen?</string>
     <string name="delete_permanent_photo_title">Foto dauerhaft löschen?</string>
     <string name="delete_permanent_desc">Dieses Element wird dauerhaft von deinem Gerät gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
-    <string name="delete_vault_desc">Dieses Element wird dauerhaft aus deinem privaten Tresor gelöscht.</string>
-    <string name="dialog_delete_vault_item_title">%1$s dauerhaft löschen?</string>
-    <string name="dialog_delete_vault_item_message">Dieses Element wird dauerhaft aus deinem privaten Tresor gelöscht.</string>
-    <string name="prompt_free_vault_title">Tresor ohne Bestätigungsdialoge</string>
-    <string name="prompt_free_vault_desc">Durch das Gewähren von \'Vollzugriff auf Dateien\' kann Iris Gallery Fotos nahtlos in deinen privaten Tresor verschieben und verbergen, ohne dass Android jedes Mal nach einer Bestätigung fragt.</string>
-    <string name="dialog_prompt_free_vault_title">Tresor ohne Bestätigungsdialoge</string>
-    <string name="dialog_prompt_free_vault_message">Durch das Gewähren von \'Vollzugriff auf Dateien\' kann Iris Gallery Fotos nahtlos in deinen privaten Tresor verschieben und verbergen, ohne dass Android jedes Mal nach einer Bestätigung fragt.</string>
 
     <!-- Media Types & Titles -->
     <string name="media_type_photo">Foto</string>
     <string name="media_type_video">Video</string>
     <string name="format_image">Bild</string>
     <string name="format_video">Video</string>
-    <string name="media_page_indicator">%1$d von %2$d</string>
     <string name="viewer_page_count">%1$d von %2$d</string>
 
     <!-- Albums Screen -->
@@ -149,8 +131,6 @@
     <string name="library_memories_subtitle">Höhepunkte dieses Tages aus vergangenen Jahren</string>
     <string name="library_duplicates_title">Duplikate</string>
     <string name="library_duplicates_subtitle">Exakte Kopien und optisch ähnliche Fotos finden</string>
-    <string name="library_locked_title">Gesperrt</string>
-    <string name="library_locked_subtitle">%1$d private Elemente</string>
     <string name="library_trash_title">Papierkorb</string>
     <string name="library_trash_subtitle">%1$d Elemente · Android löscht sie nach 30 Tagen</string>
     <string name="library_editor_title">Editor</string>
@@ -168,7 +148,6 @@
     <string name="format_gif">GIFs (%1$d)</string>
     <string name="format_panorama">Panoramen (%1$d)</string>
     <string name="format_motion">Bewegtfotos (%1$d)</string>
-    <string name="filter_all_count">Alle (%1$d)</string>
     <string name="filter_raw_count">RAW (%1$d)</string>
     <string name="filter_gifs_count">GIFs (%1$d)</string>
     <string name="filter_panoramas_count">Panoramen (%1$d)</string>
@@ -252,7 +231,7 @@
     <string name="settings_material_you_desc">Akzentfarben automatisch aus deinem Hintergrundbild übernehmen</string>
     <string name="settings_custom_accents">Eigene Farbakzente</string>
 
-    <string name="settings_section_layout">Layout &amp; Rasterstil</string>
+    <string name="settings_section_layout">Fotos und Alben</string>
     <string name="settings_corner_style">Eckenstil der Miniaturansichten</string>
     <string name="settings_corner_sharp">Kantig (0 dp)</string>
     <string name="settings_corner_subtle">Dezent (8 dp)</string>
@@ -311,13 +290,6 @@
     <string name="settings_change_pin">Galerie-PIN ändern</string>
     <string name="settings_biometric_unlock_title">Fingerabdruck / Biometrisches Entsperren</string>
     <string name="settings_biometric_unlock_desc">Entsperren von Iris Gallery mit deinem Fingerabdruck erlauben</string>
-    <string name="settings_hide_vault_title">Tresormedien vor Speicher verbergen</string>
-    <string name="settings_hide_vault_desc">Verschiebt gesperrte Fotos und Videos in den privaten App-Speicher, sodass andere Apps und Dateimanager sie nicht sehen können. Wenn deaktiviert, werden Elemente nur innerhalb von Iris Gallery ausgeblendet.</string>
-    <string name="settings_silent_vault_title">Tresorverwaltung ohne Bestätigungsdialoge</string>
-    <string name="settings_silent_vault_desc_granted">Vollzugriff auf Dateien gewährt – Tresoraktionen erfolgen nahtlos ohne System-Popups.</string>
-    <string name="settings_silent_vault_desc_prompt">Gewähre \'Vollzugriff auf Dateien\', damit Iris Fotos ohne Android-Bestätigungsdialoge in den Tresor verschieben und verbergen kann.</string>
-    <string name="settings_vault_biometric_title">Biometrische Sperre für privaten Tresor</string>
-    <string name="settings_vault_biometric_desc">Geräte-PIN/-Muster beim Aufrufen gesperrter Tresorelemente anfordern</string>
     <string name="settings_confirm_delete_title">Vor dem Löschen bestätigen</string>
     <string name="settings_confirm_delete_desc">Bestätigungsdialog vor dem Verschieben in den Papierkorb oder endgültigen Löschen anzeigen</string>
     <string name="settings_preferred_editor_title">Standard-Fotoeditor</string>
@@ -438,32 +410,9 @@
     <string name="about_vid_engine_title">Video-Engine</string>
     <string name="about_vid_engine_desc">Media3 ExoPlayer mit Gestensteuerung, Autoplay und Sensor-Drehung</string>
     <string name="about_features_title">Funktionen</string>
-    <string name="about_features_desc">Zoombares Raster, Exif-Editor, Papierkorb, geschützter Tresor, Duplikat-Scanner</string>
-
-    <!-- Notifications & Widgets -->
-    <string name="notification_channel_memories">Tägliche Erinnerungen</string>
-    <string name="notification_channel_desc">Fotos und Videos dieses Tages aus vergangenen Jahren</string>
-    <string name="notification_memory_waiting">%1$d Erinnerung wartet auf dich</string>
-    <string name="notification_memories_waiting">%1$d Erinnerungen warten auf dich</string>
-    <string name="memories_phrase_1">Von diesem Tag</string>
-    <string name="memories_phrase_2">Ein Rückblick</string>
-    <string name="memories_phrase_3">Erinnerst du dich an diesen Tag?</string>
-    <string name="memories_phrase_4">Deine Geschichte von heute</string>
-    <string name="settings_section_memories">Erinnerungen &amp; Benachrichtigungen</string>
-    <string name="setting_memories_notifications">Tägliche Erinnerungs-Benachrichtigungen</string>
-    <string name="setting_memories_notifications_desc">Erhalte eine Benachrichtigung bei Fotos oder Videos von diesem Tag aus vergangenen Jahren</string>
-    <string name="setting_memories_time">Erinnerungszeit</string>
-    <string name="setting_memories_time_desc">Uhrzeit zur Überprüfung und Benachrichtigung</string>
-    <string name="memories_tip_title">Tägliche Erinnerungen</string>
-    <string name="memories_tip_desc">Du kannst die Uhrzeit anpassen oder diese täglichen Benachrichtigungen jederzeit in den Einstellungen deaktivieren.</string>
+    <string name="about_features_desc">Zoombares Raster, Exif-Editor, Papierkorb, Duplikat-Scanner</string>
 
     <!-- Toasts -->
-    <string name="toast_items_vaulted">%1$d Element(e) in den Tresor verschoben</string>
-    <string name="toast_vault_items_moved">%1$d Element(e) in den Tresor verschoben</string>
-    <string name="toast_vault_items_locked_gallery">%1$d Element(e) in Iris Gallery verborgen</string>
-    <string name="toast_vault_items_restored">%1$d Element(e) aus dem Tresor wiederhergestellt</string>
-    <string name="toast_vault_items_deleted">%1$d Element(e) dauerhaft gelöscht</string>
-    <string name="toast_lock_cancelled">Sperren abgebrochen</string>
     <string name="toast_could_not_request_removal">Löschen aus dem Speicher konnte nicht angefordert werden</string>
     <string name="toast_could_not_request_metadata">Metadaten-Zugriff konnte nicht angefordert werden</string>
     <string name="toast_error_storage_removal">Löschen aus dem Speicher konnte nicht angefordert werden</string>
@@ -502,8 +451,6 @@
     <string name="toast_copied_to_album_multiple">%1$d Elemente nach %2$s kopiert</string>
     <string name="no_external_editor_found">Keine externe Bearbeitungs-App gefunden</string>
     <string name="search_files_placeholder">Fotos, Videos, Formate suchen…</string>
-    <string name="search_photos_placeholder">Fotos suchen…</string>
-    <string name="search_videos_placeholder">Videos suchen…</string>
     <string name="empty_search_files">Keine Dateien gefunden für "%1$s"</string>
     <string name="action_search">Suchen</string>
 </resources>

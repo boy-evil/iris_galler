@@ -35,11 +35,17 @@ import com.iris.gallery.R
 import com.iris.gallery.data.CornerStyle
 import com.iris.gallery.data.MediaImage
 
+internal enum class AlbumSection(val title: Int, val icon: ImageVector) {
+    MEMORIES(R.string.section_memories, Icons.Outlined.AutoAwesome),
+    DUPLICATES(R.string.section_duplicates, Icons.Outlined.ContentCopy),
+}
+
 internal data class AlbumOverviewState(
     val highlights: AlbumHighlights,
     val favorites: List<MediaImage>,
     val grid: LazyGridState,
     val trashCount: Int?,
+    val onSection: (AlbumSection) -> Unit,
     val onPage: (AlbumPage) -> Unit,
     val onCreateGroup: () -> Unit,
 )
@@ -175,6 +181,17 @@ internal fun AlbumOverview(
                 item(key = "manage", span = { GridItemSpan(maxLineSpan) }) {
                     Column {
                         OverviewHeading(R.string.album_overview_manage)
+                        AlbumSection.entries.forEach { section ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable { overview.onSection(section) }.padding(vertical = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                MenuGlyph(section.icon, 3)
+                                Text(stringResource(section.title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                                PreferenceArrow()
+                            }
+                        }
                         Row(
                             Modifier.fillMaxWidth().clickable { onPage(AlbumPage.TRASH) }.padding(vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,

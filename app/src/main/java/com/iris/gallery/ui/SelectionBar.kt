@@ -26,19 +26,17 @@ internal fun SelectionBar(
     floating: Boolean,
     customActions: List<String>,
     trash: Boolean,
-    vault: Boolean,
     favorites: Boolean,
     onSetCover: (() -> Unit)?,
     onCustomize: () -> Unit,
     onAction: (String) -> Unit,
 ) {
-    val actions = remember(floating, customActions, trash, vault) {
+    val actions = remember(floating, customActions, trash) {
         when {
             trash -> listOf("restore", "share", "delete")
-            vault -> listOf("unlock", "share", "delete")
             floating -> customActions.filter { it in ALL_SELECTION_PILL_ACTIONS }.distinct()
                 .ifEmpty { DEFAULT_SELECTION_PILL_ACTIONS }
-            else -> listOf("share", "move", "favorite", "delete")
+            else -> DEFAULT_SELECTION_PILL_ACTIONS
         }
     }
     val overflow = remember(actions) {
@@ -68,12 +66,11 @@ internal fun SelectionBar(
                     actions.forEach { action ->
                         val (icon, label) = when {
                             action == "restore" -> Icons.Outlined.RestoreFromTrash to R.string.action_restore
-                            action == "unlock" -> Icons.Outlined.LockOpen to R.string.action_remove_from_locked
                             action == "delete" && trash -> Icons.Outlined.DeleteForever to R.string.action_delete_permanently
                             else -> selectionActionIcon(action, favorites) to selectionActionLabelRes(action, favorites)
                         }
                         val tint = when {
-                            action == "delete_permanent" || (action == "delete" && (trash || vault)) -> MaterialTheme.colorScheme.error
+                            action == "delete_permanent" || (action == "delete" && trash) -> MaterialTheme.colorScheme.error
                             action == "favorite" && favorites -> MaterialTheme.colorScheme.primary
                             else -> MaterialTheme.colorScheme.onSurface
                         }
@@ -84,7 +81,7 @@ internal fun SelectionBar(
                         )
                     }
                 }
-                if (!trash && !vault) {
+                if (!trash) {
                     var expanded by remember { mutableStateOf(false) }
                     Box(if (floating) Modifier.width(48.dp) else Modifier.weight(1f)) {
                         SelectionButton(

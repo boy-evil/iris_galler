@@ -20,7 +20,7 @@ internal data class TransferResult(
     val processed get() = completed + skipped + failed
 }
 
-/** Run on Dispatchers.IO. The caller supplies the visible, unlocked gallery snapshot. */
+/** Run on Dispatchers.IO. The caller supplies the visible gallery snapshot. */
 internal class PhotoSync(
     private val context: Context,
     config: CloudConfig,

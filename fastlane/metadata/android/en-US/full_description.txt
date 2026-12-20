@@ -10,6 +10,5 @@ Features:
 • Dynamic Pinch-to-Resize Grid: Smoothly adjust photo column density between 2 and 6 columns with responsive item placement animations.
 • Media Formats & Special Types: Dedicated smart filters for RAW photos, animated GIFs, motion photos, panoramas, and screenshots.
 • Duplicate & Similar Media Finder: Scan for identical or redundant shots and clean up storage with one tap.
-• Private Locked Vault: Protect sensitive photos and videos behind biometric authentication or device credentials.
 • Safe Trash Bin: Move deleted items to the trash with easy restoration or one-tap permanent purge.
 • Home Screen Photo Widget: Pin favorite memories and photos directly to your launcher with customizable aspect ratios and rotation intervals.

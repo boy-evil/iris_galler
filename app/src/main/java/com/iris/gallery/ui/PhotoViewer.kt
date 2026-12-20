@@ -56,8 +56,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.RestoreFromTrash
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.MoreVert
@@ -166,7 +164,6 @@ import com.iris.gallery.data.PreferredEditor
 import com.iris.gallery.data.DeleteMode
 import com.iris.gallery.data.ViewerHeaderStyle
 import com.iris.gallery.data.SecureSharingMode
-import androidx.exifinterface.media.ExifInterface
 import androidx.compose.material.icons.outlined.Image
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -295,7 +292,6 @@ internal fun PhotoViewer(
     timelineDateFormat: TimelineDateFormat = TimelineDateFormat.SYSTEM_DEFAULT,
     customTimelineDateFormat: String = "d. MMMM yyyy",
     smartYearHiding: Boolean = true,
-    isLocked: Boolean = false,
     isInTrash: Boolean = false,
     confirmDeleteSetting: Boolean = false,
     deleteMode: DeleteMode = DeleteMode.TRASH,
@@ -328,8 +324,6 @@ internal fun PhotoViewer(
     onRestore: (MediaImage, () -> Unit) -> Unit = { _, _ -> },
     onEditMetadata: (MediaImage, ExifEditRequest) -> Unit,
     onEdit: (MediaImage) -> Unit,
-    onLock: (List<MediaImage>) -> Unit,
-    onUnlock: (List<MediaImage>) -> Unit = {},
     onMoveToAlbum: (List<MediaImage>, File, String, (AlbumOperationResult) -> Unit) -> Unit = { _, _, _, _ -> },
     onCopyToAlbum: (List<MediaImage>, File, String, (AlbumOperationResult) -> Unit) -> Unit = { _, _, _, _ -> },
     getAlbumDir: (MediaAlbum) -> File = { File("") },
@@ -1110,7 +1104,7 @@ internal fun PhotoViewer(
             } else {
                 IconButton(onClick = { showInfo = true }) { Icon(Icons.Outlined.Info, stringResource(R.string.details_title), tint = Color.White) }
             }
-            if (!isLocked && !isInTrash && current.id > 0) {
+            if (!isInTrash && current.id > 0) {
                 Box {
                     IconButton(onClick = { viewerMenuExpanded = true }) {
                         Icon(Icons.Outlined.MoreVert, stringResource(R.string.action_more), tint = Color.White)
@@ -1721,25 +1715,12 @@ internal fun PhotoViewer(
                             }
                         }
                     }
-                    if (isLocked) {
-                        ViewerIconButton(
-                            icon = Icons.Outlined.LockOpen,
-                            label = stringResource(R.string.action_unlock),
-                            modifier = Modifier.weight(1f),
-                        ) { onUnlock(current.withPairedFiles()) }
-                    } else if (current.id > 0) {
-                        ViewerIconButton(
-                            icon = Icons.Outlined.Lock,
-                            label = stringResource(R.string.action_lock),
-                            modifier = Modifier.weight(1f),
-                        ) { onLock(current.withPairedFiles()) }
-                    }
                     ViewerIconButton(
                         icon = Icons.Outlined.DeleteOutline,
                         label = stringResource(R.string.action_delete),
                         modifier = Modifier.weight(1f),
                     ) {
-                        if (isLocked || isInTrash || current.pairedRaw != null || deleteMode == DeleteMode.ALWAYS_ASK || confirmDeleteSetting) {
+                        if (isInTrash || current.pairedRaw != null || deleteMode == DeleteMode.ALWAYS_ASK || confirmDeleteSetting) {
                             confirmDelete = true
                         } else if (deleteMode == DeleteMode.PERMANENT) {
                             onDelete(listOf(current), true)
@@ -1989,9 +1970,9 @@ internal fun PhotoViewer(
         )
     }
     if (confirmDelete) {
-        val isPermanentlyDeleting = isLocked || isInTrash || deleteMode == DeleteMode.PERMANENT
+        val isPermanentlyDeleting = isInTrash || deleteMode == DeleteMode.PERMANENT
         val pairedRaw = current.pairedRaw
-        if (pairedRaw != null && !isLocked && !isInTrash) {
+        if (pairedRaw != null && !isInTrash) {
             val activeFormatLabel = if (activeMedia.isRaw) stringResource(R.string.viewer_variant_raw) else coverFormatLabel
             val companionFormatLabel = if (activeMedia.isRaw) coverFormatLabel else stringResource(R.string.viewer_variant_raw)
             val companionName = if (activeMedia.isRaw) current.name else pairedRaw.name
@@ -2028,8 +2009,7 @@ internal fun PhotoViewer(
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            if (isLocked) stringResource(R.string.delete_vault_desc)
-                            else if (isPermanentlyDeleting || deletePermanently) stringResource(R.string.delete_permanent_desc)
+                            if (isPermanentlyDeleting || deletePermanently) stringResource(R.string.delete_permanent_desc)
                             else stringResource(R.string.delete_trash_desc)
                         )
                         if (!isPermanentlyDeleting) {

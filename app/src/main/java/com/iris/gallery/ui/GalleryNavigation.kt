@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import com.iris.gallery.R
 import com.iris.gallery.data.NavLabelMode
 import com.iris.gallery.data.StartupTab
-import com.iris.gallery.data.PhotoGridLayout
 
 internal val LocalGalleryWidth = staticCompositionLocalOf<Dp?> { null }
 
@@ -58,9 +57,7 @@ internal enum class GalleryTab(
 ) {
     MEDIA(StartupTab.MEDIA, R.string.tab_media, Icons.Outlined.PhotoLibrary),
     ALBUMS(StartupTab.ALBUMS, R.string.tab_albums, Icons.Outlined.PhotoAlbum),
-    FAVORITES(StartupTab.FAVORITES, R.string.tab_favorites, Icons.Outlined.FavoriteBorder),
-    LIBRARY(StartupTab.LIBRARY, R.string.tab_library, Icons.Outlined.Dashboard),
-    VAULT(StartupTab.VAULT, R.string.tab_vault, Icons.Outlined.Lock);
+    FAVORITES(StartupTab.FAVORITES, R.string.tab_favorites, Icons.Outlined.FavoriteBorder);
 
     val destination: Int get() = tab.pageIndex
 }
@@ -149,80 +146,6 @@ internal fun GalleryNavigation(
                     Modifier.selectableGroup().padding(horizontal = if (floating) 12.dp else 4.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) { tabs.indices.forEach { item(it, Modifier.weight(1f)) } }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun AlbumActionsMenu(
-    onSettings: () -> Unit,
-    onCreate: () -> Unit,
-    onViewOptions: () -> Unit,
-    onReorder: () -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Outlined.MoreVert, stringResource(R.string.action_more_options))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            listOf(
-                Triple(R.string.action_create_album_group, Icons.Outlined.CreateNewFolder, onCreate),
-                Triple(R.string.albums_view_options_title, Icons.Outlined.GridView, onViewOptions),
-                Triple(R.string.action_reorder_albums, Icons.Outlined.DragHandle, onReorder),
-                Triple(R.string.section_settings, Icons.Outlined.Settings, onSettings),
-            ).forEach { (title, icon, action) ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(title)) }, leadingIcon = { Icon(icon, null) },
-                    onClick = { expanded = false; action() },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun MediaFilters(
-    selected: Int,
-    total: Int,
-    photos: Int,
-    videos: Int,
-    onSelect: (Int) -> Unit,
-    hidden: Boolean,
-    onHiddenChange: (Boolean) -> Unit,
-    mosaic: Boolean,
-    onLayoutChange: (PhotoGridLayout) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val names = listOf(stringResource(R.string.filter_all_albums),
-            stringResource(R.string.tab_photos), stringResource(R.string.tab_videos))
-        IrisSegments(names, selected, onSelect, Modifier.weight(1f, fill = false).widthIn(max = 480.dp))
-        Box {
-            IconButton(onClick = { expanded = true }) {
-                Icon(Icons.Outlined.Tune, stringResource(R.string.action_filter),
-                    tint = if (hidden || mosaic) MaterialTheme.colorScheme.primary else LocalContentColor.current)
-            }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                GroupLabel(stringResource(R.string.filters, names[selected], listOf(total, photos, videos)[selected]))
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.layout_mosaic_mode)) },
-                    trailingIcon = { Switch(checked = mosaic, onCheckedChange = null) },
-                    onClick = {
-                        expanded = false
-                        onLayoutChange(if (mosaic) PhotoGridLayout.GRID else PhotoGridLayout.MOSAIC)
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.filter_show_hidden_items)) },
-                    trailingIcon = { Switch(checked = hidden, onCheckedChange = null) },
-                    onClick = { expanded = false; onHiddenChange(!hidden) },
-                )
             }
         }
     }

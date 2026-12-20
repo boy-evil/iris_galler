@@ -167,8 +167,6 @@ class CloudRestoreTest {
                 assertEquals(restored.id, relinked.cloud?.sourceId)
                 library.verifyForRemoval(config, cloud, mergeCloudPhotos(listOf(restored), listOf(relinked)).single())
                 assertArrayEquals(original, context.openOriginal(restored).use { it.readBytes() })
-                library.hideForVault(listOf(media))
-                assertFalse(library.load(config.accountId).any { it.cloud?.key == name })
             } finally {
                 server.close()
                 responder.join(2000)

@@ -6,7 +6,6 @@
     <string name="version_format">Versión %1$s (Compilación %2$d)</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_photos">Fotos</string>
     <string name="tab_albums">Álbumes</string>
     <string name="tab_favorites">Favoritos</string>
     <string name="tab_library">Biblioteca</string>
@@ -15,7 +14,6 @@
     <string name="section_settings">Ajustes</string>
     <string name="section_about">Acerca de Iris</string>
     <string name="section_trash">Papelera</string>
-    <string name="section_locked">Bloqueados</string>
     <string name="section_duplicates">Duplicados</string>
     <string name="section_memories">Recuerdos</string>
 
@@ -34,8 +32,6 @@
     <string name="action_more_options">Más opciones</string>
     <string name="action_select_all">Seleccionar todo</string>
     <string name="action_set_album_cover">Establecer como portada</string>
-    <string name="action_remove_from_locked">Quitar de Bloqueados</string>
-    <string name="action_move_to_locked">Mover a Bloqueados</string>
     <string name="action_favorite">Favorito</string>
     <string name="action_favorited">En favoritos</string>
     <string name="action_unfavorite">Quitar de favoritos</string>
@@ -47,14 +43,10 @@
     <string name="action_save">Guardar</string>
     <string name="action_save_copy">Guardar copia</string>
     <string name="action_saving">Guardando…</string>
-    <string name="action_grant">Conceder</string>
     <string name="action_grant_access">Conceder acceso</string>
-    <string name="action_use_system_popup">Usar ventana del sistema</string>
     <string name="action_close">Cerrar</string>
     <string name="action_continue">Continuar</string>
     <string name="action_edit">Editar</string>
-    <string name="action_unlock">Desbloquear</string>
-    <string name="action_lock">Bloquear</string>
     <string name="action_details">Detalles</string>
     <string name="action_backspace">Borrar</string>
     <string name="action_mute">Silenciar</string>
@@ -87,8 +79,6 @@
     <string name="empty_photos">No se encontraron fotos</string>
     <string name="empty_favorites">Tus fotos favoritas aparecerán aquí</string>
     <string name="empty_trash">La papelera está vacía</string>
-    <string name="empty_locked">No hay elementos bloqueados</string>
-    <string name="empty_locked_locked_state">Desbloquea para ver los elementos privados</string>
     <string name="empty_memories">Aún no hay recuerdos para hoy</string>
     <string name="empty_editable">No hay imágenes editables</string>
     <string name="empty_formats">No se encontraron fotos RAW, GIF, con movimiento ni panorámicas</string>
@@ -112,20 +102,12 @@
     <string name="delete_permanent_video_title">¿Eliminar video permanentemente?</string>
     <string name="delete_permanent_photo_title">¿Eliminar foto permanentemente?</string>
     <string name="delete_permanent_desc">Este elemento se eliminará permanentemente de tu dispositivo. Esta acción no se puede deshacer.</string>
-    <string name="delete_vault_desc">Este elemento se eliminará permanentemente de tu bóveda privada.</string>
-    <string name="dialog_delete_vault_item_title">¿Eliminar permanentemente %1$s?</string>
-    <string name="dialog_delete_vault_item_message">Este elemento se eliminará permanentemente de tu bóveda privada.</string>
-    <string name="prompt_free_vault_title">Bóveda sin confirmaciones</string>
-    <string name="prompt_free_vault_desc">Conceder \'Acceso a todos los archivos\' permite a Iris Gallery mover y ocultar fotos en tu bóveda privada silenciosamente sin que Android solicite confirmación de eliminación cada vez.</string>
-    <string name="dialog_prompt_free_vault_title">Bóveda sin confirmaciones</string>
-    <string name="dialog_prompt_free_vault_message">Conceder \'Acceso a todos los archivos\' permite a Iris Gallery mover y ocultar fotos en tu bóveda privada silenciosamente sin que Android solicite confirmación de eliminación cada vez.</string>
 
     <!-- Media Types & Titles -->
     <string name="media_type_photo">foto</string>
     <string name="media_type_video">video</string>
     <string name="format_image">Imagen</string>
     <string name="format_video">Video</string>
-    <string name="media_page_indicator">%1$d de %2$d</string>
     <string name="viewer_page_count">%1$d de %2$d</string>
 
     <!-- Albums Screen -->
@@ -147,8 +129,6 @@
     <string name="library_memories_subtitle">Momentos destacados de este día y años anteriores</string>
     <string name="library_duplicates_title">Duplicados</string>
     <string name="library_duplicates_subtitle">Encuentra copias exactas y fotos visualmente similares</string>
-    <string name="library_locked_title">Bloqueados</string>
-    <string name="library_locked_subtitle">%1$d elementos privados</string>
     <string name="library_trash_title">Papelera</string>
     <string name="library_trash_subtitle">%1$d elementos · Android los elimina tras 30 días</string>
     <string name="library_editor_title">Editor</string>
@@ -166,7 +146,6 @@
     <string name="format_gif">GIFs (%1$d)</string>
     <string name="format_panorama">Panorámicas (%1$d)</string>
     <string name="format_motion">Fotos con movimiento (%1$d)</string>
-    <string name="filter_all_count">Todos (%1$d)</string>
     <string name="filter_raw_count">RAW (%1$d)</string>
     <string name="filter_gifs_count">GIFs (%1$d)</string>
     <string name="filter_panoramas_count">Panorámicas (%1$d)</string>
@@ -250,7 +229,7 @@
     <string name="settings_material_you_desc">Extrae colores de énfasis automáticamente del fondo de pantalla de tu dispositivo</string>
     <string name="settings_custom_accents">Paletas de énfasis personalizadas</string>
 
-    <string name="settings_section_layout">Diseño &amp; Estilo de cuadrícula</string>
+    <string name="settings_section_layout">Fotos y álbumes</string>
     <string name="settings_corner_style">Estilo de esquinas de miniaturas</string>
     <string name="settings_corner_sharp">Rectas (0 dp)</string>
     <string name="settings_corner_subtle">Sutiles (8 dp)</string>
@@ -309,13 +288,6 @@
     <string name="settings_change_pin">Cambiar PIN de la galería</string>
     <string name="settings_biometric_unlock_title">Desbloqueo biométrico / huella</string>
     <string name="settings_biometric_unlock_desc">Permitir desbloquear Iris Gallery con tu huella digital</string>
-    <string name="settings_hide_vault_title">Ocultar archivos de la bóveda del almacenamiento</string>
-    <string name="settings_hide_vault_desc">Mueve fotos y videos bloqueados al almacenamiento privado de la app para que otras apps y administradores de archivos no puedan verlos. Al desactivarlo, los elementos solo se ocultan dentro de Iris Gallery.</string>
-    <string name="settings_silent_vault_title">Gestión de bóveda sin confirmaciones</string>
-    <string name="settings_silent_vault_desc_granted">Acceso a todos los archivos concedido: las operaciones de la bóveda son silenciosas sin ventanas emergentes de confirmación del sistema.</string>
-    <string name="settings_silent_vault_desc_prompt">Concede \'Acceso a todos los archivos\' para que Iris pueda mover y ocultar fotos en la bóveda sin ventanas de confirmación de Android.</string>
-    <string name="settings_vault_biometric_title">Bloqueo biométrico para la bóveda privada</string>
-    <string name="settings_vault_biometric_desc">Requerir credencial o PIN del dispositivo al ver elementos bloqueados en la bóveda</string>
     <string name="settings_confirm_delete_title">Confirmar antes de eliminar</string>
     <string name="settings_confirm_delete_desc">Mostrar confirmación antes de mover a la papelera o eliminar definitivamente</string>
     <string name="settings_preferred_editor_title">Editor de fotos predeterminado</string>
@@ -436,32 +408,9 @@
     <string name="about_vid_engine_title">Motor de video</string>
     <string name="about_vid_engine_desc">Media3 ExoPlayer con búsqueda por gestos, reproducción automática y rotación por sensor</string>
     <string name="about_features_title">Funcionalidades</string>
-    <string name="about_features_desc">Cuadrícula con zoom gestual, editor Exif, papelera, bóveda privada y escáner de duplicados</string>
-
-    <!-- Notifications & Widgets -->
-    <string name="notification_channel_memories">Recuerdos diarios</string>
-    <string name="notification_channel_desc">Fotos y videos de este día en años anteriores</string>
-    <string name="notification_memory_waiting">%1$d recuerdo te espera</string>
-    <string name="notification_memories_waiting">%1$d recuerdos te esperan</string>
-    <string name="memories_phrase_1">De este día</string>
-    <string name="memories_phrase_2">Una mirada al pasado</string>
-    <string name="memories_phrase_3">¿Recuerdas este día?</string>
-    <string name="memories_phrase_4">Tu historia de hoy</string>
-    <string name="settings_section_memories">Recuerdos y notificaciones</string>
-    <string name="setting_memories_notifications">Notificaciones de recuerdos diarios</string>
-    <string name="setting_memories_notifications_desc">Recibe un recordatorio cuando haya fotos o videos de este día en años anteriores</string>
-    <string name="setting_memories_time">Hora del recordatorio</string>
-    <string name="setting_memories_time_desc">Hora del día para revisar y enviar los recuerdos</string>
-    <string name="memories_tip_title">Recuerdos diarios</string>
-    <string name="memories_tip_desc">Puedes personalizar la hora o desactivar estas notificaciones diarias en cualquier momento desde Ajustes.</string>
+    <string name="about_features_desc">Cuadrícula con zoom gestual, editor Exif, papelera y escáner de duplicados</string>
 
     <!-- Toasts -->
-    <string name="toast_items_vaulted">%1$d elemento(s) movido(s) a la bóveda privada</string>
-    <string name="toast_vault_items_moved">%1$d elemento(s) movido(s) a la bóveda privada</string>
-    <string name="toast_vault_items_locked_gallery">%1$d elemento(s) oculto(s) en Iris Gallery</string>
-    <string name="toast_vault_items_restored">%1$d elemento(s) restaurado(s) de la bóveda</string>
-    <string name="toast_vault_items_deleted">%1$d elemento(s) eliminado(s) permanentemente</string>
-    <string name="toast_lock_cancelled">Bloqueo cancelado</string>
     <string name="toast_could_not_request_removal">No se pudo solicitar la eliminación del almacenamiento</string>
     <string name="toast_could_not_request_metadata">No se pudo solicitar acceso a los metadatos</string>
     <string name="toast_error_storage_removal">No se pudo solicitar la eliminación del almacenamiento</string>

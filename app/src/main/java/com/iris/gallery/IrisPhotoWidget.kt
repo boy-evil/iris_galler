@@ -140,8 +140,6 @@ class IrisPhotoWidget : AppWidgetProvider() {
     private fun loadMemories(context: Context): List<Memory> {
         val today = LocalDate.now()
         val zone = ZoneId.systemDefault()
-        val locked = context.getSharedPreferences("library_preferences", Context.MODE_PRIVATE)
-            .getStringSet("locked", emptySet()).orEmpty().mapNotNullTo(hashSetOf(), String::toLongOrNull)
         val candidates = mutableListOf<Triple<Memory, String, String>>()
         context.contentResolver.query(
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
@@ -159,7 +157,6 @@ class IrisPhotoWidget : AppWidgetProvider() {
         )?.use { cursor ->
             while (cursor.moveToNext() && candidates.size < 60) {
                 val mediaId = cursor.getLong(0)
-                if (mediaId in locked) continue
                 val timestamp = cursor.getLong(1).takeIf { it > 0 } ?: cursor.getLong(2) * 1_000
                 val date = Instant.ofEpochMilli(timestamp).atZone(zone).toLocalDate()
                 if (date.year < today.year && date.month == today.month && date.dayOfMonth == today.dayOfMonth) {

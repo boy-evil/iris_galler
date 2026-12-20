@@ -4,7 +4,7 @@ import java.io.File
 
 /**
  * Restores always land on a fresh name so an existing file at the original
- * path can never be overwritten by a trash or vault copy.
+ * path can never be overwritten by a trash copy.
  */
 fun uniqueDestinationFile(dir: File, fileName: String): File {
     val candidate = File(dir, fileName)

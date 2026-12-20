@@ -3,9 +3,9 @@ package com.iris.gallery.ui
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,15 +17,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -37,14 +34,10 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -64,8 +57,6 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LocationOff
-import androidx.compose.material.icons.outlined.Navigation
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Refresh
@@ -73,7 +64,6 @@ import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.ViewDay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -87,28 +77,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Checkbox
-import androidx.compose.material.icons.filled.ArrowDropDown
 import com.iris.gallery.data.PhotoGridLayout
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,57 +99,31 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Landscape
 import androidx.compose.material.icons.outlined.PhotoAlbum
-import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.iris.gallery.R
-import com.iris.gallery.data.ALL_SELECTION_PILL_ACTIONS
 import com.iris.gallery.data.AccentColor
-import com.iris.gallery.data.CornerStyle
 import com.iris.gallery.data.DeleteMode
-import com.iris.gallery.data.GridSpacing
-import com.iris.gallery.data.NavBarStyle
-import com.iris.gallery.data.NavLabelMode
 import com.iris.gallery.data.PreferredEditor
 import com.iris.gallery.data.SecureSharingMode
 import com.iris.gallery.data.SettingsPreferences
 import com.iris.gallery.data.SettingsState
 import com.iris.gallery.data.SUPPORTED_LANGUAGES
 import com.iris.gallery.data.ThemeMode
-import com.iris.gallery.data.TimelineDateFormat
 import com.iris.gallery.data.getSystemDefaultLocale
 import com.iris.gallery.ui.LanguageSelectionBottomSheet
 import com.iris.gallery.ui.setAppLanguage
-import kotlin.math.roundToInt
 
 private enum class SettingsCategory {
     APPEARANCE,
     LAYOUT,
-    TIMELINE_BADGES,
     VIEWER,
-    NAVIGATION_BEHAVIOR,
     PRIVACY_SECURITY,
-    MEMORIES,
     STORAGE,
 }
 
@@ -188,7 +145,6 @@ fun SettingsScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val locale = rememberAppLocale()
     val backupController = rememberBackupSettingsController(
         settings = settings,
         preferences = preferences,
@@ -199,12 +155,8 @@ fun SettingsScreen(
     var showChangePinDialog by remember { mutableStateOf(false) }
     var showDisablePinDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
-    var showDateFormatDialog by remember { mutableStateOf(false) }
-    var showViewerHeaderDialog by remember { mutableStateOf(false) }
-    var showTimePickerDialog by remember { mutableStateOf(false) }
     var showExcludedFoldersDialog by remember { mutableStateOf(false) }
     var showSecureSharingDialog by remember { mutableStateOf(false) }
-    var showSelectionPillCustomizer by remember { mutableStateOf(false) }
     var activeCategory by rememberSaveable { mutableStateOf<SettingsCategory?>(null) }
     var isSearching by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -261,11 +213,8 @@ fun SettingsScreen(
                         val headerTitleRes = when (activeCategory) {
                             SettingsCategory.APPEARANCE -> R.string.settings_section_appearance
                             SettingsCategory.LAYOUT -> R.string.settings_section_layout
-                            SettingsCategory.TIMELINE_BADGES -> R.string.settings_section_badges
                             SettingsCategory.VIEWER -> R.string.settings_section_viewer
-                            SettingsCategory.NAVIGATION_BEHAVIOR -> R.string.settings_section_nav_behavior
                             SettingsCategory.PRIVACY_SECURITY -> R.string.settings_section_privacy_security
-                            SettingsCategory.MEMORIES -> R.string.settings_section_memories
                             SettingsCategory.STORAGE -> R.string.settings_section_storage
                             null -> R.string.section_settings
                         }
@@ -325,9 +274,9 @@ fun SettingsScreen(
         val materialYouDesc = stringResource(R.string.settings_material_you_desc)
         val showMaterialYou = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             (appearanceSectionMatch || matches(materialYouTitle, materialYouDesc))
+
         val customAccentsTitle = stringResource(R.string.settings_custom_accents)
         val showCustomAccents = appearanceSectionMatch || matches(customAccentsTitle)
-
         val layoutSectionTitle = stringResource(R.string.settings_section_layout)
         val layoutSectionMatch = matches(layoutSectionTitle)
         val gridLayoutTitle = stringResource(R.string.settings_grid_layout_title)
@@ -340,32 +289,11 @@ fun SettingsScreen(
         val groupRawJpegTitle = stringResource(R.string.settings_group_raw_jpeg_title)
         val groupRawJpegDesc = stringResource(R.string.settings_group_raw_jpeg_desc)
         val showGroupRawJpeg = layoutSectionMatch || matches(groupRawJpegTitle, groupRawJpegDesc, "raw", "dng", "jpeg")
-        val cornerStyleTitle = stringResource(R.string.settings_corner_style)
-        val cornerSharp = stringResource(R.string.settings_corner_sharp)
-        val cornerSubtle = stringResource(R.string.settings_corner_subtle)
-        val cornerRounded = stringResource(R.string.settings_corner_rounded)
-        val cornerPill = stringResource(R.string.settings_corner_pill)
-        val showCornerStyle = layoutSectionMatch || matches(cornerStyleTitle, cornerSharp, cornerSubtle, cornerRounded, cornerPill)
-        val gridSpacingTitle = stringResource(R.string.settings_grid_spacing)
-        val spacingCompact = stringResource(R.string.settings_spacing_compact)
-        val spacingStandard = stringResource(R.string.settings_spacing_standard)
-        val spacingRelaxed = stringResource(R.string.settings_spacing_relaxed)
-        val showGridSpacing = layoutSectionMatch || matches(gridSpacingTitle, spacingCompact, spacingStandard, spacingRelaxed)
-        val photosTileTitle = stringResource(R.string.settings_photos_tile_size)
-        val showPhotosTileSize = settings.photoGridLayout == com.iris.gallery.data.PhotoGridLayout.GRID &&
-            (layoutSectionMatch || matches(photosTileTitle))
-        val albumsTileTitle = stringResource(R.string.settings_albums_tile_size)
-        val showAlbumsTileSize = layoutSectionMatch || matches(albumsTileTitle)
-
-        val badgesSectionTitle = stringResource(R.string.settings_section_badges)
-        val badgesSectionMatch = matches(badgesSectionTitle)
-        val timelineTitle = stringResource(R.string.settings_show_timeline_title)
-        val timelineDesc = stringResource(R.string.settings_show_timeline_desc)
         val timelineDateSourceTitle = stringResource(R.string.settings_timeline_date_source_title)
         val timelineDateSourceTaken = stringResource(R.string.settings_timeline_date_source_taken)
         val timelineDateSourceModified = stringResource(R.string.settings_timeline_date_source_modified)
         val timelineDateSourceAdded = stringResource(R.string.settings_timeline_date_source_added)
-        val showTimelineDateSource = badgesSectionMatch || matches(
+        val showTimelineDateSource = layoutSectionMatch || matches(
             timelineDateSourceTitle,
             timelineDateSourceTaken,
             timelineDateSourceModified,
@@ -374,140 +302,39 @@ fun SettingsScreen(
             "exposure",
             "exif",
         )
-        val dateFormatTitle = stringResource(R.string.settings_date_format_title)
-        val relativeDatesTitle = stringResource(R.string.settings_relative_dates_title)
-        val relativeDatesDesc = stringResource(R.string.settings_relative_dates_desc)
-        val dayOfWeekTitle = stringResource(R.string.settings_show_day_of_week_title)
-        val dayOfWeekDesc = stringResource(R.string.settings_show_day_of_week_desc)
-        val abbrevDayTitle = stringResource(R.string.settings_abbreviate_day_title)
-        val abbrevDayDesc = stringResource(R.string.settings_abbreviate_day_desc)
-        val smartYearTitle = stringResource(R.string.settings_smart_year_title)
-        val smartYearDesc = stringResource(R.string.settings_smart_year_desc)
-        val showTimeline = badgesSectionMatch || matches(
-            timelineTitle, timelineDesc,
-            dateFormatTitle, relativeDatesTitle, relativeDatesDesc,
-            dayOfWeekTitle, dayOfWeekDesc, abbrevDayTitle, abbrevDayDesc,
-            smartYearTitle, smartYearDesc
-        )
-        val badgeDurationTitle = stringResource(R.string.settings_badge_duration_title)
-        val badgeDurationDesc = stringResource(R.string.settings_badge_duration_desc)
-        val showBadgeDuration = badgesSectionMatch || matches(badgeDurationTitle, badgeDurationDesc)
-        val badgeFormatsTitle = stringResource(R.string.settings_badge_formats_title)
-        val badgeFormatsDesc = stringResource(R.string.settings_badge_formats_desc)
-        val showBadgeFormats = badgesSectionMatch || matches(badgeFormatsTitle, badgeFormatsDesc)
-        val albumCountTitle = stringResource(R.string.settings_album_count_title)
-        val albumCountDesc = stringResource(R.string.settings_album_count_desc)
-        val showAlbumCount = badgesSectionMatch || matches(albumCountTitle, albumCountDesc)
-        val albumLabelsTitle = stringResource(R.string.settings_album_labels_title)
-        val albumLabelsDesc = stringResource(R.string.settings_album_labels_desc)
-        val showAlbumLabels = badgesSectionMatch || matches(albumLabelsTitle, albumLabelsDesc)
 
         val viewerSectionTitle = stringResource(R.string.settings_section_viewer)
         val viewerSectionMatch = matches(viewerSectionTitle)
-        val viewerHeaderTitle = stringResource(R.string.settings_viewer_header_title)
-        val viewerHeaderStyleLabel = stringResource(settings.viewerHeaderStyle.getDisplayNameRes())
-        val showViewerHeader = viewerSectionMatch || matches(viewerHeaderTitle, viewerHeaderStyleLabel)
         val autoplayTitle = stringResource(R.string.settings_autoplay_video_title)
         val autoplayDesc = stringResource(R.string.settings_autoplay_video_desc)
         val showAutoplay = viewerSectionMatch || matches(autoplayTitle, autoplayDesc)
         val loopTitle = stringResource(R.string.settings_loop_video_title)
         val loopDesc = stringResource(R.string.settings_loop_video_desc)
         val showLoop = viewerSectionMatch || matches(loopTitle, loopDesc)
-        val videoDoubleTapTitle = stringResource(R.string.settings_video_double_tap_zoom_title)
-        val videoDoubleTapDesc = stringResource(R.string.settings_video_double_tap_zoom_desc)
-        val showVideoDoubleTap = viewerSectionMatch || matches(videoDoubleTapTitle, videoDoubleTapDesc)
         val videoGesturesTitle = stringResource(R.string.settings_video_gesture_controls_title)
         val videoGesturesDesc = stringResource(R.string.settings_video_gesture_controls_desc)
         val showVideoGestures = viewerSectionMatch || matches(videoGesturesTitle, videoGesturesDesc)
-        val userCommentsTitle = stringResource(R.string.settings_show_user_comments_title)
-        val userCommentsDesc = stringResource(R.string.settings_show_user_comments_desc)
-        val showUserComments = viewerSectionMatch || matches(userCommentsTitle, userCommentsDesc)
         val filmstripTitle = stringResource(R.string.settings_show_filmstrip_title)
         val filmstripDesc = stringResource(R.string.settings_show_filmstrip_desc)
         val showFilmstrip = viewerSectionMatch || matches(filmstripTitle, filmstripDesc)
-        val pinchRotateTitle = stringResource(R.string.settings_pinch_to_rotate_title)
-        val pinchRotateDesc = stringResource(R.string.settings_pinch_to_rotate_desc)
-        val showPinchRotate = viewerSectionMatch || matches(pinchRotateTitle, pinchRotateDesc)
-        val imageRotateBtnTitle = stringResource(R.string.settings_image_rotate_button_title)
-        val imageRotateBtnDesc = stringResource(R.string.settings_image_rotate_button_desc)
-        val showImageRotateBtn = viewerSectionMatch || matches(imageRotateBtnTitle, imageRotateBtnDesc)
-        val multiStageZoomTitle = stringResource(R.string.settings_multi_stage_zoom_title)
-        val multiStageZoomDesc = stringResource(R.string.settings_multi_stage_zoom_desc)
-        val zoomScaleTitle = stringResource(R.string.settings_zoom_scale_title)
-        val showMultiStageZoom = viewerSectionMatch || matches(multiStageZoomTitle, multiStageZoomDesc, zoomScaleTitle)
 
-        val memoriesSectionTitle = stringResource(R.string.settings_section_memories)
-        val memoriesSectionMatch = matches(memoriesSectionTitle)
-        val memoriesNotifTitle = stringResource(R.string.setting_memories_notifications)
-        val memoriesNotifDesc = stringResource(R.string.setting_memories_notifications_desc)
-        val memoriesTimeTitle = stringResource(R.string.setting_memories_time)
-        val memoriesTimeDesc = stringResource(R.string.setting_memories_time_desc)
-        val showMemories = memoriesSectionMatch || matches(memoriesNotifTitle, memoriesNotifDesc, memoriesTimeTitle, memoriesTimeDesc)
-
-        val behaviorSectionTitle = stringResource(R.string.settings_section_nav_behavior)
         val privacySectionTitle = stringResource(R.string.settings_section_privacy_security)
         val legacyBehaviorSectionTitle = stringResource(R.string.settings_section_behavior)
-        val behaviorSectionMatch = matches(behaviorSectionTitle, legacyBehaviorSectionTitle)
         val privacySectionMatch = matches(privacySectionTitle, legacyBehaviorSectionTitle)
-        val navTabsTitle = stringResource(R.string.settings_navigation_tabs_title)
-        val navTabsDesc = stringResource(R.string.settings_navigation_tabs_desc)
-        val tabMediaStr = stringResource(R.string.tab_media)
-        val tabAlbumsStr = stringResource(R.string.tab_albums)
-        val tabFavoritesStr = stringResource(R.string.tab_favorites)
-        val tabLibraryStr = stringResource(R.string.tab_library)
-        val tabVaultStr = stringResource(R.string.tab_vault)
-        val showNavTabs = behaviorSectionMatch || matches(navTabsTitle, navTabsDesc, tabMediaStr, tabAlbumsStr, tabFavoritesStr, tabLibraryStr, tabVaultStr)
-        val tiltNavIconsTitle = stringResource(R.string.settings_tilt_nav_icons_title)
-        val tiltNavIconsDesc = stringResource(R.string.settings_tilt_nav_icons_desc)
-        val showTiltNavIcons = behaviorSectionMatch || matches(tiltNavIconsTitle, tiltNavIconsDesc)
-        val navBarStyleTitle = stringResource(R.string.settings_nav_bar_style_title)
-        val navBarDockedStr = stringResource(R.string.settings_nav_bar_docked)
-        val navBarFloatingStr = stringResource(R.string.settings_nav_bar_floating)
-        val showNavBarStyle = behaviorSectionMatch || matches(navBarStyleTitle, navBarDockedStr, navBarFloatingStr)
-        val navLabelModeTitle = stringResource(R.string.settings_nav_label_mode_title)
-        val navLabelAlwaysStr = stringResource(R.string.settings_nav_label_always)
-        val navLabelSelectedStr = stringResource(R.string.settings_nav_label_selected)
-        val navLabelHiddenStr = stringResource(R.string.settings_nav_label_hidden)
-        val showNavLabelMode = behaviorSectionMatch || matches(navLabelModeTitle, navLabelAlwaysStr, navLabelSelectedStr, navLabelHiddenStr)
-        val floatingSelectionTitle = stringResource(R.string.settings_floating_selection_toolbar_title)
-        val floatingSelectionDesc = stringResource(R.string.settings_floating_selection_toolbar_desc)
-        val selectionPillTitle = stringResource(R.string.settings_selection_pill_title)
-        val selectionPillDesc = stringResource(R.string.settings_selection_pill_desc)
-        val showSelectionPillSetting = behaviorSectionMatch || matches(floatingSelectionTitle, floatingSelectionDesc, selectionPillTitle, selectionPillDesc)
-        val albumTopTitle = stringResource(R.string.settings_album_top_section_title)
-        val albumFiltersTitle = stringResource(R.string.settings_album_filters_title)
-        val albumFiltersDesc = stringResource(R.string.settings_album_filters_desc)
-        val showAlbumFilters = behaviorSectionMatch || matches(albumTopTitle, albumFiltersTitle, albumFiltersDesc)
-        val globalAlbumSearchTitle = stringResource(R.string.settings_global_album_search_title)
-        val globalAlbumSearchDesc = stringResource(R.string.settings_global_album_search_desc)
-        val showGlobalAlbumSearch = behaviorSectionMatch || matches(globalAlbumSearchTitle, globalAlbumSearchDesc)
         val showHiddenItemsTitle = stringResource(R.string.settings_show_hidden_items_title)
         val showHiddenItemsDesc = stringResource(R.string.settings_show_hidden_items_desc)
-        val showHiddenItemsToggle = behaviorSectionMatch || matches(showHiddenItemsTitle, showHiddenItemsDesc)
-        val startupTabTitle = stringResource(R.string.settings_startup_tab)
-        val showStartupTab = behaviorSectionMatch || matches(startupTabTitle, tabMediaStr, tabAlbumsStr, tabFavoritesStr, tabLibraryStr, tabVaultStr)
+        val showHiddenItemsToggle = layoutSectionMatch || matches(showHiddenItemsTitle, showHiddenItemsDesc)
         val appLockTitle = stringResource(R.string.settings_app_lock_title)
         val appLockDesc = stringResource(R.string.settings_app_lock_desc)
         val changePinStr = stringResource(R.string.settings_change_pin)
         val bioUnlockTitle = stringResource(R.string.settings_biometric_unlock_title)
         val bioUnlockDesc = stringResource(R.string.settings_biometric_unlock_desc)
         val showAppLock = privacySectionMatch || matches(appLockTitle, appLockDesc, changePinStr, bioUnlockTitle, bioUnlockDesc)
-        val hideVaultTitle = stringResource(R.string.settings_hide_vault_title)
-        val hideVaultDesc = stringResource(R.string.settings_hide_vault_desc)
-        val showHideVault = privacySectionMatch || matches(hideVaultTitle, hideVaultDesc)
         val storageAccessTitle = stringResource(R.string.settings_storage_access_title)
         val storageAccessDescGranted = stringResource(R.string.settings_storage_access_desc_granted)
         val storageAccessDescPrompt = stringResource(R.string.settings_storage_access_desc_prompt)
         val showStorageAccess = Build.VERSION.SDK_INT <= 29 &&
             (privacySectionMatch || matches(storageAccessTitle, storageAccessDescGranted, storageAccessDescPrompt))
-        val silentVaultTitle = stringResource(R.string.settings_silent_vault_title)
-        val silentVaultDescGranted = stringResource(R.string.settings_silent_vault_desc_granted)
-        val silentVaultDescPrompt = stringResource(R.string.settings_silent_vault_desc_prompt)
-        val showSilentVault = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && settings.vaultHideFromStorage &&
-            (privacySectionMatch || matches(silentVaultTitle, silentVaultDescGranted, silentVaultDescPrompt))
-        val vaultBioTitle = stringResource(R.string.settings_vault_biometric_title)
-        val vaultBioDesc = stringResource(R.string.settings_vault_biometric_desc)
-        val showVaultBio = privacySectionMatch || matches(vaultBioTitle, vaultBioDesc)
         val confirmDeleteTitle = stringResource(R.string.settings_confirm_delete_title)
         val confirmDeleteDesc = stringResource(R.string.settings_confirm_delete_desc)
         val showConfirmDelete = privacySectionMatch || matches(confirmDeleteTitle, confirmDeleteDesc)
@@ -533,7 +360,7 @@ fun SettingsScreen(
         val savedVideoEditorName = remember(settings.preferredVideoEditorComponent) {
             resolveEditorLabel(context, settings.preferredVideoEditorComponent)
         }
-        val showPreferredEditor = behaviorSectionMatch || matches(
+        val showPreferredEditor = viewerSectionMatch || matches(
             prefEditorTitle,
             prefEditorDesc,
             editorAsk,
@@ -546,7 +373,7 @@ fun SettingsScreen(
         )
         val overwriteTitle = stringResource(R.string.settings_editor_overwrite_title)
         val overwriteDesc = stringResource(R.string.settings_editor_overwrite_desc)
-        val showOverwrite = behaviorSectionMatch || matches(overwriteTitle, overwriteDesc)
+        val showOverwrite = viewerSectionMatch || matches(overwriteTitle, overwriteDesc)
         val secureSharingTitle = stringResource(R.string.settings_secure_sharing_title)
         val secureSharingModeTitle = stringResource(settings.secureSharingMode.getTitleRes())
         val secureSharingModeDesc = stringResource(settings.secureSharingMode.getDescriptionRes())
@@ -565,12 +392,6 @@ fun SettingsScreen(
             stringResource(R.string.settings_auto_backup_title),
             stringResource(R.string.settings_auto_backup_desc),
         )
-        val showVaultBackup = storageSectionMatch || matches(
-            stringResource(R.string.settings_vault_backup_title),
-            stringResource(R.string.settings_vault_backup_desc),
-            stringResource(R.string.settings_vault_backup_export),
-            stringResource(R.string.settings_vault_backup_import),
-        )
         val rescanMediaLabel = stringResource(R.string.settings_rescan_media)
         val excludedFoldersLabel = stringResource(R.string.excluded_folders_title)
         val clearCacheLabel = stringResource(R.string.settings_clear_cache)
@@ -585,27 +406,18 @@ fun SettingsScreen(
         val showAboutSection = matches(aboutTitle, aboutSubtitle)
 
         val hasAnyAppearance = showThemeMode || showAmoled || showMaterialYou || showCustomAccents
-        val hasAnyLayout = showGridLayout || showAnimateGifs || showGroupRawJpeg || showCornerStyle || showGridSpacing || showPhotosTileSize || showAlbumsTileSize
-        val hasAnyBadges = showTimeline || showTimelineDateSource || showBadgeDuration || showBadgeFormats || showAlbumCount || showAlbumLabels
-        val hasAnyViewer = showViewerHeader || showAutoplay || showLoop || showVideoDoubleTap ||
-            showVideoGestures || showUserComments || showFilmstrip || showPinchRotate || showImageRotateBtn || showMultiStageZoom
-        val hasAnyNavBehavior = showNavTabs || showTiltNavIcons || showNavBarStyle || showNavLabelMode ||
-            showSelectionPillSetting || showAlbumFilters || showGlobalAlbumSearch || showHiddenItemsToggle ||
-            showStartupTab || showPreferredEditor || showOverwrite
-        val hasAnyPrivacySecurity = showAppLock || showHideVault || showStorageAccess || showSilentVault ||
-            showVaultBio || showConfirmDelete || showDeleteMode || showSystemTrash || showSecureSharing
-        val hasAnyStorage = showCloudBackup || showBackupRestore || showVaultBackup || showRescanMedia || showExcludedFoldersBtn || showClearCache || showResetAll
+        val hasAnyLayout = showGridLayout || showAnimateGifs || showGroupRawJpeg || showTimelineDateSource || showHiddenItemsToggle
+        val hasAnyViewer = showAutoplay || showLoop || showVideoGestures || showFilmstrip || showPreferredEditor || showOverwrite
+        val hasAnyPrivacySecurity = showAppLock || showStorageAccess || showConfirmDelete ||
+            showDeleteMode || showSystemTrash || showSecureSharing
+        val hasAnyStorage = showCloudBackup || showBackupRestore || showRescanMedia || showExcludedFoldersBtn || showClearCache || showResetAll
         val hasAnyMatches = showLanguageSection || hasAnyAppearance || hasAnyLayout ||
-            hasAnyBadges || hasAnyViewer || showMemories || hasAnyNavBehavior ||
-            hasAnyPrivacySecurity || hasAnyStorage || showAboutSection
+            hasAnyViewer || hasAnyPrivacySecurity || hasAnyStorage || showAboutSection
 
         val hubAppearanceDesc = stringResource(R.string.settings_hub_appearance_desc)
         val hubLayoutDesc = stringResource(R.string.settings_hub_layout_desc)
-        val hubBadgesDesc = stringResource(R.string.settings_hub_badges_desc)
         val hubViewerDesc = stringResource(R.string.settings_hub_viewer_desc)
-        val hubNavBehaviorDesc = stringResource(R.string.settings_hub_nav_behavior_desc)
         val hubPrivacyDesc = stringResource(R.string.settings_hub_privacy_desc)
-        val hubMemoriesDesc = stringResource(R.string.settings_hub_memories_desc)
         val hubStorageDesc = stringResource(R.string.settings_hub_storage_desc)
 
         val showAllForSearch = searchTokens.isNotEmpty()
@@ -649,22 +461,8 @@ fun SettingsScreen(
                             SettingsHubEntry(Icons.Outlined.GridView, 1, layoutSectionTitle, hubLayoutDesc) {
                                 activeCategory = SettingsCategory.LAYOUT
                             },
-                            SettingsHubEntry(Icons.Outlined.Navigation, 2, behaviorSectionTitle, hubNavBehaviorDesc) {
-                                activeCategory = SettingsCategory.NAVIGATION_BEHAVIOR
-                            },
-                        ))
-                    }
-                    item(key = "playback") {
-                        GroupLabel(stringResource(R.string.group_playback))
-                        SettingsHubGroupCard(listOf(
                             SettingsHubEntry(Icons.Outlined.PlayCircle, 5, viewerSectionTitle, hubViewerDesc) {
                                 activeCategory = SettingsCategory.VIEWER
-                            },
-                            SettingsHubEntry(Icons.Outlined.ViewDay, 1, badgesSectionTitle, hubBadgesDesc) {
-                                activeCategory = SettingsCategory.TIMELINE_BADGES
-                            },
-                            SettingsHubEntry(Icons.Outlined.Notifications, 3, memoriesSectionTitle, hubMemoriesDesc) {
-                                activeCategory = SettingsCategory.MEMORIES
                             },
                         ))
                     }
@@ -674,8 +472,6 @@ fun SettingsScreen(
                             SettingsHubEntry(Icons.Outlined.Security, 2, privacySectionTitle, hubPrivacyDesc) {
                                 activeCategory = SettingsCategory.PRIVACY_SECURITY
                             },
-                            SettingsHubEntry(Icons.Outlined.CloudSync, 1, stringResource(R.string.cloud_title),
-                                stringResource(R.string.cloud_description), onOpenCloud),
                             SettingsHubEntry(Icons.Outlined.CleaningServices, 3, storageSectionTitle, hubStorageDesc) {
                                 activeCategory = SettingsCategory.STORAGE
                             },
@@ -771,7 +567,7 @@ fun SettingsScreen(
         }
         }
 
-        // Section 1: Appearance & Theme
+        // Appearance & Theme
         if ((isSearchView && hasAnyAppearance) || selectedCategory == SettingsCategory.APPEARANCE) {
         if (isSearchView) {
             item {
@@ -819,44 +615,44 @@ fun SettingsScreen(
                 if (showCustomAccents) {
                     add {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(customAccentsTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        listOf(
-                            AccentColor.IRIS to Brush.linearGradient(listOf(Color(0xFF8A4AF3), Color(0xFF6C5CE7))),
-                            AccentColor.LAPIS_MESOPOTAMIA to Brush.linearGradient(listOf(Color(0xFF1976D2), Color(0xFF0288D1))),
-                            AccentColor.EMERALD to Brush.linearGradient(listOf(Color(0xFF00897B), Color(0xFF26A69A))),
-                            AccentColor.ISHTAR_AMBER to Brush.linearGradient(listOf(Color(0xFFF57C00), Color(0xFFFFA726))),
-                            AccentColor.ROSE to Brush.linearGradient(listOf(Color(0xFFD81B60), Color(0xFFEC407A))),
-                            AccentColor.MONOCHROME to Brush.linearGradient(listOf(Color(0xFF18181B), Color(0xFFA1A1AA))),
-                        ).forEach { (accent, brush) ->
-                            val isSelected = settings.accentColor == accent
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(brush)
-                                    .clickable { preferences.setAccentColor(accent) }
-                                    .then(
-                                        if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                                        else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), CircleShape)
-                                    ),
-                                contentAlignment = Alignment.Center
+                            Text(customAccentsTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                if (isSelected) {
-                                    Icon(
-                                        Icons.Outlined.Check,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(20.dp)
-                                    )
+                                listOf(
+                                    AccentColor.IRIS to Brush.linearGradient(listOf(Color(0xFF8A4AF3), Color(0xFF6C5CE7))),
+                                    AccentColor.LAPIS_MESOPOTAMIA to Brush.linearGradient(listOf(Color(0xFF1976D2), Color(0xFF0288D1))),
+                                    AccentColor.EMERALD to Brush.linearGradient(listOf(Color(0xFF00897B), Color(0xFF26A69A))),
+                                    AccentColor.ISHTAR_AMBER to Brush.linearGradient(listOf(Color(0xFFF57C00), Color(0xFFFFA726))),
+                                    AccentColor.ROSE to Brush.linearGradient(listOf(Color(0xFFD81B60), Color(0xFFEC407A))),
+                                    AccentColor.MONOCHROME to Brush.linearGradient(listOf(Color(0xFF18181B), Color(0xFFA1A1AA))),
+                                ).forEach { (accent, brush) ->
+                                    val isSelected = settings.accentColor == accent
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(brush)
+                                            .clickable { preferences.setAccentColor(accent) }
+                                            .then(
+                                                if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                                                else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), CircleShape)
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (isSelected) {
+                                            Icon(
+                                                Icons.Outlined.Check,
+                                                contentDescription = null,
+                                                tint = Color.White,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                        }
-                    }
                         }
                     }
                 }
@@ -865,7 +661,7 @@ fun SettingsScreen(
         }
         }
 
-        // Section 2: Layout & Grid Customization
+        // Layout & Grid Customization
         if ((isSearchView && hasAnyLayout) || selectedCategory == SettingsCategory.LAYOUT) {
         if (isSearchView) {
             item {
@@ -874,80 +670,6 @@ fun SettingsScreen(
         }
 
         item {
-            val screenWidthDp = LocalConfiguration.current.screenWidthDp.toFloat()
-            val density = LocalDensity.current
-            val photoSpacingDp = settings.gridSpacing.dp.toFloat()
-            val photoAvailableWidth = (screenWidthDp - 2 * photoSpacingDp).coerceAtLeast(100f)
-
-            // Dynamic slider boundaries for Photos
-            val minPhotoDp = maxOf(36f, ((photoAvailableWidth + photoSpacingDp) / 6.8f - photoSpacingDp).coerceAtLeast(36f))
-            val maxPhotoDp = (photoAvailableWidth * 0.72f).coerceIn(160f, 320f)
-            val currentPhotoSize = settings.photoGridSize.coerceIn(minPhotoDp, maxPhotoDp)
-            val photoColumns = GridCalculations.calculatePhotoColumns(
-                screenWidthDp = screenWidthDp,
-                cellSizeDp = currentPhotoSize,
-                gridSpacingDp = photoSpacingDp,
-                density = density
-            )
-
-            // Dynamic slider boundaries for Albums
-            val albumSpacingDp = (settings.gridSpacing.dp + 8).toFloat()
-            val albumPaddingDp = 12f
-            val albumAvailableWidth = (screenWidthDp - 2 * albumPaddingDp).coerceAtLeast(100f)
-            val minAlbumDp = maxOf(48f, ((albumAvailableWidth + albumSpacingDp) / 4.8f - albumSpacingDp).coerceAtLeast(48f))
-            val maxAlbumDp = (albumAvailableWidth * 0.85f).coerceIn(200f, 420f)
-            val currentAlbumSize = settings.albumGridSize.coerceIn(minAlbumDp, maxAlbumDp)
-            val albumColumns = GridCalculations.calculateAlbumColumns(
-                screenWidthDp = screenWidthDp,
-                cellSizeDp = currentAlbumSize,
-                gridSpacingDp = settings.gridSpacing.dp.toFloat(),
-                density = density
-            )
-
-            val colorScheme = MaterialTheme.colorScheme
-            val materialYouTiles = listOf(
-                Triple(
-                    listOf(colorScheme.primaryContainer, colorScheme.primary.copy(alpha = 0.35f)),
-                    colorScheme.onPrimaryContainer,
-                    Icons.Outlined.PhotoCamera
-                ),
-                Triple(
-                    listOf(colorScheme.secondaryContainer, colorScheme.secondary.copy(alpha = 0.3f)),
-                    colorScheme.onSecondaryContainer,
-                    Icons.Outlined.Landscape
-                ),
-                Triple(
-                    listOf(colorScheme.tertiaryContainer, colorScheme.tertiary.copy(alpha = 0.35f)),
-                    colorScheme.onTertiaryContainer,
-                    Icons.Outlined.Videocam
-                ),
-                Triple(
-                    listOf(colorScheme.surfaceVariant, colorScheme.surfaceVariant.copy(alpha = 0.6f)),
-                    colorScheme.onSurfaceVariant,
-                    Icons.Outlined.AutoAwesome
-                ),
-                Triple(
-                    listOf(colorScheme.inversePrimary.copy(alpha = 0.45f), colorScheme.primaryContainer),
-                    colorScheme.primary,
-                    Icons.Outlined.WbSunny
-                ),
-                Triple(
-                    listOf(colorScheme.secondary.copy(alpha = 0.25f), colorScheme.tertiaryContainer),
-                    colorScheme.onSecondaryContainer,
-                    Icons.Outlined.Folder
-                ),
-                Triple(
-                    listOf(colorScheme.tertiary.copy(alpha = 0.25f), colorScheme.primaryContainer),
-                    colorScheme.onTertiaryContainer,
-                    Icons.Outlined.Image
-                ),
-                Triple(
-                    listOf(colorScheme.primary.copy(alpha = 0.2f), colorScheme.secondaryContainer),
-                    colorScheme.onPrimaryContainer,
-                    Icons.Outlined.PhotoAlbum
-                ),
-            )
-
             val layoutBlocks = buildList<@Composable () -> Unit> {
                 if (showGridLayout) {
                     add {
@@ -981,378 +703,6 @@ fun SettingsScreen(
                         )
                     }
                 }
-                if (showCornerStyle) {
-                    add {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(cornerStyleTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-
-                    // 2x2 grid for symmetrical, perfect alignment
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.cornerStyle == CornerStyle.SHARP,
-                                onClick = { preferences.setCornerStyle(CornerStyle.SHARP) },
-                                label = { Text(cornerSharp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.cornerStyle == CornerStyle.CLASSIC,
-                                onClick = { preferences.setCornerStyle(CornerStyle.CLASSIC) },
-                                label = { Text(cornerSubtle, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                        }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.cornerStyle == CornerStyle.ROUNDED,
-                                onClick = { preferences.setCornerStyle(CornerStyle.ROUNDED) },
-                                label = { Text(cornerRounded, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.cornerStyle == CornerStyle.SQUIRCLE,
-                                onClick = { preferences.setCornerStyle(CornerStyle.SQUIRCLE) },
-                                label = { Text(cornerPill, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                            )
-                        }
-                    }
-                        }
-                    }
-                }
-                if (showGridSpacing) {
-                    add {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(gridSpacingTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        GridSpacing.values().forEach { spacing ->
-                            FilterChip(
-                                modifier = Modifier.weight(1f),
-                                selected = settings.gridSpacing == spacing,
-                                onClick = { preferences.setGridSpacing(spacing) },
-                                label = {
-                                    Text(
-                                        when (spacing) {
-                                            GridSpacing.COMPACT -> spacingCompact
-                                            GridSpacing.STANDARD -> spacingStandard
-                                            GridSpacing.RELAXED -> spacingRelaxed
-                                        },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
-                            )
-                        }
-                    }
-                        }
-                    }
-                }
-                if (showPhotosTileSize) {
-                    add {
-                    // Photos Grid Tile Size & Live Preview
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(photosTileTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-
-                        // Scaled Live Photos Grid Mockup (Dynamic Height, Full Width Fill)
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .wrapContentHeight()
-                                .animateContentSize(),
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                            shape = RoundedCornerShape(14.dp),
-                        ) {
-                            val spacing = settings.gridSpacing.dp.dp
-                            val numRows = if (photoColumns <= 3) 1 else 2
-
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(spacing),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                for (row in 0 until numRows) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(spacing),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        for (col in 0 until photoColumns) {
-                                            val index = (row * photoColumns + col) % materialYouTiles.size
-                                            val (gradient, tint, icon) = materialYouTiles[index]
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .aspectRatio(1f)
-                                                    .clip(RoundedCornerShape(settings.cornerStyle.dp.dp))
-                                                    .background(Brush.linearGradient(gradient)),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                Icon(
-                                                    icon,
-                                                    contentDescription = null,
-                                                    tint = tint.copy(alpha = 0.45f),
-                                                    modifier = Modifier.size(
-                                                        when {
-                                                            photoColumns >= 6 -> 11.dp
-                                                            photoColumns >= 5 -> 13.dp
-                                                            photoColumns >= 4 -> 15.dp
-                                                            photoColumns >= 3 -> 18.dp
-                                                            else -> 26.dp
-                                                        }
-                                                    ),
-                                                )
-                                                if (index == 0 && settings.showVideoDurationBadge) {
-                                                    Surface(
-                                                        color = Color.Black.copy(alpha = 0.65f),
-                                                        shape = RoundedCornerShape(3.dp),
-                                                        modifier = Modifier.align(Alignment.BottomStart).padding(if (photoColumns <= 2) 4.dp else 2.dp),
-                                                    ) {
-                                                        Row(
-                                                            verticalAlignment = Alignment.CenterVertically,
-                                                            modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp),
-                                                        ) {
-                                                            Icon(
-                                                                Icons.Outlined.PlayArrow,
-                                                                contentDescription = null,
-                                                                tint = Color.White,
-                                                                modifier = Modifier.size(if (photoColumns <= 2) 10.dp else 6.5.dp),
-                                                            )
-                                                            Text("0:24", color = Color.White, fontSize = if (photoColumns <= 2) 9.sp else 6.5.sp, fontWeight = FontWeight.Bold)
-                                                        }
-                                                    }
-                                                } else if (index == 1 && settings.showMediaFormatBadge) {
-                                                    Surface(
-                                                        color = Color.Black.copy(alpha = 0.65f),
-                                                        shape = RoundedCornerShape(3.dp),
-                                                        modifier = Modifier.align(Alignment.BottomStart).padding(if (photoColumns <= 2) 4.dp else 2.dp),
-                                                    ) {
-                                                        Text("RAW", color = Color.White, fontSize = if (photoColumns <= 2) 9.sp else 6.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp))
-                                                    }
-                                                } else if (index == 2) {
-                                                    Icon(
-                                                        Icons.Filled.Favorite,
-                                                        contentDescription = null,
-                                                        tint = tint.copy(alpha = 0.9f),
-                                                        modifier = Modifier
-                                                            .align(Alignment.TopEnd)
-                                                            .padding(if (photoColumns <= 2) 5.dp else 2.5.dp)
-                                                            .size(if (photoColumns <= 2) 14.dp else 8.dp),
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Column Presets for Photos
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            listOf(2, 3, 4, 5, 6).forEach { targetCols ->
-                                val isCurrentCol = photoColumns == targetCols
-                                FilterChip(
-                                    modifier = Modifier.weight(1f),
-                                    selected = isCurrentCol,
-                                    onClick = {
-                                        val idealDp = GridCalculations.idealPhotoCellSizeForColumns(
-                                            targetCols = targetCols,
-                                            screenWidthDp = screenWidthDp,
-                                            gridSpacingDp = photoSpacingDp,
-                                            density = density
-                                        ).coerceIn(minPhotoDp, maxPhotoDp)
-                                        preferences.setPhotoGridSize(idealDp)
-                                    },
-                                    label = {
-                                        Text(
-                                            "$targetCols",
-                                            modifier = Modifier.fillMaxWidth(),
-                                            textAlign = TextAlign.Center,
-                                            fontSize = 12.sp,
-                                            fontWeight = if (isCurrentCol) FontWeight.Bold else FontWeight.Medium,
-                                        )
-                                    },
-                                    shape = CircleShape,
-                                )
-                            }
-                        }
-
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = CircleShape,
-                            ) {
-                                Text(
-                                    pluralStringResource(R.plurals.settings_tile_size, photoColumns, currentPhotoSize.roundToInt(), photoColumns),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                                )
-                            }
-                        }
-
-                        Slider(
-                            value = currentPhotoSize,
-                            onValueChange = { preferences.setPhotoGridSize(it) },
-                            valueRange = minPhotoDp..maxPhotoDp,
-                        )
-                    }
-                    }
-                }
-                if (showAlbumsTileSize) {
-                    add {
-                    // Albums Grid Tile Size & Live Preview
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(albumsTileTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-
-                        // Compact Scaled Live Albums Grid Mockup
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(98.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                            shape = RoundedCornerShape(14.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                val sampleAlbums = listOf(
-                                    Triple(stringResource(R.string.album_sample_camera), listOf(colorScheme.primaryContainer, colorScheme.primary.copy(alpha = 0.35f)), colorScheme.onPrimaryContainer),
-                                    Triple(stringResource(R.string.album_sample_screenshots), listOf(colorScheme.secondaryContainer, colorScheme.secondary.copy(alpha = 0.3f)), colorScheme.onSecondaryContainer),
-                                    Triple(stringResource(R.string.album_sample_downloads), listOf(colorScheme.tertiaryContainer, colorScheme.tertiary.copy(alpha = 0.35f)), colorScheme.onTertiaryContainer),
-                                    Triple(stringResource(R.string.album_sample_wallpapers), listOf(colorScheme.surfaceVariant, colorScheme.surfaceVariant.copy(alpha = 0.6f)), colorScheme.onSurfaceVariant),
-                                )
-                                val countShown = minOf(albumColumns, sampleAlbums.size)
-                                for (i in 0 until countShown) {
-                                    val (albumName, albumGrad, albumTint) = sampleAlbums[i]
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .fillMaxHeight(),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .aspectRatio(1f, matchHeightConstraintsFirst = true)
-                                                .clip(RoundedCornerShape(settings.cornerStyle.dp.dp))
-                                                .background(Brush.linearGradient(albumGrad)),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Icon(
-                                                Icons.Outlined.Folder,
-                                                contentDescription = null,
-                                                tint = albumTint.copy(alpha = 0.5f),
-                                                modifier = Modifier.size(if (albumColumns >= 3) 14.dp else 20.dp),
-                                            )
-                                        }
-                                        Text(
-                                            albumName,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontSize = if (albumColumns >= 3) 8.sp else 9.5.sp,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        // Column Presets for Albums
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            listOf(1, 2, 3, 4).forEach { targetCols ->
-                                val isCurrentCol = albumColumns == targetCols
-                                FilterChip(
-                                    modifier = Modifier.weight(1f),
-                                    selected = isCurrentCol,
-                                    onClick = {
-                                        val idealDp = GridCalculations.idealAlbumCellSizeForColumns(
-                                            targetCols = targetCols,
-                                            screenWidthDp = screenWidthDp,
-                                            gridSpacingDp = settings.gridSpacing.dp.toFloat(),
-                                            density = density
-                                        ).coerceIn(minAlbumDp, maxAlbumDp)
-                                        preferences.setAlbumGridSize(idealDp)
-                                    },
-                                    label = {
-                                        Text(
-                                            "$targetCols",
-                                            modifier = Modifier.fillMaxWidth(),
-                                            textAlign = TextAlign.Center,
-                                            fontSize = 12.sp,
-                                            fontWeight = if (isCurrentCol) FontWeight.Bold else FontWeight.Medium,
-                                        )
-                                    },
-                                    shape = CircleShape,
-                                )
-                            }
-                        }
-
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = CircleShape,
-                            ) {
-                                Text(
-                                    pluralStringResource(R.plurals.settings_tile_size, albumColumns, currentAlbumSize.roundToInt(), albumColumns),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                                )
-                            }
-                        }
-
-                        Slider(
-                            value = currentAlbumSize,
-                            onValueChange = { preferences.setAlbumGridSize(it) },
-                            valueRange = minAlbumDp..maxAlbumDp,
-                        )
-                    }
-                    }
-                }
-            }
-            SettingsSectionCard(layoutBlocks)
-        }
-        }
-
-        // Section 3: Media Badges & Timeline
-        if ((isSearchView && hasAnyBadges) || selectedCategory == SettingsCategory.TIMELINE_BADGES) {
-        if (isSearchView) {
-            item {
-                SettingsSectionHeader(Icons.Outlined.ViewDay, badgesSectionTitle)
-            }
-        }
-
-        item {
-            val badgeBlocks = buildList<@Composable () -> Unit> {
                 if (showTimelineDateSource) {
                     add {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1389,154 +739,22 @@ fun SettingsScreen(
                         }
                     }
                 }
-                if (showTimeline) {
-                    add {
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    SettingsSwitchRow(
-                        title = timelineTitle,
-                        subtitle = timelineDesc,
-                        checked = settings.showTimelineHeaders,
-                        onCheckedChange = { preferences.setShowTimelineHeaders(it) }
-                    )
-
-                    AnimatedVisibility(
-                        visible = settings.showTimelineHeaders,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically()
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable { showDateFormatDialog = true }
-                                    .padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
-                                    Text(
-                                        dateFormatTitle,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        if (settings.timelineDateFormat == TimelineDateFormat.CUSTOM) {
-                                            "${stringResource(R.string.settings_date_format_custom)} (${settings.customTimelineDateFormat})"
-                                        } else {
-                                            stringResource(settings.timelineDateFormat.getDisplayNameRes())
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                                Icon(
-                                    Icons.AutoMirrored.Outlined.ArrowForwardIos,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                            SettingsSwitchRow(
-                                title = relativeDatesTitle,
-                                subtitle = relativeDatesDesc,
-                                checked = settings.useRelativeDates,
-                                onCheckedChange = { preferences.setUseRelativeDates(it) }
-                            )
-
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                            SettingsSwitchRow(
-                                title = dayOfWeekTitle,
-                                subtitle = dayOfWeekDesc,
-                                checked = settings.showDayOfWeek,
-                                onCheckedChange = { preferences.setShowDayOfWeek(it) }
-                            )
-
-                            AnimatedVisibility(
-                                visible = settings.showDayOfWeek,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically()
-                            ) {
-                                Column {
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), modifier = Modifier.padding(bottom = 14.dp))
-
-                                    SettingsSwitchRow(
-                                        title = abbrevDayTitle,
-                                        subtitle = abbrevDayDesc,
-                                        checked = settings.abbreviateDayOfWeek,
-                                        onCheckedChange = { preferences.setAbbreviateDayOfWeek(it) }
-                                    )
-                                }
-                            }
-
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                            SettingsSwitchRow(
-                                title = smartYearTitle,
-                                subtitle = smartYearDesc,
-                                checked = settings.smartYearHiding,
-                                onCheckedChange = { preferences.setSmartYearHiding(it) }
-                            )
-                        }
-                    }
-                        }
-                    }
-                }
-                if (showBadgeDuration) {
+                if (showHiddenItemsToggle) {
                     add {
                         SettingsSwitchRow(
-                            title = badgeDurationTitle,
-                            subtitle = badgeDurationDesc,
-                            checked = settings.showVideoDurationBadge,
-                            onCheckedChange = { preferences.setShowVideoDurationBadge(it) }
-                        )
-                    }
-                }
-                if (showBadgeFormats) {
-                    add {
-                        SettingsSwitchRow(
-                            title = badgeFormatsTitle,
-                            subtitle = badgeFormatsDesc,
-                            checked = settings.showMediaFormatBadge,
-                            onCheckedChange = { preferences.setShowMediaFormatBadge(it) }
-                        )
-                    }
-                }
-                if (showAlbumCount) {
-                    add {
-                        SettingsSwitchRow(
-                            title = albumCountTitle,
-                            subtitle = albumCountDesc,
-                            checked = settings.showAlbumCount,
-                            onCheckedChange = { preferences.setShowAlbumCount(it) }
-                        )
-                    }
-                }
-                if (showAlbumLabels) {
-                    add {
-                        SettingsSwitchRow(
-                            title = albumLabelsTitle,
-                            subtitle = albumLabelsDesc,
-                            checked = settings.showAlbumLabels,
-                            onCheckedChange = { preferences.setShowAlbumLabels(it) }
+                            title = showHiddenItemsTitle,
+                            subtitle = showHiddenItemsDesc,
+                            checked = settings.showHiddenItems,
+                            onCheckedChange = onToggleShowHiddenItems
                         )
                     }
                 }
             }
-            SettingsSectionCard(badgeBlocks)
+            SettingsSectionCard(layoutBlocks)
         }
         }
 
-        // Section 4: Viewer & Playback
+        // Viewer & Playback
         if ((isSearchView && hasAnyViewer) || selectedCategory == SettingsCategory.VIEWER) {
         if (isSearchView) {
             item {
@@ -1546,40 +764,6 @@ fun SettingsScreen(
 
         item {
             val viewerBlocks = buildList<@Composable () -> Unit> {
-                if (showViewerHeader) {
-                    add {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { showViewerHeaderDialog = true }
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                Text(
-                                    viewerHeaderTitle,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    viewerHeaderStyleLabel,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            Icon(
-                                Icons.AutoMirrored.Outlined.ArrowForwardIos,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                }
                 if (showAutoplay) {
                     add {
                         SettingsSwitchRow(
@@ -1600,16 +784,6 @@ fun SettingsScreen(
                         )
                     }
                 }
-                if (showVideoDoubleTap) {
-                    add {
-                        SettingsSwitchRow(
-                            title = videoDoubleTapTitle,
-                            subtitle = videoDoubleTapDesc,
-                            checked = settings.videoDoubleTapToZoom,
-                            onCheckedChange = { preferences.setVideoDoubleTapToZoom(it) }
-                        )
-                    }
-                }
                 if (showVideoGestures) {
                     add {
                         SettingsSwitchRow(
@@ -1620,16 +794,6 @@ fun SettingsScreen(
                         )
                     }
                 }
-                if (showUserComments) {
-                    add {
-                        SettingsSwitchRow(
-                            title = userCommentsTitle,
-                            subtitle = userCommentsDesc,
-                            checked = settings.showViewerUserComments,
-                            onCheckedChange = { preferences.setShowViewerUserComments(it) }
-                        )
-                    }
-                }
                 if (showFilmstrip) {
                     add {
                         SettingsSwitchRow(
@@ -1637,375 +801,6 @@ fun SettingsScreen(
                             subtitle = filmstripDesc,
                             checked = settings.showFilmstrip,
                             onCheckedChange = { preferences.setShowFilmstrip(it) }
-                        )
-                    }
-                }
-                if (showPinchRotate) {
-                    add {
-                        SettingsSwitchRow(
-                            title = pinchRotateTitle,
-                            subtitle = pinchRotateDesc,
-                            checked = settings.pinchToRotate,
-                            onCheckedChange = { preferences.setPinchToRotate(it) }
-                        )
-                    }
-                }
-                if (showImageRotateBtn) {
-                    add {
-                        SettingsSwitchRow(
-                            title = imageRotateBtnTitle,
-                            subtitle = imageRotateBtnDesc,
-                            checked = settings.showImageRotateButton,
-                            onCheckedChange = { preferences.setShowImageRotateButton(it) }
-                        )
-                    }
-                }
-                if (showMultiStageZoom) {
-                    add {
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    SettingsSwitchRow(
-                        title = multiStageZoomTitle,
-                        subtitle = multiStageZoomDesc,
-                        checked = settings.multiStageZoom,
-                        onCheckedChange = { preferences.setMultiStageZoom(it) }
-                    )
-
-                    AnimatedVisibility(
-                        visible = !settings.multiStageZoom,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically()
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-                            Text(zoomScaleTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                listOf(2.0f, 2.5f, 3.0f, 4.0f).forEach { zoom ->
-                                    FilterChip(
-                                        modifier = Modifier.weight(1f),
-                                        selected = settings.doubleTapZoomLevel == zoom,
-                                        onClick = { preferences.setDoubleTapZoomLevel(zoom) },
-                                        label = { Text("${zoom}×", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                                    )
-                                }
-                                FilterChip(
-                                    modifier = Modifier.weight(1f),
-                                    selected = settings.doubleTapZoomLevel == -1.0f,
-                                    onClick = { preferences.setDoubleTapZoomLevel(-1.0f) },
-                                    label = { Text("1:1", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                                )
-                            }
-                        }
-                    }
-                        }
-                    }
-                }
-            }
-            SettingsSectionCard(viewerBlocks)
-        }
-        }
-
-        // Section: Memories & Notifications
-        if ((isSearchView && showMemories) || selectedCategory == SettingsCategory.MEMORIES) {
-        if (isSearchView) {
-            item {
-                SettingsSectionHeader(Icons.Outlined.Notifications, memoriesSectionTitle)
-            }
-        }
-
-        item {
-            Card(
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    SettingsSwitchRow(
-                        title = memoriesNotifTitle,
-                        subtitle = memoriesNotifDesc,
-                        checked = settings.memoriesNotificationEnabled,
-                        onCheckedChange = { enabled ->
-                            preferences.setMemoriesNotificationEnabled(enabled)
-                            com.iris.gallery.MemoriesNotifications.schedule(
-                                context = context,
-                                enabled = enabled,
-                                hour = settings.memoriesNotificationHour,
-                                minute = settings.memoriesNotificationMinute
-                            )
-                        }
-                    )
-
-                    AnimatedVisibility(
-                        visible = settings.memoriesNotificationEnabled,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically()
-                    ) {
-                        Column {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), modifier = Modifier.padding(vertical = 6.dp))
-
-                            val formattedTime = remember(settings.memoriesNotificationHour, settings.memoriesNotificationMinute, locale) {
-                                val cal = java.util.Calendar.getInstance().apply {
-                                    set(java.util.Calendar.HOUR_OF_DAY, settings.memoriesNotificationHour)
-                                    set(java.util.Calendar.MINUTE, settings.memoriesNotificationMinute)
-                                }
-                                java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, locale).format(cal.time)
-                            }
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { showTimePickerDialog = true }
-                                    .padding(vertical = 4.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                    Text(
-                                        text = memoriesTimeTitle,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    Text(
-                                        text = memoriesTimeDesc,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.clickable { showTimePickerDialog = true }
-                                ) {
-                                    Text(
-                                        text = formattedTime,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        }
-
-        // Section 5: Navigation & Behavior
-        if ((isSearchView && hasAnyNavBehavior) || selectedCategory == SettingsCategory.NAVIGATION_BEHAVIOR) {
-        if (isSearchView) {
-            item {
-                SettingsSectionHeader(Icons.Outlined.Navigation, behaviorSectionTitle)
-            }
-        }
-
-        item {
-            val behaviorBlocks = buildList<@Composable () -> Unit> {
-                if (showNavTabs) {
-                    add {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(navTabsTitle, style = MaterialTheme.typography.titleMedium)
-                            Text(navTabsDesc, style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            val visible = settings.visibleTabs
-                            GalleryTab.entries.chunked(2).forEach { pair ->
-                                Row(Modifier.fillMaxWidth()) {
-                                    pair.forEach { item ->
-                                        val active = item.tab in visible
-                                        val enabled = !active || visible.size > 1
-                                        Row(
-                                            Modifier.weight(1f).toggleable(
-                                                active, enabled = enabled, role = Role.Checkbox,
-                                                onValueChange = { preferences.setTabVisibility(item.tab, it) },
-                                            ).padding(vertical = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        ) {
-                                            Checkbox(checked = active, enabled = enabled, onCheckedChange = null)
-                                            Text(stringResource(item.labelRes), style = MaterialTheme.typography.bodyLarge)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (showStartupTab) {
-                    add {
-                        val tabs = GalleryTab.entries.filter { it.tab in settings.visibleTabs }
-                        val current = tabs.firstOrNull { it.tab == settings.startupTab } ?: tabs.first()
-                        var expanded by remember { mutableStateOf(false) }
-                        Row(
-                            Modifier.fillMaxWidth().clickable { expanded = true }.padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(startupTabTitle, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                            Box {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(current.labelRes), color = MaterialTheme.colorScheme.primary)
-                                    Icon(Icons.Filled.ArrowDropDown, null)
-                                }
-                                DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-                                    tabs.forEach { item ->
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(item.labelRes)) },
-                                            leadingIcon = { Icon(item.icon, null) },
-                                            onClick = {
-                                                expanded = false
-                                                preferences.setStartupTab(item.tab)
-                                            },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (showTiltNavIcons) {
-                    add {
-                        SettingsSwitchRow(
-                            title = tiltNavIconsTitle,
-                            subtitle = tiltNavIconsDesc,
-                            checked = settings.tiltNavIcons,
-                            onCheckedChange = { preferences.setTiltNavIcons(it) }
-                        )
-                    }
-                }
-                if (showNavBarStyle) {
-                    add {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(navBarStyleTitle, style = MaterialTheme.typography.titleMedium)
-                            IrisSegments(
-                                listOf(navBarDockedStr, navBarFloatingStr), settings.navBarStyle.ordinal,
-                                { preferences.setNavBarStyle(NavBarStyle.entries[it]) },
-                                Modifier.fillMaxWidth(),
-                            )
-                        }
-                    }
-                }
-                if (showNavLabelMode) {
-                    add {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(navLabelModeTitle, style = MaterialTheme.typography.titleMedium)
-                            IrisSegments(
-                                listOf(navLabelAlwaysStr, navLabelSelectedStr, navLabelHiddenStr), settings.navLabelMode.ordinal,
-                                { preferences.setNavLabelMode(NavLabelMode.entries[it]) },
-                                Modifier.fillMaxWidth(),
-                            )
-                        }
-                    }
-                }
-                if (showSelectionPillSetting) {
-                    add {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            SettingsSwitchRow(
-                                title = floatingSelectionTitle,
-                                subtitle = floatingSelectionDesc,
-                                checked = settings.useFloatingSelectionToolbar,
-                                onCheckedChange = { preferences.setUseFloatingSelectionToolbar(it) }
-                            )
-                            AnimatedVisibility(
-                                visible = settings.useFloatingSelectionToolbar,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically()
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .clickable { showSelectionPillCustomizer = true }
-                                            .padding(vertical = 4.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .padding(end = 12.dp),
-                                            verticalArrangement = Arrangement.spacedBy(3.dp)
-                                        ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                            ) {
-                                                Icon(
-                                                    Icons.Outlined.Tune,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                                Text(
-                                                    selectionPillTitle,
-                                                    style = MaterialTheme.typography.bodyLarge,
-                                                    fontWeight = FontWeight.Medium
-                                                )
-                                            }
-                                            Text(
-                                                selectionPillDesc,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                        Surface(
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = MaterialTheme.colorScheme.secondaryContainer
-                                        ) {
-                                            Text(
-                                                text = "${settings.selectionPillActions.size}/${ALL_SELECTION_PILL_ACTIONS.size}",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                            )
-                                        }
-                                        Spacer(Modifier.width(8.dp))
-                                        Icon(
-                                            Icons.AutoMirrored.Outlined.ArrowForwardIos,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (showAlbumFilters) {
-                    add {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(albumTopTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-
-                    SettingsSwitchRow(
-                        title = albumFiltersTitle,
-                        subtitle = albumFiltersDesc,
-                        checked = settings.showAlbumFilterChips,
-                        onCheckedChange = { preferences.setShowAlbumFilterChips(it) }
-                    )
-                        }
-                    }
-                }
-                if (showGlobalAlbumSearch) {
-                    add {
-                        SettingsSwitchRow(
-                            title = globalAlbumSearchTitle,
-                            subtitle = globalAlbumSearchDesc,
-                            checked = settings.globalAlbumSearch,
-                            onCheckedChange = { preferences.setGlobalAlbumSearch(it) }
-                        )
-                    }
-                }
-                if (showHiddenItemsToggle) {
-                    add {
-                        SettingsSwitchRow(
-                            title = showHiddenItemsTitle,
-                            subtitle = showHiddenItemsDesc,
-                            checked = settings.showHiddenItems,
-                            onCheckedChange = onToggleShowHiddenItems
                         )
                     }
                 }
@@ -2102,11 +897,11 @@ fun SettingsScreen(
                     }
                 }
             }
-            SettingsSectionCard(behaviorBlocks)
+            SettingsSectionCard(viewerBlocks)
         }
         }
 
-        // Section 5B: Privacy & Security
+        // Privacy & Security
         if ((isSearchView && hasAnyPrivacySecurity) || selectedCategory == SettingsCategory.PRIVACY_SECURITY) {
         if (isSearchView) {
             item {
@@ -2162,16 +957,6 @@ fun SettingsScreen(
                         }
                     }
                 }
-                if (showHideVault) {
-                    add {
-                        SettingsSwitchRow(
-                            title = hideVaultTitle,
-                            subtitle = hideVaultDesc,
-                            checked = settings.vaultHideFromStorage,
-                            onCheckedChange = { preferences.setVaultHideFromStorage(it) }
-                        )
-                    }
-                }
                 if (showStorageAccess) {
                     add {
                         val hasStorage = remember(context) { com.iris.gallery.data.StorageAccess.hasWriteAccess(context) }
@@ -2221,73 +1006,6 @@ fun SettingsScreen(
                                 }
                             }
                         }
-                    }
-                }
-                if (showSilentVault) {
-                    add {
-                        val hasAllFiles = remember(context) { Environment.isExternalStorageManager() }
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                Text(
-                                    silentVaultTitle,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Text(
-                                    if (hasAllFiles) silentVaultDescGranted
-                                    else silentVaultDescPrompt,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            if (hasAllFiles) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            Icons.Outlined.Check,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
-                            } else {
-                                Button(
-                                    onClick = {
-                                        val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                                            data = Uri.parse("package:${context.packageName}")
-                                        }
-                                        runCatching { context.startActivity(intent) }
-                                            .onFailure {
-                                                runCatching {
-                                                    context.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-                                                }
-                                            }
-                                    },
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                                ) {
-                                    Text(stringResource(R.string.action_grant), style = MaterialTheme.typography.labelMedium)
-                                }
-                            }
-                        }
-                    }
-                }
-                if (showVaultBio) {
-                    add {
-                        SettingsSwitchRow(
-                            title = vaultBioTitle,
-                            subtitle = vaultBioDesc,
-                            checked = settings.biometricLockEnabled,
-                            onCheckedChange = { preferences.setBiometricLockEnabled(it) }
-                        )
                     }
                 }
                 if (showConfirmDelete) {
@@ -2388,7 +1106,7 @@ fun SettingsScreen(
         }
         }
 
-        // Section 6: Cache & Reset
+        // Cache & Reset
         if ((isSearchView && hasAnyStorage) || selectedCategory == SettingsCategory.STORAGE) {
         if (isSearchView) {
             item {
@@ -2396,7 +1114,7 @@ fun SettingsScreen(
             }
         }
 
-        if (isSearchView && showCloudBackup) {
+        if (showCloudBackup) {
             item {
                 Card(
                     onClick = onOpenCloud,
@@ -2421,12 +1139,6 @@ fun SettingsScreen(
                     preferences = preferences,
                     controller = backupController,
                 )
-            }
-        }
-
-        if (showVaultBackup) {
-            item {
-                EncryptedVaultBackupCard(controller = backupController)
             }
         }
 
@@ -2487,7 +1199,7 @@ fun SettingsScreen(
         }
         }
 
-        // Section 7: About Iris Gallery
+        // About Iris Gallery
         if (isSearchView && showAboutSection) {
         item {
             SettingsSectionHeader(Icons.Outlined.Info, aboutTitle)
@@ -2532,14 +1244,6 @@ fun SettingsScreen(
                 }
             }
         }
-    }
-
-    if (showSelectionPillCustomizer) {
-        SelectionPillCustomizerSheet(
-            selectedActions = settings.selectionPillActions,
-            onSave = { preferences.setSelectionPillActions(it) },
-            onDismiss = { showSelectionPillCustomizer = false }
-        )
     }
 
     if (showSetPinDialog) {
@@ -2587,7 +1291,6 @@ fun SettingsScreen(
                     onClick = {
                         val previousLanguage = settings.language
                         preferences.resetToDefaults()
-                        com.iris.gallery.MemoriesNotifications.scheduleFromSettings(context)
                         com.iris.gallery.IrisPhotoWidget.refreshAll(context)
                         showResetDialog = false
                         Toast.makeText(context, context.getString(R.string.toast_settings_reset), Toast.LENGTH_SHORT).show()
@@ -2612,80 +1315,6 @@ fun SettingsScreen(
             onLanguageSelected = { code ->
                 preferences.setLanguage(code)
                 setAppLanguage(context, code)
-            }
-        )
-    }
-
-    if (showDateFormatDialog) {
-        DateFormatBottomSheet(
-            currentFormat = settings.timelineDateFormat,
-            customPattern = settings.customTimelineDateFormat,
-            showDayOfWeek = settings.showDayOfWeek,
-            abbreviateDayOfWeek = settings.abbreviateDayOfWeek,
-            onDismiss = { showDateFormatDialog = false },
-            onFormatSelected = { format ->
-                preferences.setTimelineDateFormat(format)
-            },
-            onCustomPatternChange = { pattern ->
-                preferences.setCustomTimelineDateFormat(pattern)
-            }
-        )
-    }
-
-    if (showViewerHeaderDialog) {
-        ViewerHeaderBottomSheet(
-            currentStyle = settings.viewerHeaderStyle,
-            showPageCount = settings.showViewerPageCount,
-            showTime = settings.showViewerTime,
-            onDismiss = { showViewerHeaderDialog = false },
-            onStyleSelected = { style ->
-                preferences.setViewerHeaderStyle(style)
-            },
-            onShowPageCountChange = { show ->
-                preferences.setShowViewerPageCount(show)
-            },
-            onShowTimeChange = { show ->
-                preferences.setShowViewerTime(show)
-            }
-        )
-    }
-
-    if (showTimePickerDialog) {
-        val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
-        val timePickerState = rememberTimePickerState(
-            initialHour = settings.memoriesNotificationHour,
-            initialMinute = settings.memoriesNotificationMinute,
-            is24Hour = is24Hour
-        )
-        AlertDialog(
-            onDismissRequest = { showTimePickerDialog = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    preferences.setMemoriesNotificationTime(timePickerState.hour, timePickerState.minute)
-                    com.iris.gallery.MemoriesNotifications.schedule(
-                        context = context,
-                        enabled = settings.memoriesNotificationEnabled,
-                        hour = timePickerState.hour,
-                        minute = timePickerState.minute
-                    )
-                    showTimePickerDialog = false
-                }) {
-                    Text(stringResource(R.string.action_save))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showTimePickerDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
-            title = { Text(stringResource(R.string.setting_memories_time)) },
-            text = {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    TimePicker(state = timePickerState)
-                }
             }
         )
     }

@@ -6,7 +6,6 @@
     <string name="version_format">الإصدار %1$s (البناء %2$d)</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_photos">الصور</string>
     <string name="tab_albums">الألبومات</string>
     <string name="tab_favorites">المفضلة</string>
     <string name="tab_library">المكتبة</string>
@@ -15,7 +14,6 @@
     <string name="section_settings">الإعدادات</string>
     <string name="section_about">حول Iris</string>
     <string name="section_trash">سلة المهملات</string>
-    <string name="section_locked">المقفلة</string>
     <string name="section_duplicates">التكرارات</string>
     <string name="section_memories">الذكريات</string>
 
@@ -34,8 +32,6 @@
     <string name="action_more_options">خيارات إضافية</string>
     <string name="action_select_all">تحديد الكل</string>
     <string name="action_set_album_cover">تعيين كغلاف للألبوم</string>
-    <string name="action_remove_from_locked">إزالة من العناصر المقفلة</string>
-    <string name="action_move_to_locked">نقل إلى العناصر المقفلة</string>
     <string name="action_favorite">تفضيل</string>
     <string name="action_favorited">في المفضلة</string>
     <string name="action_unfavorite">إزالة من المفضلة</string>
@@ -47,14 +43,10 @@
     <string name="action_save">حفظ</string>
     <string name="action_save_copy">حفظ نسخة</string>
     <string name="action_saving">جارٍ الحفظ…</string>
-    <string name="action_grant">منح</string>
     <string name="action_grant_access">منح الإذن</string>
-    <string name="action_use_system_popup">استخدام نافذة النظام</string>
     <string name="action_close">إغلاق</string>
     <string name="action_continue">متابعة</string>
     <string name="action_edit">تعديل</string>
-    <string name="action_unlock">فتح</string>
-    <string name="action_lock">قفل</string>
     <string name="action_details">التفاصيل</string>
     <string name="action_backspace">حذف</string>
     <string name="action_mute">كتم الصوت</string>
@@ -87,8 +79,6 @@
     <string name="empty_photos">لم يتم العثور على أي صور</string>
     <string name="empty_favorites">ستظهر الصور المفضلة هنا</string>
     <string name="empty_trash">سلة المهملات فارغة</string>
-    <string name="empty_locked">لا توجد عناصر مقفلة</string>
-    <string name="empty_locked_locked_state">قم بإلغاء القفل لعرض العناصر الخاصة</string>
     <string name="empty_memories">لا توجد ذكريات لهذا اليوم بعد</string>
     <string name="empty_editable">لا توجد صور قابلة للتعديل</string>
     <string name="empty_formats">لم يتم العثور على صور RAW أو GIF أو صور متحركة أو بانورامية</string>
@@ -112,20 +102,12 @@
     <string name="delete_permanent_video_title">حذف الفيديو نهائياً؟</string>
     <string name="delete_permanent_photo_title">حذف الصورة نهائياً؟</string>
     <string name="delete_permanent_desc">سيتم حذف هذا العنصر نهائياً من جهازك. لا يمكن التراجع عن هذا الإجراء.</string>
-    <string name="delete_vault_desc">سيتم حذف هذا العنصر نهائياً من خزنتك الخاصة.</string>
-    <string name="dialog_delete_vault_item_title">حذف %1$s نهائياً؟</string>
-    <string name="dialog_delete_vault_item_message">سيتم حذف هذا العنصر نهائياً من خزنتك الخاصة.</string>
-    <string name="prompt_free_vault_title">خزنة دون نوافذ تأكيد</string>
-    <string name="prompt_free_vault_desc">منح إذن \'الوصول إلى جميع الملفات\' يتيح لمعرض Iris نقل الصور وإخفاءها في خزنتك الخاصة بسلاسة دون أن يطلب أندرويد تأكيد الحذف في كل مرة.</string>
-    <string name="dialog_prompt_free_vault_title">خزنة دون نوافذ تأكيد</string>
-    <string name="dialog_prompt_free_vault_message">منح إذن \'الوصول إلى جميع الملفات\' يتيح لمعرض Iris نقل الصور وإخفاءها في خزنتك الخاصة بسلاسة دون أن يطلب أندرويد تأكيد الحذف في كل مرة.</string>
 
     <!-- Media Types & Titles -->
     <string name="media_type_photo">صورة</string>
     <string name="media_type_video">فيديو</string>
     <string name="format_image">صورة</string>
     <string name="format_video">فيديو</string>
-    <string name="media_page_indicator">%1$d من %2$d</string>
     <string name="viewer_page_count">%1$d من %2$d</string>
 
     <!-- Albums Screen -->
@@ -147,8 +129,6 @@
     <string name="library_memories_subtitle">أبرز اللحظات من هذا اليوم وفي الأعوام السابقة</string>
     <string name="library_duplicates_title">التكرارات</string>
     <string name="library_duplicates_subtitle">العثور على النسخ المتطابقة والصور المتشابهة بصرياً</string>
-    <string name="library_locked_title">المقفلة</string>
-    <string name="library_locked_subtitle">%1$d من العناصر الخاصة</string>
     <string name="library_trash_title">سلة المهملات</string>
     <string name="library_trash_subtitle">%1$d عنصر · يحذفها أندرويد بعد 30 يوماً</string>
     <string name="library_editor_title">محرر الصور</string>
@@ -166,7 +146,6 @@
     <string name="format_gif">GIF (%1$d)</string>
     <string name="format_panorama">بانوراما (%1$d)</string>
     <string name="format_motion">صور متحركة (%1$d)</string>
-    <string name="filter_all_count">الكل (%1$d)</string>
     <string name="filter_raw_count">RAW (%1$d)</string>
     <string name="filter_gifs_count">GIF (%1$d)</string>
     <string name="filter_panoramas_count">بانوراما (%1$d)</string>
@@ -259,7 +238,7 @@
     <string name="settings_material_you_desc">استخراج ألوان التمييز تلقائياً من خلفية شاشة جهازك</string>
     <string name="settings_custom_accents">لوحات ألوان التمييز المخصصة</string>
 
-    <string name="settings_section_layout">التخطيط وتنسيق الشبكة</string>
+    <string name="settings_section_layout">الصور والألبومات</string>
     <string name="settings_corner_style">شكل زوايا الصور المصغرة</string>
     <string name="settings_corner_sharp">حادة (0 dp)</string>
     <string name="settings_corner_subtle">خفيفة (8 dp)</string>
@@ -337,13 +316,6 @@
     <string name="settings_change_pin">تغيير رمز PIN للمعرض</string>
     <string name="settings_biometric_unlock_title">إلغاء القفل بالبصمة / القياسات الحيوية</string>
     <string name="settings_biometric_unlock_desc">السماح بفتح معرض Iris باستخدام بصمة الإصبع</string>
-    <string name="settings_hide_vault_title">إخفاء وسائط الخزنة من وحدة التخزين</string>
-    <string name="settings_hide_vault_desc">نقل الصور ومقاطع الفيديو المقفلة إلى مساحة التخزين الخاصة بالتطبيق لمنع التطبيقات ومديري الملفات من رؤيتها. عند التعطيل، يتم إخفاؤها داخل معرض Iris فقط.</string>
-    <string name="settings_silent_vault_title">إدارة الخزنة دون نوافذ تأكيد</string>
-    <string name="settings_silent_vault_desc_granted">تم منح إذن الوصول إلى جميع الملفات — تعمل الخزنة بسلاسة وسرعة دون أي نوافذ تأكيد من النظام.</string>
-    <string name="settings_silent_vault_desc_prompt">امنح إذن \'الوصول إلى جميع الملفات\' ليتمكن Iris من نقل الصور وإخفائها في الخزنة دون نوافذ تأكيد من أندرويد.</string>
-    <string name="settings_vault_biometric_title">القفل الحيوي للخزنة الخاصة</string>
-    <string name="settings_vault_biometric_desc">طلب بيانات اعتماد الجهاز أو رمز PIN عند عرض عناصر الخزنة المقفلة</string>
     <string name="settings_confirm_delete_title">تأكيد الحذف</string>
     <string name="settings_confirm_delete_desc">عرض نافذة تأكيد قبل نقل العناصر إلى المهملات أو حذفها نهائيًا</string>
     <string name="settings_preferred_editor_title">محرر الصور الافتراضي</string>
@@ -479,32 +451,9 @@
     <string name="about_vid_engine_title">محرك تشغيل الفيديو</string>
     <string name="about_vid_engine_desc">مشغل Media3 ExoPlayer مع تقديم وترجيع بالإيماءات وتشغيل تلقائي وتدوير بحساس الحركة</string>
     <string name="about_features_title">المميزات</string>
-    <string name="about_features_desc">تكبير الشبكة باللمس، محرر بيانات Exif، سلة محذوفات، خزنة مقفلة، وفاحص الصور المكررة</string>
-
-    <!-- Notifications & Widgets -->
-    <string name="notification_channel_memories">ذكريات يومية</string>
-    <string name="notification_channel_desc">صور ومقاطع فيديو من هذا اليوم في الأعوام الماضية</string>
-    <string name="notification_memory_waiting">لديك %1$d ذكرى في انتظارك</string>
-    <string name="notification_memories_waiting">لديك %1$d ذكريات في انتظارك</string>
-    <string name="memories_phrase_1">من هذا اليوم</string>
-    <string name="memories_phrase_2">نظرة إلى الماضي</string>
-    <string name="memories_phrase_3">هل تتذكر هذا اليوم؟</string>
-    <string name="memories_phrase_4">قصتك من اليوم</string>
-    <string name="settings_section_memories">الذكريات والإشعارات</string>
-    <string name="setting_memories_notifications">إشعارات الذكريات اليومية</string>
-    <string name="setting_memories_notifications_desc">تلقي تذكير عندما تكون هناك صور أو فيديوهات من هذا اليوم في الأعوام الماضية</string>
-    <string name="setting_memories_time">وقت التذكير</string>
-    <string name="setting_memories_time_desc">الوقت المفضل للتحقق من الذكريات وإرسال الإشعار</string>
-    <string name="memories_tip_title">الذكريات اليومية</string>
-    <string name="memories_tip_desc">يمكنك تخصيص وقت التذكير أو تعطيل هذه الإشعارات اليومية في أي وقت من الإعدادات.</string>
+    <string name="about_features_desc">تكبير الشبكة باللمس، محرر بيانات Exif، سلة محذوفات، وفاحص الصور المكررة</string>
 
     <!-- Toasts -->
-    <string name="toast_items_vaulted">تم نقل %1$d عنصر إلى الخزنة المخفية</string>
-    <string name="toast_vault_items_moved">تم نقل %1$d عنصر إلى الخزنة المخفية</string>
-    <string name="toast_vault_items_locked_gallery">تم إخفاء %1$d عنصر في معرض Iris</string>
-    <string name="toast_vault_items_restored">تمت استعادة %1$d عنصر من الخزنة</string>
-    <string name="toast_vault_items_deleted">تم حذف %1$d عنصر نهائياً</string>
-    <string name="toast_lock_cancelled">تم إلغاء القفل</string>
     <string name="toast_could_not_request_removal">تعذر طلب الحذف من وحدة التخزين</string>
     <string name="toast_could_not_request_metadata">تعذر طلب الإذن لتعديل البيانات الوصفية</string>
     <string name="toast_error_storage_removal">تعذر طلب الحذف من وحدة التخزين</string>
@@ -543,7 +492,6 @@
     <string name="toast_copied_to_album_multiple">تم نسخ %1$d عنصر إلى %2$s</string>
     <string name="no_external_editor_found">لم يتم العثور على تطبيق تعديل خارجي</string>
     <string name="search_files_placeholder">البحث في الصور…</string>
-    <string name="search_videos_placeholder">البحث في الفيديوهات…</string>
     <string name="empty_search_files">لا توجد ملفات تطابق "%1$s"</string>
     <string name="action_search">بحث</string>
     <string name="rescan_media_title">إعادة فحص الوسائط</string>
@@ -555,14 +503,11 @@
 
     <!-- Phase 4 Strings -->
     <string name="action_set_as_wallpaper">تعيين كخلفية</string>
-    <string name="action_lock_album">قفل الألبوم</string>
     <string name="action_exclude_folder">استبعاد المجلد</string>
     <string name="action_edit_order">تعديل الترتيب</string>
     <string name="action_done_editing">تم</string>
     <string name="action_move_to_top">نقل إلى البداية</string>
     <string name="action_move_to_bottom">نقل إلى النهاية</string>
-    <string name="section_folder_view">تصفح المجلدات</string>
-    <string name="section_folder_view_desc">تصفح الصور ومقاطع الفيديو حسب تسلسل المجلدات</string>
     <string name="excluded_folders_title">المجلدات المستبعدة</string>
     <string name="excluded_folders_desc">إدارة المجلدات المخفية من المعرض</string>
     <string name="toast_folder_excluded">تم استبعاد المجلد من المعرض</string>
@@ -573,22 +518,10 @@
     <string name="filter_apps">التطبيقات</string>
     <string name="sort_apply_this_album_only">تطبيق على هذا الألبوم فقط</string>
     <string name="album_options_title">خيارات الألبوم</string>
-    <string name="folder_up">للأعلى</string>
-    <string name="folder_empty">لم يتم العثور على وسائط في هذا المجلد</string>
-    <string name="folder_section_folders">المجلدات (%1$d)</string>
-    <string name="folder_section_media">الوسائط (%1$d)</string>
-    <string name="folder_items_count">%1$d عنصر</string>
     <string name="storage_internal">وحدة التخزين الداخلية</string>
     <string name="storage_sd_card">بطاقة الذاكرة SD</string>
-    <string name="view_grid">عرض الشبكة</string>
-    <string name="view_list">عرض القائمة</string>
-    <string name="vault_tab_albums">الألبومات</string>
-    <string name="vault_tab_all_photos">جميع الصور والفيديوهات</string>
-    <string name="lock_album_desc">نقل هذا الألبوم ومحتوياته إلى خزانتك الخاصة</string>
     <string name="action_exclude_album">استبعاد الألبوم</string>
     <string name="exclude_album_desc">إخفاء هذا الألبوم من المعرض</string>
-    <string name="dialog_restore_album_title">استعادة الألبوم</string>
-    <string name="dialog_restore_album_desc">هل تريد استعادة كافة العناصر (%1$d) في %2$s إلى المعرض؟</string>
     <string name="action_save_as">حفظ باسم…</string>
     <string name="export_format_title">تنسيق التصدير</string>
     <string name="format_jpeg_desc">مضغوط، مثالي للصور</string>
@@ -738,7 +671,6 @@
 
     <string name="filter_videos">الفيديوهات</string>
     <string name="empty_videos">لم يتم العثور على أي فيديوهات</string>
-    <string name="filter_videos_count">%1$d فيديو</string>
 
     <string name="viewer_secure_sharing_tip">المشاركة الآمنة: إزالة بيانات الموقع أو البيانات الوصفية قبل المشاركة. اضغط للضبط.</string>
     <string name="viewer_secure_sharing_tip_location">المشاركة الآمنة: يتم إزالة موقع GPS قبل المشاركة. اضغط للضبط.</string>

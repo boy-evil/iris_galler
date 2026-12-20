@@ -2,8 +2,8 @@
     <string name="group_browse">Browse</string>
     <string name="group_organize">Organize &amp; protect</string>
     <string name="group_maintenance">Library maintenance</string>
-    <string name="group_display">Display &amp; navigation</string>
-    <string name="group_playback">Viewing &amp; memories</string>
+    <string name="group_display">Display</string>
+    <string name="empty_media">No photos or videos found</string>
     <string name="group_privacy">Privacy &amp; data</string>
     <string name="group_general">General</string>
 </resources>

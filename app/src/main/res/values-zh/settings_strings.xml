@@ -3,13 +3,12 @@
     <string name="empty_search_settings">没有找到与“%1$s”匹配的设置</string>
     <string name="settings_section_nav_behavior">导航与操作</string>
     <string name="settings_section_privacy_security">隐私与安全</string>
-    <string name="settings_hub_appearance_desc">主题、纯黑背景、动态色彩与强调色</string>
-    <string name="settings_hub_layout_desc">网格布局、圆角、间距与缩略图大小</string>
+    <string name="settings_hub_appearance_desc">主题、纯黑背景、动态取色与强调色板</string>
+    <string name="settings_hub_layout_desc">网格布局、时间线、RAW 合并与隐藏项目</string>
     <string name="settings_hub_badges_desc">时间线标题、日期格式与媒体角标</string>
-    <string name="settings_hub_viewer_desc">标题样式、视频播放、手势与缩放</string>
+    <string name="settings_hub_viewer_desc">视频播放、手势、缩略图栏与编辑器</string>
     <string name="settings_hub_nav_behavior_desc">标签页、导航栏、工具栏与编辑器</string>
-    <string name="settings_hub_privacy_desc">应用锁、私密相册、删除与分享</string>
-    <string name="settings_hub_memories_desc">回忆通知与提醒时间</string>
+    <string name="settings_hub_privacy_desc">应用锁、删除与分享</string>
 
     <string name="settings_grid_layout_title">照片网格布局</string>
     <string name="settings_grid_layout_mosaic">拼贴</string>
@@ -39,7 +38,6 @@
     <string name="settings_viewer_sample_title">海边日落</string>
 
     <string name="tab_media">媒体</string>
-    <string name="tab_vault">私密相册</string>
     <string name="settings_tilt_nav_icons_title">倾斜底部导航图标</string>
     <string name="settings_tilt_nav_icons_desc">让底部导航栏中未选中的图标倾斜显示</string>
     <string name="settings_nav_bar_style_title">导航栏样式</string>
@@ -60,7 +58,6 @@
     <string name="selection_action_move">移动到相册</string>
     <string name="selection_action_copy">复制到相册</string>
     <string name="selection_action_favorite">收藏</string>
-    <string name="selection_action_lock">移入私密相册</string>
     <string name="selection_action_delete">删除</string>
     <string name="selection_action_delete_permanent">永久删除</string>
     <string name="selection_action_select_all">全选</string>
@@ -113,12 +110,12 @@
     <string name="no_albums_to_exclude">未找到相册</string>
 
     <string name="settings_backup_title">备份与恢复</string>
-    <string name="settings_backup_desc">导出或恢复应用设置、收藏、相册分组、置顶相册、自定义顺序、封面和已排除的文件夹。备份不包含照片、视频或私密相册文件。</string>
+    <string name="settings_backup_desc">导出或恢复应用设置、收藏、相册分组、置顶相册、自定义顺序、封面和已排除的文件夹。备份不包含照片或视频。</string>
     <string name="settings_backup_export">导出</string>
     <string name="settings_backup_import">导入</string>
     <string name="settings_backup_restore_dialog_title">恢复备份？</string>
     <string name="settings_backup_exported_at">导出时间：%1$s</string>
-    <string name="settings_backup_restore_dialog_desc">备份将替换当前的应用设置和整理信息，包含 %1$d 个相册分组、%2$d 个置顶相册、%3$d 个已排除的文件夹和 %4$d 项收藏。应用锁 PIN 码和私密相册文件不受影响。</string>
+    <string name="settings_backup_restore_dialog_desc">备份将替换当前的应用设置和整理信息，包含 %1$d 个相册分组、%2$d 个置顶相册、%3$d 个已排除的文件夹和 %4$d 项收藏。应用锁 PIN 码不受影响。</string>
     <string name="settings_backup_restore_confirm">恢复</string>
     <string name="toast_backup_exported">已导出备份</string>
     <string name="toast_backup_export_failed">无法导出备份</string>
@@ -156,29 +153,4 @@
     <string name="notification_auto_backup_failed_title">自动备份失败</string>
     <string name="notification_auto_backup_failed_desc">无法写入备份文件夹，请在设置中检查访问权限。</string>
 
-    <string name="settings_vault_backup_title">私密相册加密备份</string>
-    <string name="settings_vault_backup_desc">将私密相册中的照片和视频导出为一个受密码保护的 .irisvault 文件，使用 AES-256-GCM 加密，方便安全地转移或同步到其他设备。</string>
-    <string name="settings_vault_backup_status">私密相册中有 %1$d 项 · %2$s</string>
-    <string name="settings_vault_backup_empty">私密相册为空</string>
-    <string name="settings_vault_backup_export">导出私密相册</string>
-    <string name="settings_vault_backup_import">导入私密相册</string>
-    <string name="settings_vault_backup_password_title">设置备份密码</string>
-    <string name="settings_vault_backup_password_desc">请设置强密码来加密私密相册备份。忘记密码后将无法恢复此备份。</string>
-    <string name="settings_vault_backup_password_label">密码</string>
-    <string name="settings_vault_backup_password_confirm_label">确认密码</string>
-    <string name="settings_vault_backup_password_too_short">密码至少需要 6 个字符</string>
-    <string name="settings_vault_backup_password_mismatch">两次输入的密码不一致</string>
-    <string name="settings_vault_backup_unlock_title">解锁私密相册备份</string>
-    <string name="settings_vault_backup_unlock_desc">请输入加密此备份时使用的密码。导入的项目将合并到私密相册中，重复项会自动跳过。</string>
-    <string name="settings_vault_backup_wrong_password">密码错误</string>
-    <string name="settings_vault_backup_progress_export_title">正在加密私密相册…</string>
-    <string name="settings_vault_backup_progress_import_title">正在恢复私密相册…</string>
-    <string name="settings_vault_backup_progress_count">%1$d / %2$d 项</string>
-    <string name="toast_vault_backup_exported">已从私密相册加密导出 %1$d 项</string>
-    <string name="toast_vault_backup_export_failed">无法导出私密相册备份</string>
-    <string name="toast_vault_backup_invalid">所选文件不是有效的私密相册备份</string>
-    <string name="toast_vault_backup_imported">已恢复 %1$d 项到私密相册</string>
-    <string name="toast_vault_backup_imported_with_skipped">已恢复 %1$d 项到私密相册，跳过 %2$d 个重复项</string>
-    <string name="toast_vault_backup_all_duplicates">全部 %1$d 项均已存在于私密相册中</string>
-    <string name="toast_vault_backup_import_failed">无法恢复私密相册备份</string>
 </resources>

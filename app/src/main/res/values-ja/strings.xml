@@ -6,7 +6,6 @@
     <string name="version_format">バージョン %1$s (ビルド %2$d)</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_photos">写真</string>
     <string name="tab_albums">アルバム</string>
     <string name="tab_favorites">お気に入り</string>
     <string name="tab_library">ライブラリ</string>
@@ -15,7 +14,6 @@
     <string name="section_settings">設定</string>
     <string name="section_about">Iris について</string>
     <string name="section_trash">ごみ箱</string>
-    <string name="section_locked">ロック</string>
     <string name="section_duplicates">重複アイテム</string>
     <string name="section_memories">思い出</string>
 
@@ -34,8 +32,6 @@
     <string name="action_more_options">その他のオプション</string>
     <string name="action_select_all">すべて選択</string>
     <string name="action_set_album_cover">アルバムのカバーに設定</string>
-    <string name="action_remove_from_locked">ロックから解除</string>
-    <string name="action_move_to_locked">ロックに移動</string>
     <string name="action_favorite">お気に入り</string>
     <string name="action_favorited">お気に入り追加済み</string>
     <string name="action_unfavorite">お気に入りから削除</string>
@@ -47,14 +43,10 @@
     <string name="action_save">保存</string>
     <string name="action_save_copy">コピーを保存</string>
     <string name="action_saving">保存中…</string>
-    <string name="action_grant">許可</string>
     <string name="action_grant_access">アクセスを許可</string>
-    <string name="action_use_system_popup">システムポップアップを使用</string>
     <string name="action_close">閉じる</string>
     <string name="action_continue">続行</string>
     <string name="action_edit">編集</string>
-    <string name="action_unlock">ロック解除</string>
-    <string name="action_lock">ロック</string>
     <string name="action_details">詳細</string>
     <string name="action_backspace">削除</string>
     <string name="action_mute">ミュート</string>
@@ -87,8 +79,6 @@
     <string name="empty_photos">写真が見つかりません</string>
     <string name="empty_favorites">お気に入りの写真がここに表示されます</string>
     <string name="empty_trash">ごみ箱は空です</string>
-    <string name="empty_locked">ロックされたアイテムはありません</string>
-    <string name="empty_locked_locked_state">プライベートアイテムを表示するにはロックを解除してください</string>
     <string name="empty_memories">今日の思い出はまだありません</string>
     <string name="empty_editable">編集可能な画像がありません</string>
     <string name="empty_formats">RAW、GIF、モーションフォト、パノラマは見つかりませんでした</string>
@@ -112,20 +102,12 @@
     <string name="delete_permanent_video_title">動画を完全に削除しますか？</string>
     <string name="delete_permanent_photo_title">写真を完全に削除しますか？</string>
     <string name="delete_permanent_desc">このアイテムはお使いの端末から完全に削除されます。この操作は元に戻せません。</string>
-    <string name="delete_vault_desc">このアイテムはプライベート保管庫から完全に削除されます。</string>
-    <string name="dialog_delete_vault_item_title">%1$s を完全に削除しますか？</string>
-    <string name="dialog_delete_vault_item_message">このアイテムはプライベート保管庫から完全に削除されます。</string>
-    <string name="prompt_free_vault_title">確認なしで保管庫を利用</string>
-    <string name="prompt_free_vault_desc">「すべてのファイルへのアクセス」を許可すると、Android の削除確認メッセージを表示することなく、写真をプライベート保管庫に移動して非表示にできます。</string>
-    <string name="dialog_prompt_free_vault_title">確認なしで保管庫を利用</string>
-    <string name="dialog_prompt_free_vault_message">「すべてのファイルへのアクセス」を許可すると、Android の削除確認メッセージを表示することなく、写真をプライベート保管庫に移動して非表示にできます。</string>
 
     <!-- Media Types & Titles -->
     <string name="media_type_photo">写真</string>
     <string name="media_type_video">動画</string>
     <string name="format_image">画像</string>
     <string name="format_video">動画</string>
-    <string name="media_page_indicator">%1$d / %2$d</string>
     <string name="viewer_page_count">%1$d / %2$d</string>
 
     <!-- Albums Screen -->
@@ -147,8 +129,6 @@
     <string name="library_memories_subtitle">今日や過去の同じ日のハイライト</string>
     <string name="library_duplicates_title">重複アイテム</string>
     <string name="library_duplicates_subtitle">完全一致するコピーや類似した写真を検出</string>
-    <string name="library_locked_title">ロック</string>
-    <string name="library_locked_subtitle">%1$d 件のプライベートアイテム</string>
     <string name="library_trash_title">ごみ箱</string>
     <string name="library_trash_subtitle">%1$d 件のアイテム · 30日後にAndroidによって削除されます</string>
     <string name="library_editor_title">エディタ</string>
@@ -166,7 +146,6 @@
     <string name="format_gif">GIF (%1$d)</string>
     <string name="format_panorama">パノラマ (%1$d)</string>
     <string name="format_motion">モーションフォト (%1$d)</string>
-    <string name="filter_all_count">すべて (%1$d)</string>
     <string name="filter_raw_count">RAW (%1$d)</string>
     <string name="filter_gifs_count">GIF (%1$d)</string>
     <string name="filter_panoramas_count">パノラマ (%1$d)</string>
@@ -250,7 +229,7 @@
     <string name="settings_material_you_desc">端末の壁紙からアクセントカラーを自動抽出</string>
     <string name="settings_custom_accents">カスタムアクセントパレット</string>
 
-    <string name="settings_section_layout">レイアウトとグリッドスタイル</string>
+    <string name="settings_section_layout">写真とアルバム</string>
     <string name="settings_corner_style">サムネイルの角の形状</string>
     <string name="settings_corner_sharp">直角 (0dp)</string>
     <string name="settings_corner_subtle">わずかに丸く (8dp)</string>
@@ -309,13 +288,6 @@
     <string name="settings_change_pin">ギャラリーPINの変更</string>
     <string name="settings_biometric_unlock_title">指紋 / 生体認証ロック解除</string>
     <string name="settings_biometric_unlock_desc">指紋認証による Iris Gallery のロック解除を許可</string>
-    <string name="settings_hide_vault_title">保管庫メディアをストレージから隠す</string>
-    <string name="settings_hide_vault_desc">ロックした写真や動画をアプリ専用ストレージに移動し、他のアプリやファイルマネージャーから見えないようにします。無効時は Iris Gallery 内でのみ非表示になります。</string>
-    <string name="settings_silent_vault_title">確認なしの保管庫管理</string>
-    <string name="settings_silent_vault_desc_granted">すべてのファイルへのアクセスが許可されています — システム確認ポップアップなしで保管庫操作が行われます。</string>
-    <string name="settings_silent_vault_desc_prompt">「すべてのファイルへのアクセス」を許可すると、Android の確認ポップアップなしで写真を保管庫へ移動・非表示にできます。</string>
-    <string name="settings_vault_biometric_title">プライベート保管庫の生体認証ロック</string>
-    <string name="settings_vault_biometric_desc">ロックされた保管庫アイテムを表示する際に端末の認証情報/PINを要求</string>
     <string name="settings_confirm_delete_title">削除前に確認する</string>
     <string name="settings_confirm_delete_desc">ゴミ箱への移動や完全削除の前に確認ダイアログを表示します</string>
     <string name="settings_preferred_editor_title">デフォルトの写真エディタ</string>
@@ -436,32 +408,9 @@
     <string name="about_vid_engine_title">動画エンジン</string>
     <string name="about_vid_engine_desc">ジェスチャーシーク、自動再生、センサー回転に対応した Media3 ExoPlayer</string>
     <string name="about_features_title">機能</string>
-    <string name="about_features_desc">ピンチズームグリッド、Exif エディタ、ごみ箱、ロック保管庫、重複スキャナー</string>
-
-    <!-- Notifications & Widgets -->
-    <string name="notification_channel_memories">毎日の思い出</string>
-    <string name="notification_channel_desc">過去の同じ日に撮影された写真や動画</string>
-    <string name="notification_memory_waiting">%1$d 件の思い出があります</string>
-    <string name="notification_memories_waiting">%1$d 件の思い出があります</string>
-    <string name="memories_phrase_1">この日の思い出</string>
-    <string name="memories_phrase_2">過去を振り返る</string>
-    <string name="memories_phrase_3">この日を覚えていますか？</string>
-    <string name="memories_phrase_4">今日までの物語</string>
-    <string name="settings_section_memories">思い出と通知</string>
-    <string name="setting_memories_notifications">毎日の思い出通知</string>
-    <string name="setting_memories_notifications_desc">過去の同じ日の写真や動画があるときに通知を受け取ります</string>
-    <string name="setting_memories_time">通知時間</string>
-    <string name="setting_memories_time_desc">思い出を確認して通知する時間</string>
-    <string name="memories_tip_title">毎日の思い出</string>
-    <string name="memories_tip_desc">設定から通知時間の変更や、毎日の通知をいつでもオフにできます。</string>
+    <string name="about_features_desc">ピンチズームグリッド、Exif エディタ、ごみ箱、重複スキャナー</string>
 
     <!-- Toasts -->
-    <string name="toast_items_vaulted">%1$d 件のアイテムを保管庫に移動しました</string>
-    <string name="toast_vault_items_moved">%1$d 件のアイテムを保管庫に移動しました</string>
-    <string name="toast_vault_items_locked_gallery">%1$d 件のアイテムを Iris Gallery 内で非表示にしました</string>
-    <string name="toast_vault_items_restored">%1$d 件のアイテムを保管庫から復元しました</string>
-    <string name="toast_vault_items_deleted">%1$d 件のアイテムを完全に削除しました</string>
-    <string name="toast_lock_cancelled">ロックをキャンセルしました</string>
     <string name="toast_could_not_request_removal">ストレージ削除権限を要求できませんでした</string>
     <string name="toast_could_not_request_metadata">メタデータアクセス権限を要求できませんでした</string>
     <string name="toast_error_storage_removal">ストレージ削除権限を要求できませんでした</string>

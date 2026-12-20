@@ -44,7 +44,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
-import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PushPin
@@ -55,8 +54,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.FolderSpecial
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Wallpaper
@@ -68,14 +65,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -581,138 +576,6 @@ internal fun sortDisplayItems(
 }
 
 @Composable
-internal fun AlbumsViewOptionsDialog(
-    viewMode: AlbumsViewMode,
-    groupDirectSubfolders: Boolean,
-    hierarchyDepth: Int,
-    onViewModeChange: (AlbumsViewMode) -> Unit,
-    onGroupDirectSubfoldersChange: (Boolean) -> Unit,
-    onHierarchyDepthChange: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.albums_view_options_title), fontWeight = FontWeight.Bold) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.albums_view_type_label),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Column {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onViewModeChange(AlbumsViewMode.GRID) }
-                            .padding(vertical = 6.dp, horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        RadioButton(
-                            selected = viewMode == AlbumsViewMode.GRID,
-                            onClick = { onViewModeChange(AlbumsViewMode.GRID) }
-                        )
-                        Icon(Icons.Outlined.GridView, null, modifier = Modifier.size(20.dp))
-                        Text(stringResource(R.string.view_grid), style = MaterialTheme.typography.bodyLarge)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onViewModeChange(AlbumsViewMode.LIST) }
-                            .padding(vertical = 6.dp, horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        RadioButton(
-                            selected = viewMode == AlbumsViewMode.LIST,
-                            onClick = { onViewModeChange(AlbumsViewMode.LIST) }
-                        )
-                        Icon(Icons.AutoMirrored.Outlined.ViewList, null, modifier = Modifier.size(20.dp))
-                        Text(stringResource(R.string.view_list), style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-
-                HorizontalDivider()
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { onGroupDirectSubfoldersChange(!groupDirectSubfolders) }
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Checkbox(
-                        checked = groupDirectSubfolders,
-                        onCheckedChange = onGroupDirectSubfoldersChange
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.albums_group_subfolders),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            text = stringResource(R.string.albums_group_subfolders_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                HorizontalDivider()
-
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = stringResource(R.string.albums_hierarchy_depth_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = stringResource(R.string.albums_hierarchy_depth_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        listOf(0, 1, 2, 3, 4).forEach { depth ->
-                            FilterChip(
-                                selected = hierarchyDepth == depth,
-                                onClick = { onHierarchyDepthChange(depth) },
-                                label = {
-                                    Text(
-                                        if (depth == 0) stringResource(R.string.albums_hierarchy_depth_off)
-                                        else stringResource(R.string.albums_hierarchy_depth_level, depth)
-                                    )
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_done_editing))
-            }
-        }
-    )
-}
-
-@Composable
 internal fun AlbumGroupEditorDialog(
     title: String,
     initialName: String,
@@ -1038,7 +901,6 @@ internal fun AlbumsGrid(
     activeCluster: FolderCluster? = null,
     onTogglePinned: (Long) -> Unit = {},
     onOrderChanged: (List<Long>) -> Unit = {},
-    onLockAlbum: ((MediaAlbum) -> Unit)? = null,
     onExcludeFolder: ((MediaAlbum) -> Unit)? = null,
     onDeleteAlbum: ((MediaAlbum) -> Unit)? = null,
     onOpenFolderCluster: ((FolderCluster) -> Unit)? = null,
@@ -2059,21 +1921,6 @@ internal fun AlbumsGrid(
                                 }
                             )
                         }
-                    }
-
-                    // Lock Album
-                    if (onLockAlbum != null && album.images.none { it.isCloudOnly }) {
-                        AlbumSheetActionCard(
-                            icon = Icons.Outlined.Lock,
-                            iconBg = MaterialTheme.colorScheme.primaryContainer,
-                            iconTint = MaterialTheme.colorScheme.primary,
-                            title = stringResource(R.string.action_lock_album),
-                            subtitle = stringResource(R.string.lock_album_desc),
-                            onClick = {
-                                selectedAlbumForOptions = null
-                                onLockAlbum(album)
-                            }
-                        )
                     }
 
                     // Exclude Folder

@@ -12,7 +12,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** Separate from settings exports, Android backup, and vault keys. */
+/** Separate from settings exports and Android backup. */
 internal class CloudAccount(private val context: Context) {
     private val file = AtomicFile(File(context.noBackupFilesDir, "photo-cloud.bin"))
     private val alias = "iris.photoCloud.v1"

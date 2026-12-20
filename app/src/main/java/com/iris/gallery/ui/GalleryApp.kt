@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import android.app.KeyguardManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -25,7 +24,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,13 +32,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -90,7 +83,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.core.FastOutSlowInEasing
 import com.iris.gallery.data.AlbumAction
 import com.iris.gallery.data.AlbumOperationResult
-import com.iris.gallery.MemoriesNotifications
 import com.iris.gallery.R
 import java.io.File
 
@@ -169,17 +161,6 @@ private fun trashRollbackItems(moveResult: com.iris.gallery.data.TrashMoveResult
     }
 }
 
-/**
- * When only some originals could be deleted during a vault move, keep the vault copies
- * for the items whose originals are already gone from external storage.
- */
-private fun vaultRollbackItems(moveResult: com.iris.gallery.data.VaultMoveResult): List<MediaImage> {
-    val alreadyDeleted = moveResult.deletedOriginalIds
-    return moveResult.vaultedMedia.filterIndexed { index, _ ->
-        moveResult.originalMedia.getOrNull(index)?.id !in alreadyDeleted
-    }
-}
-
 private data class PendingMoveData(
     val mediaList: List<MediaImage>,
     val targetDir: java.io.File,
@@ -226,7 +207,6 @@ internal fun GalleryApp(
         permissionLauncher.launch(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE))
         return false
     }
-    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val coroutineScope = rememberCoroutineScope()
     var trashFeedback by remember { mutableStateOf<TrashFeedback?>(null) }
     var pendingPermanentDeleteMedia by remember { mutableStateOf<List<MediaImage>?>(null) }
@@ -301,8 +281,6 @@ internal fun GalleryApp(
             pending?.third?.second?.invoke(null)
         }
     }
-    var lockedAuthorized by remember { mutableStateOf(false) }
-    var isVaultAuthInProgress by remember { mutableStateOf(false) }
     var isAppUnlocked by remember {
         mutableStateOf(!settings.appLockEnabled || !settings.hasPin || isSessionAppUnlocked)
     }
@@ -311,9 +289,6 @@ internal fun GalleryApp(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
-                if (!isVaultAuthInProgress) {
-                    lockedAuthorized = false
-                }
                 viewModel.flushPendingAutoBackup()
             } else if (event == Lifecycle.Event.ON_RESUME) {
                 if (permitted) {
@@ -327,17 +302,11 @@ internal fun GalleryApp(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    val unlockLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        isVaultAuthInProgress = false
-        lockedAuthorized = it.resultCode == Activity.RESULT_OK
-    }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val cloudPreviews by viewModel.cloudPreviews.collectAsStateWithLifecycle()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val libraryState by viewModel.libraryState.collectAsStateWithLifecycle()
-    val vaultMedia by viewModel.vaultMedia.collectAsStateWithLifecycle()
     val hiddenMedia by viewModel.hiddenMedia.collectAsStateWithLifecycle()
-    val vaultProgress by viewModel.vaultProgress.collectAsStateWithLifecycle()
     val duplicateState by viewModel.duplicateState.collectAsStateWithLifecycle()
 
     var pendingMove by remember { mutableStateOf<PendingMoveData?>(null) }
@@ -374,38 +343,6 @@ internal fun GalleryApp(
                 )
                 p.callback(fallbackResult)
             }
-        }
-    }
-
-    var pendingVaultMove by remember { mutableStateOf<com.iris.gallery.data.VaultMoveResult?>(null) }
-    var pendingVaultCallback by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val vaultDeleteLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        val pending = pendingVaultMove
-        val cb = pendingVaultCallback
-        pendingVaultMove = null
-        pendingVaultCallback = null
-        if (result.resultCode == Activity.RESULT_OK) {
-            if (pending != null) {
-                val delIds = pending.originalMedia.map { it.id }.toSet()
-                val delPaths = pending.originalMedia.map { it.path }.toSet()
-                viewModel.markMediaDeleted(delIds, delPaths)
-                viewModel.setLocked(delIds, false)
-            }
-            viewModel.checkForChanges()
-            cb?.invoke()
-            val count = pending?.vaultedMedia?.size ?: 0
-            Toast.makeText(context, context.getString(R.string.toast_items_vaulted, count), Toast.LENGTH_SHORT).show()
-        } else {
-            pending?.let { moveResult ->
-                coroutineScope.launch {
-                    viewModel.rollbackVaultMove(vaultRollbackItems(moveResult))
-                    if (moveResult.deletedOriginalIds.isNotEmpty()) {
-                        viewModel.checkForChanges()
-                        cb?.invoke()
-                    }
-                }
-            }
-            Toast.makeText(context, context.getString(R.string.toast_lock_cancelled), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -522,12 +459,7 @@ internal fun GalleryApp(
         }
     }
     LaunchedEffect(Unit) {
-        MemoriesNotifications.scheduleFromSettings(context)
         com.iris.gallery.data.AutoBackupScheduler.scheduleFromSettings(context)
-        if (settings.memoriesNotificationEnabled && Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context,
-                Manifest.permission.POST_NOTIFICATIONS) != PermissionChecker.PERMISSION_GRANTED) {
-            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
     }
 
     if (!permitted) {
@@ -573,7 +505,6 @@ internal fun GalleryApp(
                 timelineDateFormat = settings.timelineDateFormat,
                 customTimelineDateFormat = settings.customTimelineDateFormat,
                 smartYearHiding = settings.smartYearHiding,
-                isLocked = false,
                 isInTrash = false,
                 confirmDeleteSetting = settings.confirmDelete,
                 deleteMode = settings.deleteMode,
@@ -607,8 +538,6 @@ internal fun GalleryApp(
                 onRestore = { _, _ -> },
                 onEditMetadata = { _, _ -> },
                 onEdit = { standaloneEditorMedia = it; standaloneExternalMedia = null },
-                onLock = { },
-                onUnlock = { },
                 onMoveToAlbum = { _, _, _, cb -> cb(AlbumOperationResult(0, 0, "", AlbumAction.MOVE)) },
                 onCopyToAlbum = { _, _, _, cb -> cb(AlbumOperationResult(0, 0, "", AlbumAction.COPY)) },
             )
@@ -645,7 +574,7 @@ internal fun GalleryApp(
                     }
                 )
             } else {
-                val visibleMedia = remember(state.images, cloudPreviews, onPick != null, hiddenMedia, settings.showHiddenItems, settings.groupRawJpegPairs, settings.timelineDateSource, requestedType, libraryState.lockedMedia, libraryState.excludedFolders) {
+                val visibleMedia = remember(state.images, cloudPreviews, onPick != null, hiddenMedia, settings.showHiddenItems, settings.groupRawJpegPairs, settings.timelineDateSource, requestedType, libraryState.excludedFolders) {
                     val merged = if (settings.showHiddenItems && hiddenMedia.isNotEmpty()) {
                         val existingPaths = state.images.mapTo(HashSet(state.images.size)) { it.path }
                         val extras = hiddenMedia.filter { it.path.isNotBlank() && it.path !in existingPaths }
@@ -660,9 +589,7 @@ internal fun GalleryApp(
                         else -> merged
                     }
                     val combined = if (onPick == null) com.iris.gallery.cloud.mergeCloudPhotos(requested, cloudPreviews) else requested
-                    val filtered = combined.filterNot {
-                        it.id in libraryState.lockedMedia || it.cloud?.sourceId in libraryState.lockedMedia
-                    }.filterNot { img -> isPathExcluded(img.albumPath, libraryState.excludedFolders) }
+                    val filtered = combined.filterNot { isPathExcluded(it.albumPath, libraryState.excludedFolders) }
                     val canGroupRawPairs = settings.groupRawJpegPairs &&
                         (requestedType == null || requestedType == "*/*" || requestedType == "image/*")
                     val grouped = if (canGroupRawPairs) com.iris.gallery.data.groupRawJpegPairs(filtered) else filtered
@@ -676,133 +603,8 @@ internal fun GalleryApp(
                 }
                 var showHiddenAccessDialog by remember { mutableStateOf(false) }
                 var awaitingHiddenAllFilesAccessGrant by remember { mutableStateOf(false) }
-                val allLockedMedia = remember(vaultMedia, state.images, libraryState.lockedMedia) {
-                    val galleryLocked = state.images.filter { it.id in libraryState.lockedMedia }
-                    vaultMedia + galleryLocked
-                }
-                var showAllFilesAccessPromptDialog by remember { mutableStateOf(false) }
-                var pendingVaultItems by remember { mutableStateOf<List<MediaImage>?>(null) }
-                var pendingVaultItemsCallback by remember { mutableStateOf<(() -> Unit)?>(null) }
-                var awaitingAllFilesAccessGrant by remember { mutableStateOf(false) }
-
-                fun executeVaultMove(mediaList: List<MediaImage>, onConfirmed: (() -> Unit)? = null) {
-                    if (vaultProgress != null) return
-                    val externalItems = mediaList.filter { it.id > 0 && !it.path.startsWith(context.filesDir.absolutePath) }
-                    if (externalItems.isEmpty()) {
-                        onConfirmed?.invoke()
-                        return
-                    }
-                    coroutineScope.launch {
-                        val moveResult = viewModel.moveToVault(externalItems)
-                        if (moveResult.indexWriteFailed) {
-                            viewModel.rollbackVaultMove(vaultRollbackItems(moveResult))
-                            Toast.makeText(context, context.getString(R.string.toast_vault_index_failed), Toast.LENGTH_LONG).show()
-                        } else if (moveResult.vaultedMedia.isNotEmpty()) {
-                            val alreadyDeletedItems = moveResult.originalMedia.filter { it.id in moveResult.deletedOriginalIds }
-                            if (alreadyDeletedItems.isNotEmpty()) {
-                                val delIds = alreadyDeletedItems.map { it.id }.toSet()
-                                val delPaths = alreadyDeletedItems.map { it.path }.toSet()
-                                viewModel.markMediaDeleted(delIds, delPaths)
-                                viewModel.setLocked(delIds, false)
-                            }
-                            val remainingOriginals = moveResult.originalMedia.filter { it.id !in moveResult.deletedOriginalIds }
-                            if (moveResult.silentSuccess || remainingOriginals.isEmpty()) {
-                                val delIds = moveResult.originalMedia.map { it.id }.toSet()
-                                val delPaths = moveResult.originalMedia.map { it.path }.toSet()
-                                viewModel.markMediaDeleted(delIds, delPaths)
-                                viewModel.setLocked(delIds, false)
-                                viewModel.refresh(showLoading = false)
-                                onConfirmed?.invoke()
-                                Toast.makeText(context, context.getString(R.string.toast_items_vaulted, moveResult.vaultedMedia.size), Toast.LENGTH_SHORT).show()
-                            } else if (Build.VERSION.SDK_INT >= 30) {
-                                runCatching {
-                                    pendingVaultMove = moveResult
-                                    pendingVaultCallback = onConfirmed
-                                    val request = MediaStore.createDeleteRequest(
-                                        context.contentResolver,
-                                        remainingOriginals.map { canonicalMediaUri(context, it) }
-                                    )
-                                    vaultDeleteLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
-                                }.onFailure {
-                                    pendingVaultMove = null
-                                    pendingVaultCallback = null
-                                    val newlyDeletedIds = remainingOriginals.filter { item ->
-                                        runCatching {
-                                            context.contentResolver.delete(canonicalMediaUri(context, item), null, null) > 0 ||
-                                                java.io.File(item.path).delete() ||
-                                                (item.path.isNotBlank() && !java.io.File(item.path).exists())
-                                        }.getOrDefault(false)
-                                    }.map { it.id }.toSet()
-                                    val totalDeletedIds = moveResult.deletedOriginalIds + newlyDeletedIds
-                                    if (newlyDeletedIds.isNotEmpty()) {
-                                        val newlyDeletedItems = remainingOriginals.filter { it.id in newlyDeletedIds }
-                                        viewModel.markMediaDeleted(newlyDeletedIds, newlyDeletedItems.map { it.path }.toSet())
-                                        viewModel.setLocked(newlyDeletedIds, false)
-                                    }
-                                    if (totalDeletedIds.size == moveResult.originalMedia.size) {
-                                        viewModel.refresh(showLoading = false)
-                                        onConfirmed?.invoke()
-                                        Toast.makeText(context, context.getString(R.string.toast_items_vaulted, moveResult.vaultedMedia.size), Toast.LENGTH_SHORT).show()
-                                    } else {
-                                        val toRollback = moveResult.vaultedMedia.filterIndexed { idx, _ ->
-                                            moveResult.originalMedia.getOrNull(idx)?.id !in totalDeletedIds
-                                        }
-                                        viewModel.rollbackVaultMove(toRollback)
-                                        if (totalDeletedIds.isNotEmpty()) {
-                                            viewModel.refresh(showLoading = false)
-                                            onConfirmed?.invoke()
-                                        }
-                                        Toast.makeText(context, context.getString(R.string.toast_could_not_request_removal), Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                            } else {
-                                val newlyDeletedIds = remainingOriginals.filter { item ->
-                                    runCatching {
-                                        context.contentResolver.delete(canonicalMediaUri(context, item), null, null) > 0 ||
-                                            java.io.File(item.path).delete() ||
-                                            (item.path.isNotBlank() && !java.io.File(item.path).exists())
-                                    }.getOrDefault(false)
-                                }.map { it.id }.toSet()
-                                val totalDeletedIds = moveResult.deletedOriginalIds + newlyDeletedIds
-                                if (newlyDeletedIds.isNotEmpty()) {
-                                    val newlyDeletedItems = remainingOriginals.filter { it.id in newlyDeletedIds }
-                                    viewModel.markMediaDeleted(newlyDeletedIds, newlyDeletedItems.map { it.path }.toSet())
-                                    viewModel.setLocked(newlyDeletedIds, false)
-                                }
-                                if (totalDeletedIds.size == moveResult.originalMedia.size) {
-                                    viewModel.refresh(showLoading = false)
-                                    onConfirmed?.invoke()
-                                    Toast.makeText(context, context.getString(R.string.toast_items_vaulted, moveResult.vaultedMedia.size), Toast.LENGTH_SHORT).show()
-                                } else {
-                                    val toRollback = moveResult.vaultedMedia.filterIndexed { idx, _ ->
-                                        moveResult.originalMedia.getOrNull(idx)?.id !in totalDeletedIds
-                                    }
-                                    viewModel.rollbackVaultMove(toRollback)
-                                    if (totalDeletedIds.isNotEmpty()) {
-                                        viewModel.refresh(showLoading = false)
-                                        onConfirmed?.invoke()
-                                    }
-                                    Toast.makeText(context, context.getString(R.string.toast_could_not_request_removal), Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        } else if (moveResult.failedCount > 0) {
-                            Toast.makeText(context, context.getString(R.string.toast_could_not_request_removal), Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-
                 DisposableEffect(lifecycleOwner) {
-                    val vaultResumeObserver = LifecycleEventObserver { _, event ->
-                        if (event == Lifecycle.Event.ON_RESUME && awaitingAllFilesAccessGrant) {
-                            awaitingAllFilesAccessGrant = false
-                            val pending = pendingVaultItems
-                            val cb = pendingVaultItemsCallback
-                            if (pending != null && Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()) {
-                                pendingVaultItems = null
-                                pendingVaultItemsCallback = null
-                                executeVaultMove(pending, cb)
-                            }
-                        }
+                    val hiddenAccessObserver = LifecycleEventObserver { _, event ->
                         if (event == Lifecycle.Event.ON_RESUME && awaitingHiddenAllFilesAccessGrant) {
                             awaitingHiddenAllFilesAccessGrant = false
                             if (Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()) {
@@ -811,112 +613,14 @@ internal fun GalleryApp(
                             }
                         }
                     }
-                    lifecycleOwner.lifecycle.addObserver(vaultResumeObserver)
-                    onDispose { lifecycleOwner.lifecycle.removeObserver(vaultResumeObserver) }
+                    lifecycleOwner.lifecycle.addObserver(hiddenAccessObserver)
+                    onDispose { lifecycleOwner.lifecycle.removeObserver(hiddenAccessObserver) }
                 }
 
-                val onLockMedia: (List<MediaImage>, (() -> Unit)?) -> Unit = { mediaList, onConfirmed ->
-                    if (mediaList.isNotEmpty()) {
-                        if (settings.vaultHideFromStorage) {
-                            if (Build.VERSION.SDK_INT >= 30) {
-                                if (Environment.isExternalStorageManager()) {
-                                    executeVaultMove(mediaList, onConfirmed)
-                                } else {
-                                    pendingVaultItems = mediaList
-                                    pendingVaultItemsCallback = onConfirmed
-                                    showAllFilesAccessPromptDialog = true
-                                }
-                            } else if (ensureStorageWrite()) {
-                                executeVaultMove(mediaList, onConfirmed)
-                            }
-                        } else {
-                            viewModel.setLocked(mediaList.map { it.id }, true)
-                            onConfirmed?.invoke()
-                            Toast.makeText(context, context.getString(R.string.toast_vault_items_locked_gallery, mediaList.size), Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-                val onUnlockMedia: (List<MediaImage>, (() -> Unit)?) -> Unit = { mediaList, onConfirmed ->
-                    if (mediaList.isNotEmpty() && vaultProgress == null) {
-                        val vaultItems = mediaList.filter { it.id < 0 || it.path.startsWith(context.filesDir.absolutePath) }
-                        val galleryLockedIds = mediaList.filter { it.id > 0 && !it.path.startsWith(context.filesDir.absolutePath) }.map { it.id }
-                        coroutineScope.launch {
-                            var restoredCount = 0
-                            var failedCount = 0
-                            if (vaultItems.isNotEmpty()) {
-                                val result = viewModel.restoreFromVault(vaultItems)
-                                restoredCount += result.restored.size
-                                failedCount += result.failed
-                            }
-                            if (galleryLockedIds.isNotEmpty()) {
-                                viewModel.setLocked(galleryLockedIds, false)
-                                restoredCount += galleryLockedIds.size
-                            }
-                            viewModel.refresh(showLoading = false)
-                            if (restoredCount > 0) {
-                                onConfirmed?.invoke()
-                                Toast.makeText(context, context.getString(R.string.toast_vault_items_restored, restoredCount), Toast.LENGTH_SHORT).show()
-                                if (failedCount > 0) {
-                                    Toast.makeText(context, context.getString(R.string.toast_restore_failed_count, failedCount), Toast.LENGTH_LONG).show()
-                                }
-                            } else {
-                                Toast.makeText(context, context.getString(R.string.toast_vault_restore_failed), Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    }
-                }
                 val onRescanMedia: () -> Unit = {
                     Toast.makeText(context, R.string.toast_rescan_started, Toast.LENGTH_SHORT).show()
                     viewModel.rescanMedia {
                         Toast.makeText(context, R.string.toast_rescan_completed, Toast.LENGTH_SHORT).show()
-                    }
-                }
-                val onDeleteFromLocked: (List<MediaImage>, () -> Unit) -> Unit = { mediaList, onDone ->
-                    if (mediaList.isEmpty()) {
-                        onDone()
-                    } else if (mediaList.any { it.id > 0 && !it.path.startsWith(context.filesDir.absolutePath) } && !ensureStorageWrite()) {
-                        onDone()
-                    } else {
-                        val vaultItems = mediaList.filter { it.id < 0 || it.path.startsWith(context.filesDir.absolutePath) }
-                        val galleryLockedItems = mediaList.filter { it.id > 0 && !it.path.startsWith(context.filesDir.absolutePath) }
-                        var pendingParts = 0
-                        if (vaultItems.isNotEmpty()) pendingParts++
-                        if (galleryLockedItems.isNotEmpty()) pendingParts++
-                        val onPartConfirmed = {
-                            pendingParts--
-                            if (pendingParts <= 0) onDone()
-                        }
-                        if (vaultItems.isNotEmpty()) {
-                            coroutineScope.launch {
-                                val delIds = vaultItems.map { it.id }.toSet()
-                                val delPaths = vaultItems.map { it.path }.toSet()
-                                viewModel.markMediaDeleted(delIds, delPaths)
-                                viewModel.deletePermanentlyFromVault(vaultItems)
-                                viewModel.checkForChanges()
-                                onPartConfirmed()
-                            }
-                        }
-                        if (galleryLockedItems.isNotEmpty()) {
-                            if (Build.VERSION.SDK_INT >= 30) runCatching {
-                                val request = MediaStore.createDeleteRequest(context.contentResolver,
-                                    galleryLockedItems.map { canonicalMediaUri(it) })
-                                pendingPermanentDeleteMedia = galleryLockedItems
-                                pendingPermanentDeleteCallback = onPartConfirmed
-                                deleteLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
-                            }.onFailure {
-                                pendingPermanentDeleteMedia = null
-                                pendingPermanentDeleteCallback = null
-                                Toast.makeText(context, "Could not request deletion", Toast.LENGTH_LONG).show()
-                            }
-                            else runCatching {
-                                val delIds = galleryLockedItems.map { it.id }.toSet()
-                                val delPaths = galleryLockedItems.map { it.path }.toSet()
-                                viewModel.markMediaDeleted(delIds, delPaths)
-                                galleryLockedItems.forEach { context.contentResolver.delete(canonicalMediaUri(it), null, null) }
-                                viewModel.checkForChanges()
-                                onPartConfirmed()
-                            }
-                        }
                     }
                 }
                 AnimatedContent(
@@ -938,38 +642,25 @@ internal fun GalleryApp(
                         settingsPreferences = settingsPreferences,
                         images = visibleMedia,
                         trashed = state.trashed,
-                        lockedIds = libraryState.lockedMedia,
-                        lockedMedia = allLockedMedia,
                         pinnedAlbums = libraryState.pinnedAlbums,
                         albumCovers = libraryState.albumCovers,
                         albumSort = libraryState.albumSort,
                         albumOrder = libraryState.albumOrder,
-                        libraryOrder = libraryState.libraryOrder,
                         albumMediaSort = libraryState.albumMediaSort,
                         albumMediaSortOverrides = libraryState.albumMediaSortOverrides,
                         albumGroups = libraryState.albumGroups,
-                        vaultAlbumSort = libraryState.vaultAlbumSort,
-                        vaultMediaSort = libraryState.vaultMediaSort,
-                        lockedAuthorized = lockedAuthorized,
-                        onLockVault = { lockedAuthorized = false },
                         loading = state.loading,
                         error = state.error,
                         favorites = remember(favorites, cloudPreviews) {
                             favorites + cloudPreviews.filter { it.cloud?.sourceId in favorites }.map { it.id }
                         },
                         onToggleFavorite = viewModel::toggleFavorite,
-                        onLockMedia = onLockMedia,
-                        onUnlockMedia = onUnlockMedia,
-                        onDeleteFromLocked = onDeleteFromLocked,
                         onTogglePinnedAlbum = viewModel::togglePinnedAlbum,
                         onSetAlbumCover = viewModel::setAlbumCover,
                         onSetAlbumSort = viewModel::setAlbumSort,
                         onSetAlbumOrder = viewModel::setAlbumOrder,
-                        onSetLibraryOrder = viewModel::setLibraryOrder,
                         onSetAlbumMediaSort = viewModel::setAlbumMediaSort,
                         onSetAlbumMediaSortOverride = viewModel::setAlbumMediaSortOverride,
-                        onSetVaultAlbumSort = viewModel::setVaultAlbumSort,
-                        onSetVaultMediaSort = viewModel::setVaultMediaSort,
                         onCreateAlbumGroup = { name, ids -> viewModel.createAlbumGroup(name, ids) },
                         onRenameAlbumGroup = viewModel::renameAlbumGroup,
                         onSetAlbumGroupCover = viewModel::setAlbumGroupCover,
@@ -987,72 +678,6 @@ internal fun GalleryApp(
                         excludedFolders = libraryState.excludedFolders,
                         onAddExcludedFolder = viewModel::addExcludedFolder,
                         onRemoveExcludedFolder = viewModel::removeExcludedFolder,
-                        onRequestUnlock = {
-                            if (!settings.biometricLockEnabled) {
-                                lockedAuthorized = true
-                            } else {
-                                val keyguard = context.getSystemService(KeyguardManager::class.java)
-                                if (keyguard == null || !keyguard.isDeviceSecure) {
-                                    lockedAuthorized = true
-                                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                                    val title = context.getString(R.string.vault_unlock_title)
-                                    val subtitle = context.getString(R.string.vault_unlock_subtitle)
-                                    val launchedBiometric = runCatching {
-                                        val builder = android.hardware.biometrics.BiometricPrompt.Builder(context)
-                                            .setTitle(title)
-                                            .setSubtitle(subtitle)
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                            builder.setAllowedAuthenticators(
-                                                android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                                                    android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                                                    android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
-                                            )
-                                        } else {
-                                            @Suppress("DEPRECATION")
-                                            builder.setDeviceCredentialAllowed(true)
-                                        }
-                                        val prompt = builder.build()
-                                        isVaultAuthInProgress = true
-                                        prompt.authenticate(
-                                            android.os.CancellationSignal(),
-                                            context.mainExecutor,
-                                            object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
-                                                override fun onAuthenticationSucceeded(result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult?) {
-                                                    isVaultAuthInProgress = false
-                                                    lockedAuthorized = true
-                                                }
-                                                override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) {
-                                                    isVaultAuthInProgress = false
-                                                }
-                                            }
-                                        )
-                                        true
-                                    }.getOrDefault(false)
-                                    if (!launchedBiometric) {
-                                        @Suppress("DEPRECATION")
-                                        val intent = keyguard.createConfirmDeviceCredentialIntent(title, subtitle)
-                                        if (intent == null) {
-                                            lockedAuthorized = true
-                                        } else {
-                                            isVaultAuthInProgress = true
-                                            unlockLauncher.launch(intent)
-                                        }
-                                    }
-                                } else {
-                                    @Suppress("DEPRECATION")
-                                    val intent = keyguard.createConfirmDeviceCredentialIntent(
-                                        context.getString(R.string.vault_unlock_title),
-                                        context.getString(R.string.vault_unlock_subtitle)
-                                    )
-                                    if (intent == null) {
-                                        lockedAuthorized = true
-                                    } else {
-                                        isVaultAuthInProgress = true
-                                        unlockLauncher.launch(intent)
-                                    }
-                                }
-                            }
-                        },
                         onPick = onPick,
                         onTrash = trash@{ media, onConfirmed ->
                             val needsWrite = media.any { it.id > 0 && !it.path.startsWith(context.filesDir.absolutePath) }
@@ -1453,10 +1078,6 @@ internal fun GalleryApp(
                         onParseBackupPreview = viewModel::parseBackupPreview,
                         onImportBackupJson = { raw -> viewModel.importBackupJson(raw) },
                         onRunAutoBackupNow = { viewModel.runAutoBackupNow(force = true) },
-                        vaultFileCount = vaultMedia.size,
-                        vaultTotalBytes = vaultMedia.sumOf { it.sizeBytes },
-                        onExportVaultBackup = viewModel::exportEncryptedVaultBackup,
-                        onImportVaultBackup = viewModel::importEncryptedVaultBackup,
                         onRenameMedia = { media, newName, callback ->
                             viewModel.renameMedia(media, newName) { updated ->
                                 if (updated != null) {
@@ -1483,48 +1104,10 @@ internal fun GalleryApp(
                         initialEditMode = initialEditMode,
                         initialOpenLatest = initialOpenLatest,
                         initialIntentGeneration = initialIntentGeneration,
-                        onEnterVault = { viewModel.recoverVaultOrphans() },
                         onInvalidMedia = { ghost ->
                             viewModel.markMediaDeleted(setOf(ghost.id), setOf(ghost.path))
                             viewModel.purgeGhostMedia(ghost)
                         },
-                    )
-                }
-
-                vaultProgress?.let { progress ->
-                    AlertDialog(
-                        onDismissRequest = { },
-                        icon = { Icon(Icons.Outlined.Lock, null, tint = MaterialTheme.colorScheme.primary) },
-                        title = {
-                            Text(
-                                stringResource(
-                                    if (progress.isRestoring) R.string.action_remove_from_locked
-                                    else R.string.action_move_to_locked
-                                )
-                            )
-                        },
-                        text = {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                if (progress.total > 1) {
-                                    LinearProgressIndicator(
-                                        progress = { (progress.done.toFloat() / progress.total.toFloat()).coerceIn(0f, 1f) },
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                } else {
-                                    CircularProgressIndicator(modifier = Modifier.size(36.dp))
-                                }
-                                Text(
-                                    text = stringResource(R.string.media_page_indicator, progress.done.coerceAtMost(progress.total), progress.total),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        },
-                        confirmButton = { }
                     )
                 }
 
@@ -1553,68 +1136,6 @@ internal fun GalleryApp(
                         dismissButton = {
                             TextButton(onClick = { showHiddenAccessDialog = false }) {
                                 Text(stringResource(R.string.action_cancel))
-                            }
-                        }
-                    )
-                }
-
-                if (showAllFilesAccessPromptDialog) {
-                    val pending = pendingVaultItems
-                    val cb = pendingVaultItemsCallback
-                    AlertDialog(
-                        onDismissRequest = {
-                            showAllFilesAccessPromptDialog = false
-                            pendingVaultItems = null
-                            pendingVaultItemsCallback = null
-                        },
-                        icon = { Icon(Icons.Outlined.Lock, null, tint = MaterialTheme.colorScheme.primary) },
-                        title = { Text(stringResource(R.string.prompt_free_vault_title)) },
-                        text = {
-                            Text(stringResource(R.string.prompt_free_vault_desc))
-                        },
-                        confirmButton = {
-                            Button(onClick = {
-                                showAllFilesAccessPromptDialog = false
-                                awaitingAllFilesAccessGrant = true
-                                val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                                    data = Uri.parse("package:${context.packageName}")
-                                }
-                                runCatching { context.startActivity(intent) }
-                                    .onFailure {
-                                        runCatching {
-                                            context.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-                                        }
-                                    }
-                            }) {
-                                Text(stringResource(R.string.action_grant_access))
-                            }
-                        },
-                        dismissButton = {
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                TextButton(onClick = {
-                                    showAllFilesAccessPromptDialog = false
-                                    pendingVaultItems = null
-                                    pendingVaultItemsCallback = null
-                                    if (pending != null) {
-                                        executeVaultMove(pending, cb)
-                                    }
-                                }) {
-                                    Text(stringResource(R.string.action_use_system_popup))
-                                }
-                                TextButton(onClick = {
-                                    showAllFilesAccessPromptDialog = false
-                                    if (pending != null) {
-                                        val lockedIds = pending.map { it.id }.toSet()
-                                        viewModel.setLocked(lockedIds, true)
-                                        viewModel.refresh(showLoading = false)
-                                        cb?.invoke()
-                                        Toast.makeText(context, context.getString(R.string.toast_vault_items_locked_gallery, pending.size), Toast.LENGTH_SHORT).show()
-                                    }
-                                    pendingVaultItems = null
-                                    pendingVaultItemsCallback = null
-                                }) {
-                                    Text(stringResource(R.string.action_hide_in_iris))
-                                }
                             }
                         }
                     )

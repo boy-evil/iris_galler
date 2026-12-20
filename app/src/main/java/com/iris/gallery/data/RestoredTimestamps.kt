@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Preserves original MediaStore DATE_ADDED timestamps for items restored from the
- * private trash or vault, since MediaProvider treats DATE_ADDED as read-only for
+ * private trash, since MediaProvider treats DATE_ADDED as read-only for
  * third-party callers on insert and scan.
  */
 object RestoredTimestamps {

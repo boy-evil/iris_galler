@@ -127,18 +127,6 @@ internal class CloudLibrary(private val context: Context) {
         }
     }
 
-    // A vault move must not turn a private original into a visible cloud preview.
-    fun hideForVault(images: List<MediaImage>) {
-        if (!dir.exists()) return
-        for (item in images) {
-            db.execSQL(
-                "UPDATE previews SET hidden=1 WHERE mediaId=? OR path=? OR remote=? OR remote=?",
-                arrayOf(item.id, item.path, item.name, item.cloudName())
-            )
-        }
-        invalidate()
-    }
-
     fun verifyForRemoval(config: CloudConfig, client: PhotoCloud, image: MediaImage) {
         val link = requireNotNull(image.cloud)
         require(image.canBackUp() && config.accountId == link.account && link.digest.isNotBlank())

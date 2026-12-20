@@ -6,7 +6,6 @@
     <string name="version_format">Sürüm %1$s (Yapı %2$d)</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_photos">Fotoğraflar</string>
     <string name="tab_albums">Albümler</string>
     <string name="tab_favorites">Favoriler</string>
     <string name="tab_library">Kitaplık</string>
@@ -15,7 +14,6 @@
     <string name="section_settings">Ayarlar</string>
     <string name="section_about">Iris Hakkında</string>
     <string name="section_trash">Çöp Kutusu</string>
-    <string name="section_locked">Kilitli</string>
     <string name="section_duplicates">Yinelenenler</string>
     <string name="section_memories">Anılar</string>
 
@@ -34,8 +32,6 @@
     <string name="action_more_options">Diğer seçenekler</string>
     <string name="action_select_all">Tümünü seç</string>
     <string name="action_set_album_cover">Albüm kapağı yap</string>
-    <string name="action_remove_from_locked">Kilitliden çıkar</string>
-    <string name="action_move_to_locked">Kilitliye taşı</string>
     <string name="action_favorite">Favorilere ekle</string>
     <string name="action_favorited">Favorilere eklendi</string>
     <string name="action_unfavorite">Favorilerden kaldır</string>
@@ -47,14 +43,10 @@
     <string name="action_save">Kaydet</string>
     <string name="action_save_copy">Kopya kaydet</string>
     <string name="action_saving">Kaydediliyor…</string>
-    <string name="action_grant">İzin ver</string>
     <string name="action_grant_access">Erişim İzni Ver</string>
-    <string name="action_use_system_popup">Sistem Açılır Penceresini Kullan</string>
     <string name="action_close">Kapat</string>
     <string name="action_continue">Devam Et</string>
     <string name="action_edit">Düzenle</string>
-    <string name="action_unlock">Kilidi aç</string>
-    <string name="action_lock">Kilitle</string>
     <string name="action_details">Ayrıntılar</string>
     <string name="action_backspace">Sil</string>
     <string name="action_mute">Sesi kapat</string>
@@ -87,8 +79,6 @@
     <string name="empty_photos">Fotoğraf bulunamadı</string>
     <string name="empty_favorites">Favori fotoğraflar burada görünür</string>
     <string name="empty_trash">Çöp kutusu boş</string>
-    <string name="empty_locked">Kilitli öge yok</string>
-    <string name="empty_locked_locked_state">Gizli ögeleri görüntülemek için kilidi açın</string>
     <string name="empty_memories">Bugün için henüz bir anı yok</string>
     <string name="empty_editable">Düzenlenebilir görsel yok</string>
     <string name="empty_formats">RAW, GIF, hareketli fotoğraf veya panorama bulunamadı</string>
@@ -112,20 +102,12 @@
     <string name="delete_permanent_video_title">Video kalıcı olarak silinsin mi?</string>
     <string name="delete_permanent_photo_title">Fotoğraf kalıcı olarak silinsin mi?</string>
     <string name="delete_permanent_desc">Bu öge cihazınızdan kalıcı olarak silinecektir. Bu işlem geri alınamaz.</string>
-    <string name="delete_vault_desc">Bu öge gizli kasanızdan kalıcı olarak kaldırılacaktır.</string>
-    <string name="dialog_delete_vault_item_title">%1$s kalıcı olarak silinsin mi?</string>
-    <string name="dialog_delete_vault_item_message">Bu öge gizli kasanızdan kalıcı olarak kaldırılacaktır.</string>
-    <string name="prompt_free_vault_title">Onaysız Kasa</string>
-    <string name="prompt_free_vault_desc">\'Tüm Dosyalara Erişim\' izni vermek, Iris Gallery\'nin Android her seferinde silme onayı istemeden fotoğrafları sessizce gizli kasanıza taşımasına ve gizlemesine olanak tanır.</string>
-    <string name="dialog_prompt_free_vault_title">Onaysız Kasa</string>
-    <string name="dialog_prompt_free_vault_message">\'Tüm Dosyalara Erişim\' izni vermek, Iris Gallery\'nin Android her seferinde silme onayı istemeden fotoğrafları sessizce gizli kasanıza taşımasına ve gizlemesine olanak tanır.</string>
 
     <!-- Media Types & Titles -->
     <string name="media_type_photo">fotoğraf</string>
     <string name="media_type_video">video</string>
     <string name="format_image">Görsel</string>
     <string name="format_video">Video</string>
-    <string name="media_page_indicator">%1$d / %2$d</string>
     <string name="viewer_page_count">%1$d / %2$d</string>
 
     <!-- Albums Screen -->
@@ -147,8 +129,6 @@
     <string name="library_memories_subtitle">Bugünden ve geçmiş yıllardan öne çıkanlar</string>
     <string name="library_duplicates_title">Yinelenenler</string>
     <string name="library_duplicates_subtitle">Birebir kopyaları ve görsel olarak benzer fotoğrafları bulun</string>
-    <string name="library_locked_title">Kilitli</string>
-    <string name="library_locked_subtitle">%1$d gizli öge</string>
     <string name="library_trash_title">Çöp Kutusu</string>
     <string name="library_trash_subtitle">%1$d öge · Android bunları 30 gün sonra kaldırır</string>
     <string name="library_editor_title">Düzenleyici</string>
@@ -166,7 +146,6 @@
     <string name="format_gif">GIF\'ler (%1$d)</string>
     <string name="format_panorama">Panoramalar (%1$d)</string>
     <string name="format_motion">Hareketli Fotoğraflar (%1$d)</string>
-    <string name="filter_all_count">Tümü (%1$d)</string>
     <string name="filter_raw_count">RAW (%1$d)</string>
     <string name="filter_gifs_count">GIF\'ler (%1$d)</string>
     <string name="filter_panoramas_count">Panoramalar (%1$d)</string>
@@ -250,7 +229,7 @@
     <string name="settings_material_you_desc">Vurgu renklerini cihazınızın duvar kâğıdından otomatik olarak al</string>
     <string name="settings_custom_accents">Özel Vurgu Paletleri</string>
 
-    <string name="settings_section_layout">Düzen &amp; Izgara Stili</string>
+    <string name="settings_section_layout">Fotoğraflar ve albümler</string>
     <string name="settings_corner_style">Küçük Resim Köşe Stili</string>
     <string name="settings_corner_sharp">Keskin (0dp)</string>
     <string name="settings_corner_subtle">Hafif (8dp)</string>
@@ -309,13 +288,6 @@
     <string name="settings_change_pin">Galeri PIN\'ini Değiştir</string>
     <string name="settings_biometric_unlock_title">Parmak İzi / Biyometrik Kilit Açma</string>
     <string name="settings_biometric_unlock_desc">Iris Gallery\'nin parmak izinizle açılmasına izin verin</string>
-    <string name="settings_hide_vault_title">Kasa Medyasını Depolamadan Gizle</string>
-    <string name="settings_hide_vault_desc">Kilitli fotoğraf ve videoları özel uygulama depolamasına taşır, böylece diğer uygulamalar ve dosya yöneticileri bunları göremez. Devre dışı bırakıldığında ögeler yalnızca Iris Gallery içinde gizlenir.</string>
-    <string name="settings_silent_vault_title">Onaysız Kasa Yönetimi</string>
-    <string name="settings_silent_vault_desc_granted">Tüm Dosyalara Erişim izni verildi — kasa işlemleri sıfır sistem onay penceresiyle sessizce gerçekleştirilir.</string>
-    <string name="settings_silent_vault_desc_prompt">Iris\'in fotoğrafları Android onay pencereleri olmadan kasaya taşıyıp gizleyebilmesi için \'Tüm Dosyalara Erişim\' izni verin.</string>
-    <string name="settings_vault_biometric_title">Özel Kasa İçin Biyometrik Kilit</string>
-    <string name="settings_vault_biometric_desc">Kilitli kasa ögelerini görüntülerken cihaz kimlik doğrulaması/PIN iste</string>
     <string name="settings_confirm_delete_title">Silmeden önce onayla</string>
     <string name="settings_confirm_delete_desc">Çöp kutusuna taşımadan veya kalıcı olarak silmeden önce onay iletişim kutusu göster</string>
     <string name="settings_preferred_editor_title">Varsayılan Fotoğraf Düzenleyici</string>
@@ -436,32 +408,9 @@
     <string name="about_vid_engine_title">Video Motoru</string>
     <string name="about_vid_engine_desc">Hareketle arama, otomatik oynatma ve sensörle döndürme özellikli Media3 ExoPlayer</string>
     <string name="about_features_title">Özellikler</string>
-    <string name="about_features_desc">Çimdikleyerek yakınlaştırma ızgarası, Exif düzenleyici, çöp kutusu, kilitli kasa, yinelenen tarayıcı</string>
-
-    <!-- Notifications & Widgets -->
-    <string name="notification_channel_memories">Günlük anılar</string>
-    <string name="notification_channel_desc">Geçmiş yıllarda bugün çekilen fotoğraf ve videolar</string>
-    <string name="notification_memory_waiting">Sizi bekleyen %1$d anı var</string>
-    <string name="notification_memories_waiting">Sizi bekleyen %1$d anı var</string>
-    <string name="memories_phrase_1">Bu günden</string>
-    <string name="memories_phrase_2">Geçmişe bir bakış</string>
-    <string name="memories_phrase_3">Bu günü hatırlıyor musun?</string>
-    <string name="memories_phrase_4">Bugünkü hikayen</string>
-    <string name="settings_section_memories">Anılar ve Bildirimler</string>
-    <string name="setting_memories_notifications">Günlük Anı bildirimleri</string>
-    <string name="setting_memories_notifications_desc">Geçmiş yıllarda bugüne ait fotoğraf veya video olduğunda hatırlatıcı al</string>
-    <string name="setting_memories_time">Hatırlatıcı saati</string>
-    <string name="setting_memories_time_desc">Anıların kontrol edilip iletileceği günün saati</string>
-    <string name="memories_tip_title">Günlük Anılar</string>
-    <string name="memories_tip_desc">Hatırlatma saatini özelleştirebilir veya bu günlük bildirimleri dilediğiniz zaman Ayarlar\'dan kapatabilirsiniz.</string>
+    <string name="about_features_desc">Çimdikleyerek yakınlaştırma ızgarası, Exif düzenleyici, çöp kutusu, yinelenen tarayıcı</string>
 
     <!-- Toasts -->
-    <string name="toast_items_vaulted">%1$d öge gizli kasaya taşındı</string>
-    <string name="toast_vault_items_moved">%1$d öge gizli kasaya taşındı</string>
-    <string name="toast_vault_items_locked_gallery">%1$d öge Iris Gallery içinde gizlendi</string>
-    <string name="toast_vault_items_restored">%1$d öge kasadan geri yüklendi</string>
-    <string name="toast_vault_items_deleted">%1$d öge kalıcı olarak silindi</string>
-    <string name="toast_lock_cancelled">Kilitleme iptal edildi</string>
     <string name="toast_could_not_request_removal">Depolamadan kaldırma isteği yapılamadı</string>
     <string name="toast_could_not_request_metadata">Meta veri erişimi isteği yapılamadı</string>
     <string name="toast_error_storage_removal">Depolamadan kaldırma isteği yapılamadı</string>

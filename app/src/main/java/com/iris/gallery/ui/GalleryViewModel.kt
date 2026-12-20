@@ -11,7 +11,7 @@ import com.iris.gallery.data.UriLoadResult
 import com.iris.gallery.data.LibraryPreferences
 import com.iris.gallery.data.LibraryPreferencesState
 import com.iris.gallery.data.AlbumSort
-import com.iris.gallery.data.VaultRepository
+import com.iris.gallery.data.StorageAccess
 import com.iris.gallery.data.TrashRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +28,6 @@ import com.iris.gallery.data.DuplicateGroup
 import com.iris.gallery.data.ExifEditRequest
 
 import com.iris.gallery.data.AlbumRepository
-import com.iris.gallery.data.AlbumAction
 import com.iris.gallery.data.AlbumOperationResult
 import android.database.ContentObserver
 import android.net.Uri
@@ -47,16 +46,9 @@ data class GalleryUiState(
     val error: String? = null,
 )
 
-data class VaultOperationProgress(
-    val isRestoring: Boolean,
-    val done: Int,
-    val total: Int,
-)
-
 class GalleryViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = MediaRepository(application)
     private val libraryPreferences = LibraryPreferences(application)
-    private val vaultRepository = VaultRepository(application)
     private val trashRepository = TrashRepository(application)
     private val albumRepository = AlbumRepository(application)
     private val settingsPreferences = SettingsPreferences(application)
@@ -70,12 +62,9 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     )
     val favorites: StateFlow<Set<Long>> = _favorites.asStateFlow()
     val libraryState: StateFlow<LibraryPreferencesState> = libraryPreferences.state
-    val vaultMedia: StateFlow<List<MediaImage>> = vaultRepository.vaultMedia
     val trashedMedia: StateFlow<List<MediaImage>> = trashRepository.trashedMedia
     private val _hiddenMedia = MutableStateFlow<List<MediaImage>>(emptyList())
     val hiddenMedia: StateFlow<List<MediaImage>> = _hiddenMedia.asStateFlow()
-    private val _vaultProgress = MutableStateFlow<VaultOperationProgress?>(null)
-    val vaultProgress: StateFlow<VaultOperationProgress?> = _vaultProgress.asStateFlow()
     private val duplicateDetector = DuplicateDetector(application)
     private var duplicateJob: Job? = null
     private val _duplicateState = MutableStateFlow(DuplicateScanState())
@@ -127,11 +116,10 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
                         appLockLockoutUntil = 0L,
                         dismissedFilmstripTip = false,
                         dismissedRotateTip = false,
-                        dismissedMemoriesTip = false,
                         dismissedSecureSharingTip = false,
                     )
                 }.distinctUntilChanged(),
-                libraryPreferences.state.map { it.copy(lockedMedia = emptySet()) }.distinctUntilChanged(),
+                libraryPreferences.state,
                 _favorites,
             ) { settings, _, _ -> settings }
                 .drop(1)
@@ -148,10 +136,6 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
                         }
                     }
                 }
-        }
-        viewModelScope.launch {
-            // Adopt vault files that were copied but never made it into the index.
-            vaultRepository.recoverOrphanedItems()
         }
     }
 
@@ -174,61 +158,6 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun cancelDuplicateScan() { duplicateJob?.cancel() }
-
-    fun setLocked(ids: Collection<Long>, locked: Boolean) = libraryPreferences.setLocked(ids, locked)
-    fun hasAllFilesAccess(): Boolean = vaultRepository.hasAllFilesAccess()
-
-    fun recoverVaultOrphans() {
-        viewModelScope.launch {
-            vaultRepository.recoverOrphanedItems()
-        }
-    }
-
-    suspend fun moveToVault(mediaList: List<MediaImage>): com.iris.gallery.data.VaultMoveResult {
-        withContext(Dispatchers.IO) {
-            val library = getApplication<Application>().cloudLibrary
-            library.hideForVault(mediaList)
-            val ids = mediaList.mapTo(hashSetOf()) { it.id }
-            _cloudPreviews.update { previews -> previews.filterNot { it.cloud?.sourceId in ids } }
-        }
-        _vaultProgress.value = VaultOperationProgress(isRestoring = false, done = 0, total = mediaList.size)
-        return try {
-            vaultRepository.moveToVault(mediaList) { done, total ->
-                _vaultProgress.value = VaultOperationProgress(isRestoring = false, done = done, total = total)
-            }
-        } finally {
-            _vaultProgress.value = null
-        }
-    }
-
-    suspend fun rollbackVaultMove(vaultedMedia: List<MediaImage>) = vaultRepository.rollbackVault(vaultedMedia)
-
-    suspend fun restoreFromVault(mediaList: List<MediaImage>): com.iris.gallery.data.VaultRestoreResult {
-        _vaultProgress.value = VaultOperationProgress(isRestoring = true, done = 0, total = mediaList.size)
-        return try {
-            val result = vaultRepository.restoreFromVault(mediaList) { done, total ->
-                _vaultProgress.value = VaultOperationProgress(isRestoring = true, done = done, total = total)
-            }
-            val restoredIds = buildSet {
-                result.restored.forEach {
-                    add(it.id)
-                    add(kotlin.math.abs(it.id))
-                }
-                mediaList.forEach {
-                    add(it.id)
-                    add(kotlin.math.abs(it.id))
-                }
-            }
-            val restoredPaths = result.restored.map { it.path }.filter { it.isNotBlank() }.toSet() + result.restoredOriginalPaths
-            repository.clearRecentMovedOrDeleted(restoredIds, restoredPaths)
-            libraryPreferences.setLocked(restoredIds, false)
-            result
-        } finally {
-            _vaultProgress.value = null
-        }
-    }
-
-    suspend fun deletePermanentlyFromVault(mediaList: List<MediaImage>) = vaultRepository.deletePermanently(mediaList)
 
     suspend fun moveToTrash(mediaList: List<MediaImage>): com.iris.gallery.data.TrashMoveResult = trashRepository.moveToTrash(mediaList)
     suspend fun rollbackTrashMove(trashedMedia: List<MediaImage>) = trashRepository.rollbackTrash(trashedMedia)
@@ -302,11 +231,8 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     fun setAlbumCover(albumId: Long, mediaId: Long) = libraryPreferences.setAlbumCover(albumId, mediaId)
     fun setAlbumSort(sort: AlbumSort) = libraryPreferences.setAlbumSort(sort)
     fun setAlbumOrder(order: List<Long>) = libraryPreferences.setAlbumOrder(order)
-    fun setLibraryOrder(order: List<String>) = libraryPreferences.setLibraryOrder(order)
     fun setAlbumMediaSort(sort: com.iris.gallery.data.MediaSort) = libraryPreferences.setAlbumMediaSort(sort)
     fun setAlbumMediaSortOverride(albumId: Long, sort: com.iris.gallery.data.MediaSort?) = libraryPreferences.setAlbumMediaSortOverride(albumId, sort)
-    fun setVaultAlbumSort(sort: AlbumSort) = libraryPreferences.setVaultAlbumSort(sort)
-    fun setVaultMediaSort(sort: com.iris.gallery.data.MediaSort) = libraryPreferences.setVaultMediaSort(sort)
     fun createAlbumGroup(name: String, albumIds: Collection<Long>) = libraryPreferences.createAlbumGroup(name, albumIds)
     fun renameAlbumGroup(groupId: String, newName: String) = libraryPreferences.renameAlbumGroup(groupId, newName)
     fun setAlbumGroupCover(groupId: String, mediaId: Long?) = libraryPreferences.setAlbumGroupCover(groupId, mediaId)
@@ -337,22 +263,6 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
         preferences.edit().putStringSet("favorites", updated.mapTo(mutableSetOf()) { it.toString() }).apply()
     }
 
-    suspend fun exportEncryptedVaultBackup(
-        outputUri: Uri,
-        password: CharArray,
-        onProgress: (Int, Int) -> Unit,
-    ): Result<com.iris.gallery.data.VaultBackupExportResult> {
-        return vaultRepository.exportEncryptedBackup(outputUri, password, onProgress)
-    }
-
-    suspend fun importEncryptedVaultBackup(
-        inputUri: Uri,
-        password: CharArray,
-        onProgress: (Int, Int) -> Unit,
-    ): Result<com.iris.gallery.data.VaultBackupImportResult> {
-        return vaultRepository.importEncryptedBackup(inputUri, password, onProgress)
-    }
-
     fun exportBackupJson(): String {
         return com.iris.gallery.data.BackupManager.buildBackupJson(
             settings = settingsPreferences.state.value,
@@ -378,7 +288,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
             currentSettings = settingsPreferences.state.value,
             currentLibrary = libraryPreferences.state.value,
             images = imagesForMatching,
-            hasAllFilesAccess = hasAllFilesAccess(),
+            hasAllFilesAccess = StorageAccess.hasWriteAccess(getApplication()),
         )
         result.map { payload ->
             suppressAutoBackupUntilMs = System.currentTimeMillis() + 2_000L
@@ -629,11 +539,6 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
             ThumbnailCache.remove(media.id)
         }
         repository.updateCachedMetadata(updated)
-        if (media.id < 0 || media.path.startsWith(getApplication<Application>().filesDir.absolutePath)) {
-            viewModelScope.launch {
-                vaultRepository.updateItemMetadata(media.id, request)
-            }
-        }
         var updatedSnapshotList: List<MediaImage> = emptyList()
         _uiState.update { state ->
             val mapped = state.images.map { if (it.id == media.id) updated else it }
@@ -704,10 +609,6 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
         backgroundRescanJob?.cancel()
         backgroundRescanJob = viewModelScope.launch {
             try {
-                withContext(Dispatchers.IO) {
-                    vaultRepository.recoverOrphanedItems()
-                    vaultRepository.loadVaultItems()
-                }
                 refreshTrashOnly()
                 if (settingsPreferences.state.value.showHiddenItems) {
                     refreshHiddenMedia()
@@ -1071,8 +972,6 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
             try {
                 kotlinx.coroutines.withTimeout(30_000) {
                     val internalTrash = withContext(Dispatchers.IO) {
-                        vaultRepository.recoverOrphanedItems()
-                        vaultRepository.loadVaultItems()
                         trashRepository.loadTrashItems()
                     }
                     val trashList = loadCombinedTrash(internalTrash)
@@ -1172,8 +1071,6 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
                 kotlinx.coroutines.withTimeout(120_000) {
                     // Index loads touch storage and take the repo index lock, so keep them off the main thread.
                     val internalTrash = withContext(Dispatchers.IO) {
-                        vaultRepository.recoverOrphanedItems()
-                        vaultRepository.loadVaultItems()
                         trashRepository.loadTrashItems()
                     }
                     val trashList = loadCombinedTrash(internalTrash)

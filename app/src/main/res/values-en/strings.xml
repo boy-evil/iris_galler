@@ -7,7 +7,6 @@
 
     <!-- Navigation Tabs -->
     <string name="tab_videos">Videos</string>
-    <string name="tab_photos">Photos</string>
     <string name="tab_media">Media</string>
     <string name="tab_albums">Albums</string>
     <string name="tab_favorites">Favorites</string>
@@ -17,7 +16,6 @@
     <string name="section_settings">Settings</string>
     <string name="section_about">About Iris</string>
     <string name="section_trash">Trash</string>
-    <string name="section_locked">Locked</string>
     <string name="section_duplicates">Duplicates</string>
     <string name="section_memories">Memories</string>
 
@@ -36,8 +34,6 @@
     <string name="action_more_options">More options</string>
     <string name="action_select_all">Select all</string>
     <string name="action_set_album_cover">Set as album cover</string>
-    <string name="action_remove_from_locked">Remove from Locked</string>
-    <string name="action_move_to_locked">Move to Locked</string>
     <string name="action_favorite">Favorite</string>
     <string name="action_favorited">Favorited</string>
     <string name="action_unfavorite">Remove from favorites</string>
@@ -51,14 +47,10 @@
     <string name="action_save">Save</string>
     <string name="action_save_copy">Save copy</string>
     <string name="action_saving">Saving…</string>
-    <string name="action_grant">Grant</string>
     <string name="action_grant_access">Grant Access</string>
-    <string name="action_use_system_popup">Use System Popup</string>
     <string name="action_close">Close</string>
     <string name="action_continue">Continue</string>
     <string name="action_edit">Edit</string>
-    <string name="action_unlock">Unlock</string>
-    <string name="action_lock">Lock</string>
     <string name="action_details">Details</string>
     <string name="action_backspace">Backspace</string>
     <string name="action_mute">Mute</string>
@@ -91,8 +83,6 @@
     <string name="empty_photos">No photos found</string>
     <string name="empty_favorites">Favorite photos appear here</string>
     <string name="empty_trash">Trash is empty</string>
-    <string name="empty_locked">No locked items</string>
-    <string name="empty_locked_locked_state">Unlock to view private items</string>
     <string name="empty_memories">No memories for today yet</string>
     <string name="empty_editable">No editable images</string>
     <string name="empty_formats">No RAW, GIF, motion photos or panoramas found</string>
@@ -116,27 +106,17 @@
     <string name="delete_permanent_video_title">Permanently delete video?</string>
     <string name="delete_permanent_photo_title">Permanently delete photo?</string>
     <string name="delete_permanent_desc">This item will be permanently deleted from your device. This cannot be undone.</string>
-    <string name="delete_vault_desc">This item will be permanently removed from your private vault.</string>
-    <string name="dialog_delete_vault_item_title">Permanently delete %1$s?</string>
-    <string name="dialog_delete_vault_item_message">This item will be permanently removed from your private vault.</string>
-    <string name="prompt_free_vault_title">Prompt-Free Vault</string>
-    <string name="prompt_free_vault_desc">Granting \'All Files Access\' allows Iris Gallery to move and hide photos in your private vault silently without Android asking for delete confirmation each time.</string>
-    <string name="dialog_prompt_free_vault_title">Prompt-Free Vault</string>
-    <string name="dialog_prompt_free_vault_message">Granting \'All Files Access\' allows Iris Gallery to move and hide photos in your private vault silently without Android asking for delete confirmation each time.</string>
 
     <!-- Media Types & Titles -->
     <string name="media_type_photo">photo</string>
     <string name="media_type_video">video</string>
     <string name="format_image">Image</string>
     <string name="format_video">Video</string>
-    <string name="media_page_indicator">%1$d of %2$d</string>
     <string name="viewer_page_count">%1$d of %2$d</string>
 
     <!-- Albums Screen -->
     <string name="search_albums_placeholder">Search %1$d albums…</string>
     <string name="search_files_placeholder">Search photos, videos, formats…</string>
-    <string name="search_photos_placeholder">Search photos…</string>
-    <string name="search_videos_placeholder">Search videos…</string>
     <string name="search_settings_placeholder">Search settings…</string>
     <string name="empty_search_files">No files matching \"%1$s\"</string>
     <string name="empty_search_settings">No settings matching \"%1$s\"</string>
@@ -158,8 +138,6 @@
     <string name="library_memories_subtitle">Highlights from this day and past years</string>
     <string name="library_duplicates_title">Duplicates</string>
     <string name="library_duplicates_subtitle">Find exact copies and visually similar photos</string>
-    <string name="library_locked_title">Locked</string>
-    <string name="library_locked_subtitle">%1$d private items</string>
     <string name="library_trash_title">Trash</string>
     <string name="library_trash_subtitle">%1$d items · Android removes them after 30 days</string>
     <string name="library_editor_title">Editor</string>
@@ -177,7 +155,6 @@
     <string name="format_gif">GIFs (%1$d)</string>
     <string name="format_panorama">Panoramas (%1$d)</string>
     <string name="format_motion">Motion Photos (%1$d)</string>
-    <string name="filter_all_count">All (%1$d)</string>
     <string name="filter_raw_count">RAW (%1$d)</string>
     <string name="filter_gifs_count">GIFs (%1$d)</string>
     <string name="filter_panoramas_count">Panoramas (%1$d)</string>
@@ -342,7 +319,7 @@
     <string name="settings_material_you_desc">Extract accent colors automatically from your device wallpaper</string>
     <string name="settings_custom_accents">Custom Accent Palettes</string>
 
-    <string name="settings_section_layout">Layout &amp; Grid Styling</string>
+    <string name="settings_section_layout">Photos and albums</string>
     <string name="settings_corner_style">Thumbnail Corner Style</string>
     <string name="settings_corner_sharp">Sharp (0dp)</string>
     <string name="settings_corner_subtle">Subtle (8dp)</string>
@@ -444,13 +421,6 @@
     <string name="settings_change_pin">Change Gallery PIN</string>
     <string name="settings_biometric_unlock_title">Fingerprint / Biometric Unlock</string>
     <string name="settings_biometric_unlock_desc">Allow unlocking Iris Gallery with your fingerprint</string>
-    <string name="settings_hide_vault_title">Hide Vault Media from Storage</string>
-    <string name="settings_hide_vault_desc">Moves locked photos and videos to private app storage so other apps and file managers cannot see them. When disabled, items are only hidden within Iris Gallery.</string>
-    <string name="settings_silent_vault_title">Prompt-Free Vault Management</string>
-    <string name="settings_silent_vault_desc_granted">All Files Access granted — vault operations are silent with zero system confirmation popups.</string>
-    <string name="settings_silent_vault_desc_prompt">Grant \'All Files Access\' so Iris can move and hide photos in the vault without Android confirmation popups.</string>
-    <string name="settings_vault_biometric_title">Biometric Lock for Private Vault</string>
-    <string name="settings_vault_biometric_desc">Require device credential/PIN when viewing locked vault items</string>
     <string name="settings_confirm_delete_title">Confirm Before Deleting</string>
     <string name="settings_confirm_delete_desc">Show confirmation dialog before moving items to trash or deleting permanently</string>
     <string name="settings_delete_mode_title">Default Delete Action</string>
@@ -605,33 +575,9 @@
     <string name="about_vid_engine_title">Video Engine</string>
     <string name="about_vid_engine_desc">Media3 ExoPlayer with gesture seeking, auto-play, and sensor rotation</string>
     <string name="about_features_title">Features</string>
-    <string name="about_features_desc">Pinch-zoom grid, Exif editor, trash bin, locked vault, duplicate scanner</string>
-
-    <!-- Notifications & Widgets -->
-    <string name="notification_channel_memories">Daily memories</string>
-    <string name="notification_channel_desc">Photos and videos from this day in past years</string>
-    <string name="notification_memory_waiting">%1$d memory waiting for you</string>
-    <string name="notification_memories_waiting">%1$d memories waiting for you</string>
-    <string name="memories_phrase_1">From this day</string>
-    <string name="memories_phrase_2">A look back</string>
-    <string name="memories_phrase_3">Remember this day?</string>
-    <string name="memories_phrase_4">Your story from today</string>
-    <string name="settings_section_memories">Memories &amp; Notifications</string>
-    <string name="setting_memories_notifications">Daily Memories notifications</string>
-    <string name="setting_memories_notifications_desc">Get a reminder when you have photos or videos from this day in past years</string>
-    <string name="setting_memories_time">Reminder time</string>
-    <string name="setting_memories_time_desc">Time of day to check and deliver memories</string>
-    <string name="memories_tip_title">Daily Memories</string>
-    <string name="memories_tip_desc">You can customize the reminder time or turn off these daily notifications anytime in Settings.</string>
+    <string name="about_features_desc">Pinch-zoom grid, Exif editor, trash bin, duplicate scanner</string>
 
     <!-- Toasts -->
-    <string name="toast_items_vaulted">%1$d item(s) moved to hidden vault</string>
-    <string name="toast_vault_index_failed">Couldn\'t save the vault index. Nothing was deleted, please try again.</string>
-    <string name="toast_vault_items_moved">%1$d item(s) moved to hidden vault</string>
-    <string name="toast_vault_items_locked_gallery">%1$d item(s) hidden in Iris Gallery</string>
-    <string name="toast_vault_items_restored">%1$d item(s) restored from vault</string>
-    <string name="toast_vault_items_deleted">%1$d item(s) permanently deleted</string>
-    <string name="toast_lock_cancelled">Lock cancelled</string>
     <string name="toast_could_not_request_removal">Could not request storage removal</string>
     <string name="toast_storage_permission_needed">Grant Storage permission to delete or restore files, then try again</string>
     <string name="toast_storage_permission_granted">Storage permission granted. Try the action again.</string>
@@ -690,14 +636,11 @@
 
     <!-- Phase 4 Strings -->
     <string name="action_set_as_wallpaper">Set as wallpaper</string>
-    <string name="action_lock_album">Lock album</string>
     <string name="action_exclude_folder">Exclude folder</string>
     <string name="action_edit_order">Edit order</string>
     <string name="action_done_editing">Done</string>
     <string name="action_move_to_top">Move to top</string>
     <string name="action_move_to_bottom">Move to bottom</string>
-    <string name="section_folder_view">Folder View</string>
-    <string name="section_folder_view_desc">Browse photos and videos by directory hierarchy</string>
     <string name="excluded_folders_title">Excluded folders</string>
     <string name="excluded_folders_desc">Manage folders hidden from the gallery</string>
     <string name="toast_folder_excluded">Folder excluded from gallery</string>
@@ -712,20 +655,8 @@
     <string name="filter_apps">Apps</string>
     <string name="sort_apply_this_album_only">Apply to this album only</string>
     <string name="album_options_title">Album options</string>
-    <string name="folder_up">Up</string>
-    <string name="folder_empty">No media found in this folder</string>
-    <string name="folder_section_folders">Folders (%1$d)</string>
-    <string name="folder_section_media">Media (%1$d)</string>
-    <string name="folder_items_count">%1$d items</string>
-    <string name="view_grid">Grid view</string>
-    <string name="view_list">List view</string>
-    <string name="vault_tab_albums">Albums</string>
-    <string name="vault_tab_all_photos">All Photos &amp; Videos</string>
-    <string name="lock_album_desc">Move this album and its contents to your private vault</string>
     <string name="action_exclude_album">Exclude album</string>
     <string name="exclude_album_desc">Hide this album from the gallery</string>
-    <string name="dialog_restore_album_title">Restore album</string>
-    <string name="dialog_restore_album_desc">Restore all %1$d items in %2$s to the gallery?</string>
     <string name="action_save_as">Save as…</string>
     <string name="export_format_title">Export format</string>
     <string name="format_jpeg_desc">Compressed, ideal for photos</string>
@@ -767,11 +698,9 @@
     <string name="editor_resize_scale">Scale: %1$d%%</string>
     <string name="editor_resize_result">Result: %1$d × %2$d px</string>
 
-    <!-- Trash & Vault Enhancements -->
+    <!-- Trash -->
     <string name="settings_system_trash_title">Use System Trash Bin</string>
     <string name="settings_system_trash_desc">Sync deleted media with Android system trash (MediaStore). When disabled, media is kept in Iris Gallery\'s private in-app trash.</string>
-    <string name="action_hide_in_iris">Hide in Iris Only</string>
-    <string name="toast_vault_restore_failed">Failed to restore items. Grant \'All Files Access\' in settings.</string>
 
     <!-- Wallpaper Settings & Targets -->
     <string name="wallpaper_choice_title">Set as wallpaper</string>
@@ -811,11 +740,8 @@
     <string name="dialog_choose_album_to_exclude_title">Select album to exclude</string>
     <string name="no_albums_to_exclude">No albums found</string>
 
-    <string name="action_filter">Filter</string>
-    <string name="filters">%1$s (%2$d)</string>
     <string name="filter_videos">Videos</string>
     <string name="empty_videos">No videos found</string>
-    <string name="filter_videos_count">%1$d Videos</string>
 
     <string name="viewer_secure_sharing_tip">Secure sharing: strip location or metadata before sharing. Tap to configure.</string>
     <string name="viewer_secure_sharing_tip_location">Secure sharing: GPS location is stripped before sharing. Tap to configure.</string>
@@ -856,21 +782,12 @@
     <string name="library_reset_order">Reset order</string>
     <string name="toast_press_back_again_to_exit">Press back again to exit</string>
 
-    <string name="tab_vault">Vault</string>
-    <string name="vault_unlock_title">Unlock Vault</string>
-    <string name="vault_unlock_subtitle">Authenticate to view your locked media</string>
-    <string name="vault_locked_title">Vault is locked</string>
-    <string name="action_unlock_folder">Unlock</string>
-    <string name="search_vault_placeholder">Search locked folder…</string>
-
     <string name="settings_grid_layout_title">Photo grid layout</string>
     <string name="settings_grid_layout_mosaic">Mosaic</string>
     <string name="settings_grid_layout_square">Square grid</string>
-    <string name="layout_mosaic_mode">Mosaic layout</string>
     <string name="settings_animate_gif_thumbs_title">Animate GIF thumbnails</string>
     <string name="settings_animate_gif_thumbs_desc">Play GIF animations directly in the grid (uses more battery)</string>
 
-    <string name="filter_show_hidden_items">Show hidden items</string>
     <string name="settings_show_hidden_items_title">Show hidden items</string>
     <string name="settings_show_hidden_items_desc">Include dot-prefixed files and .nomedia folders in the gallery</string>
     <string name="hidden_items_permission_title">All files access needed</string>
@@ -881,14 +798,6 @@
     <string name="search_albums_and_media_placeholder">Search %1$d albums &amp; media…</string>
     <string name="global_search_media_header">Matching media (%1$d)</string>
 
-    <string name="albums_view_options_title">View options</string>
-    <string name="albums_view_type_label">View type</string>
-    <string name="albums_group_subfolders">Group direct subfolders</string>
-    <string name="albums_group_subfolders_desc">Combine child folders under their parent folder tile</string>
-    <string name="albums_hierarchy_depth_title">Auto-group by folder depth</string>
-    <string name="albums_hierarchy_depth_desc">Merge nested folders into their parent directory at the chosen level</string>
-    <string name="albums_hierarchy_depth_off">Off</string>
-    <string name="albums_hierarchy_depth_level">Level %1$d</string>
     <string name="album_subfolders_count">%1$d folders</string>
     <string name="album_group_count">%1$d albums</string>
 
@@ -986,28 +895,26 @@
     <string name="selection_action_move">Move to album</string>
     <string name="selection_action_copy">Copy to album</string>
     <string name="selection_action_favorite">Favorite</string>
-    <string name="selection_action_lock">Move to Vault</string>
     <string name="selection_action_delete">Delete</string>
     <string name="selection_action_delete_permanent">Delete permanently</string>
     <string name="selection_action_select_all">Select all</string>
 
     <string name="settings_section_nav_behavior">Navigation &amp; Behavior</string>
     <string name="settings_section_privacy_security">Privacy &amp; Security</string>
-    <string name="settings_hub_appearance_desc">Theme, AMOLED black, Material You, accents</string>
-    <string name="settings_hub_layout_desc">Mosaic or square grid, corners, spacing, tile size</string>
+    <string name="settings_hub_appearance_desc">Theme, pure black, dynamic colors and accent palette</string>
+    <string name="settings_hub_layout_desc">Grid, timeline, RAW pairs and hidden items</string>
     <string name="settings_hub_badges_desc">Timeline headers, date formats, media badges</string>
-    <string name="settings_hub_viewer_desc">Header style, video playback, gestures, zoom</string>
+    <string name="settings_hub_viewer_desc">Video playback, gestures, filmstrip and editor</string>
     <string name="settings_hub_nav_behavior_desc">Tabs, floating bar, selection toolbar, editor</string>
-    <string name="settings_hub_privacy_desc">App lock, Vault, delete mode, secure sharing</string>
-    <string name="settings_hub_memories_desc">Memories notifications and reminder schedule</string>
-    <string name="settings_hub_storage_desc">Backup, rescan media, excluded folders, cache, reset</string>
+    <string name="settings_hub_privacy_desc">App lock, delete mode, secure sharing</string>
+    <string name="settings_hub_storage_desc">Cloud and local backups, media scan and cache</string>
     <string name="settings_backup_title">Backup &amp; Restore</string>
-    <string name="settings_backup_desc">Export or restore app settings, favorites, album groups, pinned albums, custom order, covers, and excluded folders. Media and vault files are not included.</string>
+    <string name="settings_backup_desc">Export or restore app settings, favorites, album groups, pinned albums, custom order, covers, and excluded folders. Media files are not included.</string>
     <string name="settings_backup_export">Export</string>
     <string name="settings_backup_import">Import</string>
     <string name="settings_backup_restore_dialog_title">Restore backup?</string>
     <string name="settings_backup_exported_at">Exported %1$s</string>
-    <string name="settings_backup_restore_dialog_desc">This replaces your current app settings and organization (%1$d album groups, %2$d pinned albums, %3$d excluded folders, %4$d favorites). Your App Lock PIN and Vault files stay untouched.</string>
+    <string name="settings_backup_restore_dialog_desc">This replaces your current app settings and organization (%1$d album groups, %2$d pinned albums, %3$d excluded folders, %4$d favorites). Your App Lock PIN stays unchanged.</string>
     <string name="settings_backup_restore_confirm">Restore</string>
     <string name="toast_backup_exported">Backup exported</string>
     <string name="toast_backup_export_failed">Could not export backup</string>
@@ -1044,29 +951,4 @@
     <string name="notification_channel_backup">Automatic backups</string>
     <string name="notification_auto_backup_failed_title">Automatic backup failed</string>
     <string name="notification_auto_backup_failed_desc">Could not write to your backup folder. Open Settings to check folder access.</string>
-    <string name="settings_vault_backup_title">Encrypted Vault Backup</string>
-    <string name="settings_vault_backup_desc">Export your private Vault photos and videos as a single password-encrypted .irisvault file (AES-256-GCM) so you can safely move or sync them off-device.</string>
-    <string name="settings_vault_backup_status">%1$d items in Vault · %2$s</string>
-    <string name="settings_vault_backup_empty">Your Vault is currently empty</string>
-    <string name="settings_vault_backup_export">Export Vault</string>
-    <string name="settings_vault_backup_import">Import Vault</string>
-    <string name="settings_vault_backup_password_title">Set backup password</string>
-    <string name="settings_vault_backup_password_desc">Choose a strong password to encrypt this Vault backup. If you forget it, the backup cannot be recovered.</string>
-    <string name="settings_vault_backup_password_label">Password</string>
-    <string name="settings_vault_backup_password_confirm_label">Confirm password</string>
-    <string name="settings_vault_backup_password_too_short">Use at least 6 characters</string>
-    <string name="settings_vault_backup_password_mismatch">Passwords do not match</string>
-    <string name="settings_vault_backup_unlock_title">Unlock Vault backup</string>
-    <string name="settings_vault_backup_unlock_desc">Enter the password used to encrypt this Vault archive. Imported items are merged into your Vault and duplicates are skipped.</string>
-    <string name="settings_vault_backup_wrong_password">Incorrect password</string>
-    <string name="settings_vault_backup_progress_export_title">Encrypting Vault…</string>
-    <string name="settings_vault_backup_progress_import_title">Restoring Vault…</string>
-    <string name="settings_vault_backup_progress_count">%1$d / %2$d items</string>
-    <string name="toast_vault_backup_exported">Exported %1$d encrypted Vault items</string>
-    <string name="toast_vault_backup_export_failed">Could not export Vault backup</string>
-    <string name="toast_vault_backup_invalid">Selected file is not a valid Iris Vault backup</string>
-    <string name="toast_vault_backup_imported">Restored %1$d Vault items</string>
-    <string name="toast_vault_backup_imported_with_skipped">Restored %1$d Vault items (%2$d duplicates skipped)</string>
-    <string name="toast_vault_backup_all_duplicates">All %1$d Vault items are already in your Vault</string>
-    <string name="toast_vault_backup_import_failed">Could not restore Vault backup</string>
 </resources>

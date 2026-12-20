@@ -83,7 +83,7 @@ com.iris.gallery
 - **Built-in Photo Editor**: Crop with aspect presets, rotate, flip, adjustments (Brightness, Contrast, Saturation, Warmth), freehand blur/pixelate brushes, resize, and external editor integration (Snapseed, Lightroom, ImageToolbox).
 - **High-Res Viewer & EXIF/GPS Inspector**: Hardware canvas rendering with multi-level zoom (up to 7×), detailed camera metadata (ISO, aperture, shutter speed, focal length), and one-tap map location launcher.
 - **Media3 Video Player**: Powered by ExoPlayer with sensor-aware hardware rotation, gesture seeking, auto-play, and mute controls.
-- **App Lock & Private Vault**: Protect the entire app or media picker with a custom PIN and biometric fingerprint unlock, plus a dedicated encrypted vault for sensitive media.
+- **App Lock** lets you protect the app and media picker with a PIN or fingerprint.
 - **Safe 30-Day Trash**: Move deleted items to the trash with easy restoration or one-tap permanent purge.
 - **Album Management**: Create custom albums, move/copy media between folders, customize album covers, pin favorites, and sort by name, date, or count.
 - **Duplicate & Similar Photo Finder**: Scan and clean up redundant media to reclaim device storage.
@@ -119,7 +119,7 @@ Open **Settings → Storage & Reset → Cloud photo backup**. To access a Dav_al
 
 **Save and view photos** lists the remote library. Tap a preview to see the original and download one photo, or use **Download all**. Restored images appear in the Android gallery under `Pictures/Iris Cloud`. Iris reads original files from `MyPhotos/<milliseconds>_<filename>` and optional JPEG previews from `MyPhotos/.thumbs/<same name>`. If a thumbnail is missing, the preview uses the original. This can increase data usage.
 
-**Back up** uploads visible JPEG, PNG, WebP, GIF, HEIC, HEIF, AVIF and BMP photos, with their available metadata. It excludes videos, private vault items, trash, hidden files and excluded folders. Matching files may be downloaded for comparison. Keep the screen open during transfers. A later run skips matching copies. Deletions are never propagated. Settings JSON and encrypted vault backups remain separate.
+**Back up** uploads visible JPEG, PNG, WebP, GIF, HEIC, HEIF, AVIF and BMP photos, with their available metadata. It excludes videos, trash, hidden files and excluded folders. Matching files may be downloaded for comparison. Keep the screen open during transfers. A later run skips matching copies. Deletions are never propagated. Settings are backed up separately as JSON.
 
 ### Keep photos visible after removing local originals
 

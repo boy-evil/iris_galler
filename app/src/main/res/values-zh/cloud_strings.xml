@@ -29,7 +29,7 @@
     <string name="cloud_get_original">下载原图</string>
     <string name="cloud_downloading">正在下载原图…</string>
     <string name="cloud_saved">原图已保存到相册</string>
-    <string name="settings_hub_storage_desc">本地备份、媒体扫描、文件夹与缓存</string>
+    <string name="settings_hub_storage_desc">云备份、本地备份、媒体扫描与缓存</string>
     <string name="cloud_title">图片云备份</string>
     <string name="cloud_description">使用 WebDAV 或 S3 备份和下载图片，兼容 Dav_album。</string>
     <string name="cloud_hint">请填写 Dav_album 使用的服务器地址或存储桶，无需追加 MyPhotos。连接后会在本机加密保存此账号并加载预览。上传需手动确认。</string>

@@ -135,7 +135,7 @@ object BackupManager {
 
         val libraryObj = root.optJSONObject("library")
         val (restoredLibrary, restoredTitles) = if (libraryObj != null) {
-            deserializeLibrary(libraryObj, currentLibrary, albumResolver, mediaResolver)
+            deserializeLibrary(libraryObj, albumResolver, mediaResolver)
         } else {
             currentLibrary to emptyMap()
         }
@@ -216,12 +216,10 @@ object BackupManager {
         put("doubleTapZoomLevel", s.doubleTapZoomLevel.toDouble())
         put("multiStageZoom", s.multiStageZoom)
         put("startupTab", s.startupTab.name)
-        put("mediaFilter", s.mediaFilter)
         put("showMediaTab", s.showMediaTab)
         put("showAlbumsTab", s.showAlbumsTab)
         put("showFavoritesTab", s.showFavoritesTab)
         put("showLibraryTab", s.showLibraryTab)
-        put("showVaultTab", s.showVaultTab)
         put("showAlbumFilterChips", s.showAlbumFilterChips)
         put("tiltNavIcons", s.tiltNavIcons)
         put("navBarStyle", s.navBarStyle.name)
@@ -229,8 +227,6 @@ object BackupManager {
         put("useFloatingSelectionToolbar", s.useFloatingSelectionToolbar)
         put("selectionPillActions", JSONArray(s.selectionPillActions))
         put("albumPickerSort", s.albumPickerSort.name)
-        put("biometricLockEnabled", s.biometricLockEnabled)
-        put("vaultHideFromStorage", s.vaultHideFromStorage)
         put("appLockBiometricsEnabled", s.appLockBiometricsEnabled)
         put("confirmDelete", s.confirmDelete)
         put("deleteMode", s.deleteMode.name)
@@ -243,9 +239,6 @@ object BackupManager {
         put("lastUsedVideoEditorId", s.lastUsedVideoEditorId)
         put("editorOverwriteOriginal", s.editorOverwriteOriginal)
         put("language", s.language)
-        put("memoriesNotificationEnabled", s.memoriesNotificationEnabled)
-        put("memoriesNotificationHour", s.memoriesNotificationHour)
-        put("memoriesNotificationMinute", s.memoriesNotificationMinute)
         put("secureSharingMode", s.secureSharingMode.name)
     }
 
@@ -278,17 +271,11 @@ object BackupManager {
         val showAlbumsTab = obj.optBoolean("showAlbumsTab", defaults.showAlbumsTab)
         val showFavoritesTab = obj.optBoolean("showFavoritesTab", defaults.showFavoritesTab)
         val showLibraryTab = obj.optBoolean("showLibraryTab", defaults.showLibraryTab)
-        val showVaultTab = obj.optBoolean("showVaultTab", defaults.showVaultTab)
-        if (!showMediaTab && !showAlbumsTab && !showFavoritesTab && !showLibraryTab && !showVaultTab) {
+        if (!showMediaTab && !showAlbumsTab && !showFavoritesTab && !showLibraryTab) {
             showMediaTab = true
         }
 
-        val parsedStartupTab = parseEnum(obj.optString("startupTab"), defaults.startupTab)
-        val startupTab = if (!showVaultTab && parsedStartupTab == StartupTab.VAULT) {
-            StartupTab.MEDIA
-        } else {
-            parsedStartupTab
-        }
+        val startupTab = parseEnum(obj.optString("startupTab"), defaults.startupTab)
 
         val rawShowHidden = obj.optBoolean("showHiddenItems", defaults.showHiddenItems)
         val safeShowHidden = if (rawShowHidden && Build.VERSION.SDK_INT >= 30 && !hasAllFilesAccess) {
@@ -343,12 +330,10 @@ object BackupManager {
             doubleTapZoomLevel = obj.optDouble("doubleTapZoomLevel", defaults.doubleTapZoomLevel.toDouble()).toFloat().coerceIn(1.5f, 5.0f),
             multiStageZoom = obj.optBoolean("multiStageZoom", defaults.multiStageZoom),
             startupTab = startupTab,
-            mediaFilter = obj.optInt("mediaFilter", defaults.mediaFilter).coerceIn(0, 2),
             showMediaTab = showMediaTab,
             showAlbumsTab = showAlbumsTab,
             showFavoritesTab = showFavoritesTab,
             showLibraryTab = showLibraryTab,
-            showVaultTab = showVaultTab,
             showAlbumFilterChips = obj.optBoolean("showAlbumFilterChips", defaults.showAlbumFilterChips),
             tiltNavIcons = obj.optBoolean("tiltNavIcons", defaults.tiltNavIcons),
             navBarStyle = parseEnum(obj.optString("navBarStyle"), defaults.navBarStyle),
@@ -356,8 +341,6 @@ object BackupManager {
             useFloatingSelectionToolbar = obj.optBoolean("useFloatingSelectionToolbar", defaults.useFloatingSelectionToolbar),
             selectionPillActions = pillActions,
             albumPickerSort = parseEnum(obj.optString("albumPickerSort"), defaults.albumPickerSort),
-            biometricLockEnabled = obj.optBoolean("biometricLockEnabled", defaults.biometricLockEnabled),
-            vaultHideFromStorage = obj.optBoolean("vaultHideFromStorage", defaults.vaultHideFromStorage),
             appLockBiometricsEnabled = obj.optBoolean("appLockBiometricsEnabled", defaults.appLockBiometricsEnabled),
             confirmDelete = obj.optBoolean("confirmDelete", defaults.confirmDelete),
             deleteMode = parseEnum(obj.optString("deleteMode"), defaults.deleteMode),
@@ -370,9 +353,6 @@ object BackupManager {
             lastUsedVideoEditorId = obj.optString("lastUsedVideoEditorId", defaults.lastUsedVideoEditorId),
             editorOverwriteOriginal = obj.optBoolean("editorOverwriteOriginal", defaults.editorOverwriteOriginal),
             language = safeLang,
-            memoriesNotificationEnabled = obj.optBoolean("memoriesNotificationEnabled", defaults.memoriesNotificationEnabled),
-            memoriesNotificationHour = obj.optInt("memoriesNotificationHour", defaults.memoriesNotificationHour).coerceIn(0, 23),
-            memoriesNotificationMinute = obj.optInt("memoriesNotificationMinute", defaults.memoriesNotificationMinute).coerceIn(0, 59),
             secureSharingMode = parseEnum(obj.optString("secureSharingMode"), defaults.secureSharingMode),
         )
     }
@@ -383,11 +363,8 @@ object BackupManager {
         imagesById: Map<Long, MediaImage>,
         albumsById: Map<Long, AlbumLookupEntry>,
     ): JSONObject = JSONObject().apply {
-        put("libraryOrder", JSONArray(library.libraryOrder))
         put("albumSort", library.albumSort.name)
         put("albumMediaSort", library.albumMediaSort.name)
-        put("vaultAlbumSort", library.vaultAlbumSort.name)
-        put("vaultMediaSort", library.vaultMediaSort.name)
         put("excludedFolders", JSONArray(library.excludedFolders.sorted()))
         put("pinnedAlbums", serializeAlbumRefs(library.pinnedAlbums, albumsById))
         put("albumOrder", serializeAlbumRefs(library.albumOrder, albumsById))
@@ -455,19 +432,9 @@ object BackupManager {
 
     private fun deserializeLibrary(
         obj: JSONObject,
-        current: LibraryPreferencesState,
         albumResolver: AlbumRefResolver,
         mediaResolver: MediaRefResolver,
     ): Pair<LibraryPreferencesState, Map<Long, String>> {
-        val rawLibraryOrder = obj.optJSONArray("libraryOrder")?.let { arr ->
-            buildList {
-                for (i in 0 until arr.length()) {
-                    val value = arr.optString(i)
-                    if (value.isNotBlank()) add(value)
-                }
-            }
-        } ?: current.libraryOrder
-
         val excludedFolders = obj.optJSONArray("excludedFolders")?.let { arr ->
             buildSet {
                 for (i in 0 until arr.length()) {
@@ -553,18 +520,14 @@ object BackupManager {
         }
 
         val state = LibraryPreferencesState(
-            lockedMedia = current.lockedMedia,
             pinnedAlbums = pinnedAlbums,
             albumCovers = albumCovers,
             albumOrder = albumOrder,
-            libraryOrder = normalizeLibraryOrder(rawLibraryOrder),
             albumSort = parseEnum(obj.optString("albumSort"), AlbumSort.NEWEST),
             albumMediaSort = parseEnum(obj.optString("albumMediaSort"), MediaSort.DATE_DESC),
             albumMediaSortOverrides = sortOverrides,
             excludedFolders = excludedFolders,
             albumGroups = albumGroups,
-            vaultAlbumSort = parseEnum(obj.optString("vaultAlbumSort"), AlbumSort.NEWEST),
-            vaultMediaSort = parseEnum(obj.optString("vaultMediaSort"), MediaSort.DATE_DESC),
         )
         return state to customTitles
     }
