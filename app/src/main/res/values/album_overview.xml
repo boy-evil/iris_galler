@@ -1,0 +1,17 @@
+<resources>
+    <string name="album_overview_all">All photos</string>
+    <string name="album_overview_captures">Screen captures</string>
+    <string name="album_overview_more">More albums</string>
+    <string name="album_overview_other">Other albums</string>
+    <string name="album_overview_folders">All albums</string>
+    <string name="album_overview_types">Media categories</string>
+    <string name="album_overview_manage">Organize photos</string>
+    <string name="album_overview_gif">GIFs</string>
+    <string name="album_overview_motion">Motion photos</string>
+    <string name="album_overview_document">Documents</string>
+    <string name="album_overview_hd">High resolution</string>
+    <string name="album_overview_panorama">Panoramas</string>
+    <string name="album_overview_empty">No matching items</string>
+    <string name="album_overview_hint">Folders and filenames identify this category.</string>
+    <string name="album_overview_hd_hint">Photos with at least 8 megapixels.</string>
+</resources>

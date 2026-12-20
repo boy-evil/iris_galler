@@ -406,6 +406,7 @@ internal fun GalleryScaffold(
     var selectedId by remember { mutableStateOf<Long?>(null) }
     var externalMedia by remember { mutableStateOf<MediaImage?>(null) }
     var viewerImages by remember { mutableStateOf<List<MediaImage>?>(null) }
+    var albumPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(AlbumPage.OVERVIEW) }
     var selectedAlbumId by remember { mutableStateOf<Long?>(null) }
     var selectedAlbumGroupId by remember { mutableStateOf<String?>(null) }
     var selectedFolderClusterPath by remember { mutableStateOf<String?>(null) }
@@ -581,12 +582,14 @@ internal fun GalleryScaffold(
     var pendingRestoreAlbum by remember { mutableStateOf<MediaAlbum?>(null) }
     var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
     val photoGridState = androidx.compose.runtime.key(mediaFilter) { rememberLazyGridState() }
-    val albumGridState = rememberLazyGridState()
-    val albumPhotoGridState = rememberLazyGridState()
+    val overviewGridState = rememberLazyGridState()
+    val albumGridState = androidx.compose.runtime.key(albumPage, selectedAlbumGroupId, selectedFolderClusterPath) {
+        rememberLazyGridState()
+    }
+    val albumPhotoGridState = androidx.compose.runtime.key(albumPage, selectedAlbumId) { rememberLazyGridState() }
     val favoriteGridState = rememberLazyGridState()
     val libraryGridState = rememberLazyGridState()
     val mediaTabLabel = stringResource(R.string.tab_media)
-    val albumsTabLabel = stringResource(R.string.tab_albums)
     val favoritesTabLabel = stringResource(R.string.tab_favorites)
     val libraryTabLabel = stringResource(R.string.tab_library)
     val photoCellSize = customCellSize
@@ -645,7 +648,23 @@ internal fun GalleryScaffold(
     val albumSearchFocus = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val albumCount = remember(allHierarchyAlbums) { allHierarchyAlbums.size }
-    val isAlbumsRoot = destination == 1 && selectedAlbumId == null
+    val isAlbumsRoot = destination == 1 && selectedAlbumId == null && !albumPage.showsMedia
+    val overviewVisible = albumPage == AlbumPage.OVERVIEW && activeAlbumGroup == null &&
+        activeFolderCluster == null && !isAlbumSearching && !isEditingAlbumOrder
+    val isAlbumTrash = albumPage == AlbumPage.TRASH
+    val canSearchAlbumMedia = (selectedAlbum != null || albumPage.showsMedia) && !isAlbumTrash
+    val isTrashSelection = (destination == 3 && librarySection == "trash") || (destination == 1 && isAlbumTrash)
+    fun leaveAlbumPage() {
+        when {
+            isEditingAlbumOrder -> isEditingAlbumOrder = false
+            selectedAlbumId != null -> selectedAlbumId = null
+            activeAlbumGroup != null || activeFolderCluster != null -> {
+                selectedAlbumGroupId = null
+                selectedFolderClusterPath = null
+            }
+            else -> albumPage = AlbumPage.OVERVIEW
+        }
+    }
 
     LaunchedEffect(isVaultSearching) {
         if (isVaultSearching) {
@@ -678,8 +697,8 @@ internal fun GalleryScaffold(
         }
     }
 
-    LaunchedEffect(destination, librarySection, selectedAlbumId) {
-        val canSearch = destination == 0 || destination == 2 || (destination == 1 && selectedAlbumId != null)
+    LaunchedEffect(destination, librarySection, selectedAlbumId, albumPage) {
+        val canSearch = destination == 0 || destination == 2 || (destination == 1 && canSearchAlbumMedia)
         if (!canSearch && isFileSearching) {
             isFileSearching = false
             fileSearchQuery = ""
@@ -704,10 +723,25 @@ internal fun GalleryScaffold(
             else -> displayedMedia
         }
     }
+    val albumHighlights = androidx.compose.runtime.produceState<AlbumHighlights?>(null, images) {
+        value = withContext(Dispatchers.Default) { buildHighlights(images) }
+    }.value
+    val collection = when (val page = albumPage) {
+        AlbumPage.OVERVIEW, AlbumPage.FOLDERS, AlbumPage.OTHER -> selectedAlbum?.images
+        AlbumPage.ALL, AlbumPage.FAVORITES, AlbumPage.CAMERA, AlbumPage.VIDEOS, AlbumPage.CAPTURES ->
+            albumHighlights?.media(albumPage, favoriteImages)
+        AlbumPage.TRASH -> trashed
+        else -> androidx.compose.runtime.key(page) {
+            // Motion-photo detection can inspect neighboring files. Keep it off the UI thread.
+            androidx.compose.runtime.produceState<List<MediaImage>?>(null, images) {
+                value = withContext(Dispatchers.IO) { filterAlbumCategory(images, page) }
+            }.value
+        }
+    }
     val effectiveAlbumMediaSort = selectedAlbum?.id?.let { albumMediaSortOverrides[it] } ?: albumMediaSort
-    val displayedAlbumPhotos = remember(selectedAlbum, fileSearchQuery, effectiveAlbumMediaSort, settings.timelineDateSource) {
-        selectedAlbum?.let { album ->
-            val filtered = filterMediaList(album.images, fileSearchQuery)
+    val displayedAlbumPhotos = remember(collection, fileSearchQuery, effectiveAlbumMediaSort, settings.timelineDateSource) {
+        collection?.let { media ->
+            val filtered = filterMediaList(media, fileSearchQuery)
             when (effectiveAlbumMediaSort) {
                 MediaSort.DATE_DESC -> filtered.sortedWith(com.iris.gallery.data.timelineComparator(settings.timelineDateSource))
                 MediaSort.DATE_ASC -> filtered.sortedWith(
@@ -765,7 +799,7 @@ internal fun GalleryScaffold(
         destination == 3 && librarySection == "formats" -> currentFiltered
         destination == 3 && librarySection == "trash" -> trashed
         isVaultActive -> activeVaultMedia
-        destination == 1 && selectedAlbum != null -> displayedAlbumPhotos
+        destination == 1 && (selectedAlbum != null || albumPage.showsMedia) -> displayedAlbumPhotos
         destination == 2 -> displayedFavoritePhotos
         else -> displayedItems
     }
@@ -897,6 +931,7 @@ internal fun GalleryScaffold(
             }
             if (current == index) {
                 if (targetTab == GalleryTab.ALBUMS) {
+                    albumPage = AlbumPage.OVERVIEW
                     selectedAlbumId = null
                     selectedAlbumGroupId = null
                     selectedFolderClusterPath = null
@@ -919,7 +954,6 @@ internal fun GalleryScaffold(
     var showSelectionPillCustomizer by remember { mutableStateOf(false) }
     val useFloatingNavBar = !isWideScreen && settings.navBarStyle == NavBarStyle.FLOATING
 
-    val isTrashSelection = destination == 3 && librarySection == "trash"
     val selectedMediaForFav = remember(activeMedia, selectedIds) {
         if (selectedIds.isEmpty()) emptyList() else activeMedia.filter { it.id in selectedIds }
     }
@@ -999,14 +1033,17 @@ internal fun GalleryScaffold(
         }
     }
 
-    val inSubpage = (destination == 1 && (selectedAlbum != null || activeAlbumGroup != null || activeFolderCluster != null)) ||
+    val inSubpage = (destination == 1 && (albumPage != AlbumPage.OVERVIEW || selectedAlbum != null || activeAlbumGroup != null || activeFolderCluster != null)) ||
         (destination == 3 && librarySection != null) || (destination == 4 && selectedLockedAlbum != null)
-    val canSearchOnScreen = destination == 0 || destination == 2 || (destination == 1 && selectedAlbum != null)
+    val canSearchOnScreen = destination == 0 || destination == 2 || (destination == 1 && canSearchAlbumMedia)
     val searching = selectedIds.isEmpty() && ((isVaultSearching && isVaultActive && lockedAuthorized) ||
         (isAlbumSearching && isAlbumsRoot) || (isFileSearching && canSearchOnScreen))
     val rootHeader = !inSubpage && !searching && selectedIds.isEmpty()
     val showNavigation = visibleTabs.size > 1 && rootHeader
     val headerScroll = rememberHeaderScroll(Triple(currentVisibleTab, inSubpage, mediaFilter))
+    val overviewScrolled by remember(overviewGridState) {
+        androidx.compose.runtime.derivedStateOf { overviewGridState.firstVisibleItemIndex > 0 }
+    }
     val navigation: @Composable () -> Unit = {
         GalleryNavigation(
             visibleTabs, navVisibleTab, settings.navLabelMode, settings.tiltNavIcons,
@@ -1021,7 +1058,7 @@ internal fun GalleryScaffold(
           if (!(destination == 3 && librarySection == "folder_view")) {
             IrisTopBar(
                 large = rootHeader,
-                compact = headerScroll.compact,
+                compact = headerScroll.compact || (destination == 1 && overviewVisible && overviewScrolled),
                 title = {
                     if (searching && isVaultSearching && isVaultActive && lockedAuthorized) {
                         IrisSearchField(vaultSearchQuery, { vaultSearchQuery = it },
@@ -1043,6 +1080,7 @@ internal fun GalleryScaffold(
                                 destination == 1 && selectedAlbum != null -> selectedAlbum!!.name
                                 destination == 1 && activeAlbumGroup != null -> activeAlbumGroup.name
                                 destination == 1 && activeFolderCluster != null -> activeFolderCluster.name
+                                destination == 1 -> stringResource(albumPage.title)
                                 destination == 3 && librarySection == "trash" -> stringResource(R.string.section_trash)
                                 isVaultActive -> if (selectedLockedAlbum != null) selectedLockedAlbum!! else stringResource(R.string.section_locked)
                                 destination == 3 && librarySection == "duplicates" -> stringResource(R.string.section_duplicates)
@@ -1052,7 +1090,6 @@ internal fun GalleryScaffold(
                                 destination == 3 && librarySection == "folder_view" -> stringResource(R.string.section_folder_view)
                                 destination == 3 && librarySection != null -> librarySection!!.replaceFirstChar { it.uppercase() }
                                 destination == 2 -> favoritesTabLabel
-                                destination == 1 -> albumsTabLabel
                                 destination == 3 -> libraryTabLabel
                                 else -> mediaTabLabel
                             }
@@ -1088,16 +1125,10 @@ internal fun GalleryScaffold(
                         }
                     } else if (selectedIds.isNotEmpty()) {
                         IconButton(onClick = ::clearSelection) { Icon(Icons.Outlined.Close, stringResource(R.string.action_clear_selection)) }
-                    } else if (destination == 1 && selectedAlbum != null) {
-                        IconButton(onClick = {
-                            selectedAlbumId = null
-                            if (isFileSearching) { isFileSearching = false; fileSearchQuery = "" }
-                        }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, albumsTabLabel) }
-                    } else if (destination == 1 && (activeAlbumGroup != null || activeFolderCluster != null)) {
-                        IconButton(onClick = {
-                            selectedAlbumGroupId = null
-                            selectedFolderClusterPath = null
-                        }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, albumsTabLabel) }
+                    } else if (destination == 1 && inSubpage) {
+                        IconButton(onClick = ::leaveAlbumPage) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back))
+                        }
                     } else if (isVaultActive && selectedLockedAlbum != null) {
                         IconButton(onClick = { selectedLockedAlbum = null }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.section_locked)) }
                     } else if (destination == 3 && librarySection != null) {
@@ -1121,13 +1152,13 @@ internal fun GalleryScaffold(
                             )
                         }
                     } else if (!searching) {
-                        val canSearch = destination == 0 || destination == 2 || (destination == 1 && selectedAlbum != null)
+                        val canSearch = destination == 0 || destination == 2 || (destination == 1 && canSearchAlbumMedia)
                         if (canSearch && !isFileSearching) {
                             IconButton(onClick = { isFileSearching = true }) {
                                 Icon(Icons.Outlined.Search, stringResource(R.string.action_search))
                             }
                         }
-                        if (destination == 3 && librarySection == "trash" && trashed.isNotEmpty()) {
+                        if (isTrashSelection && trashed.isNotEmpty()) {
                             TextButton(onClick = { confirmEmptyTrash = true }) {
                                 Icon(Icons.Outlined.DeleteForever, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
                                 Spacer(Modifier.width(4.dp))
@@ -1339,7 +1370,7 @@ internal fun GalleryScaffold(
                             IconButton(onClick = { isAlbumSearching = true }) {
                                 Icon(Icons.Outlined.Search, stringResource(R.string.action_search))
                             }
-                            AlbumSortChip(
+                            if (!overviewVisible) AlbumSortChip(
                                 sort = albumSort,
                                 expanded = albumSortMenuExpanded,
                                 onExpandedChange = { albumSortMenuExpanded = it },
@@ -1355,6 +1386,7 @@ internal fun GalleryScaffold(
                                     onCreate = { showCreateAlbumGroupDialog = true },
                                     onViewOptions = { showAlbumsViewOptionsDialog = true },
                                     onReorder = {
+                                        albumPage = AlbumPage.FOLDERS
                                         onSetAlbumSort(AlbumSort.CUSTOM)
                                         isEditingAlbumOrder = true
                                     },
@@ -1368,7 +1400,7 @@ internal fun GalleryScaffold(
                                 }
                             }
                         }
-                        if (isEditingAlbumOrder && destination == 1 && !inSubpage) {
+                        if (isEditingAlbumOrder && destination == 1) {
                             IconButton(onClick = { isEditingAlbumOrder = false }) {
                                 Icon(Icons.Filled.Check, stringResource(R.string.action_done_editing),
                                     tint = MaterialTheme.colorScheme.primary)
@@ -1395,6 +1427,15 @@ internal fun GalleryScaffold(
                     }
                 },
                 bottom = {
+                    if (destination == 1 && albumPage.showsMedia && !searching && selectedIds.isEmpty()) {
+                        val hint = when (albumPage) {
+                            AlbumPage.DOCUMENT -> R.string.album_overview_hint
+                            AlbumPage.HD -> R.string.album_overview_hd_hint
+                            else -> null
+                        }
+                        if (hint != null) Text(stringResource(hint), Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     if (destination == 0 && rootHeader) {
                         MediaFilters(
                             mediaFilter, displayedMedia.size, displayedPhotos.size, displayedVideos.size,
@@ -1455,7 +1496,7 @@ internal fun GalleryScaffold(
           key = { index -> visibleTabs.getOrNull(index)?.destination ?: -(index + 1) },
           beyondViewportPageCount = (visibleTabs.size - 1).coerceIn(0, 4),
           userScrollEnabled = !searching && !isEditingAlbumOrder && !isEditingLibraryOrder && selectedIds.isEmpty() &&
-              selectedAlbum == null &&
+              albumPage == AlbumPage.OVERVIEW && selectedAlbum == null &&
               selectedAlbumGroupId == null &&
               selectedFolderClusterPath == null &&
               (!isVaultActive || selectedLockedAlbum == null) &&
@@ -1533,8 +1574,16 @@ internal fun GalleryScaffold(
                 }
               ) {
                 CompositionLocalProvider(LocalOverscrollConfiguration provides null) {
-                  if (selectedAlbum != null) {
-                    if (displayedAlbumPhotos.isNotEmpty()) PhotoGrid(
+                  if (overviewVisible && selectedAlbum == null && albumHighlights == null) {
+                    Box(Modifier.fillMaxSize().padding(gridPadding), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                  } else if (selectedAlbum != null || albumPage.showsMedia) {
+                    if (collection == null) {
+                        Box(Modifier.fillMaxSize().padding(gridPadding), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                    } else if (displayedAlbumPhotos.isNotEmpty()) PhotoGrid(
                       displayedAlbumPhotos, gridPadding, albumPhotoGridState, cellSize = activeGridCellSize, onCellSizeChange = activeOnCellSizeChange,
                       layoutMode = settings.photoGridLayout,
                       animateGifThumbnails = settings.animateGifThumbnails,
@@ -1556,12 +1605,28 @@ internal fun GalleryScaffold(
                       onSetSelection = if (onPick == null) ::setSelection else null,
                       onSetBatchSelection = if (onPick == null) ::setBatchSelection else null,
                       onSetDateSelection = if (onPick == null) ::setDateSelection else null,
+                      showFavoriteBadge = !isAlbumTrash && albumPage != AlbumPage.FAVORITES,
                       onRegisterBoundsResolver = { boundsResolvers["album"] = it },
                     ) { if (selectedIds.isNotEmpty()) toggleSelection(it.id) else if (onPick != null) onPick(it) else { activeViewerSourceKey = "album"; viewerImages = displayedAlbumPhotos; selectedId = it.id } }
                     else if (fileSearchQuery.isNotBlank()) EmptyState(stringResource(R.string.empty_search_files, fileSearchQuery), gridPadding)
-                    else EmptyState(stringResource(R.string.empty_photos), gridPadding)
+                    else EmptyState(stringResource(when (albumPage) {
+                        AlbumPage.TRASH -> R.string.empty_trash
+                        AlbumPage.FAVORITES -> R.string.empty_favorites
+                        AlbumPage.VIDEOS -> R.string.empty_videos
+                        else -> R.string.album_overview_empty
+                    }), gridPadding)
                   } else AlbumsGrid(
                     images = images,
+                    overview = if (overviewVisible && albumHighlights != null) AlbumOverviewState(
+                        highlights = albumHighlights,
+                        favorites = favoriteImages,
+                        grid = overviewGridState,
+                        trashCount = if (onPick == null) trashed.size else null,
+                        onPage = { next -> albumPage = next },
+                        onCreateGroup = { showCreateAlbumGroupDialog = true },
+                    ) else null,
+                    remainingOnly = albumPage == AlbumPage.OTHER && activeAlbumGroup == null &&
+                        activeFolderCluster == null && !isAlbumSearching,
                     searchQuery = albumSearchQuery,
                     onClearSearch = { albumSearchQuery = "" },
                     padding = gridPadding,
@@ -2169,7 +2234,7 @@ internal fun GalleryScaffold(
     }
 
     pendingDeleteItems?.let { items ->
-        val isInTrash = destination == 3 && librarySection == "trash"
+        val isInTrash = isTrashSelection
         val isLockedSection = isVaultActive
         val isPermanentMode = isInTrash || isLockedSection || settings.deleteMode == DeleteMode.PERMANENT
         var deletePermanently by remember { mutableStateOf(isPermanentMode) }
@@ -2363,7 +2428,7 @@ internal fun GalleryScaffold(
             !isFileSearching &&
             !isAlbumSearching &&
             !isVaultSearching &&
-            selectedAlbum == null &&
+            albumPage == AlbumPage.OVERVIEW && selectedAlbum == null &&
             activeAlbumGroup == null &&
             activeFolderCluster == null &&
             selectedLockedAlbum == null &&
@@ -2401,13 +2466,8 @@ internal fun GalleryScaffold(
     BackHandler(enabled = selectedIds.isEmpty() && destination == 3 && librarySection == null && isEditingLibraryOrder) {
         isEditingLibraryOrder = false
     }
-    BackHandler(enabled = selectedIds.isEmpty() && destination == 1 && selectedAlbum != null && !isFileSearching) {
-        selectedAlbumId = null
-        if (isFileSearching) { isFileSearching = false; fileSearchQuery = "" }
-    }
-    BackHandler(enabled = selectedIds.isEmpty() && destination == 1 && selectedAlbum == null && !isAlbumSearching && (activeAlbumGroup != null || activeFolderCluster != null)) {
-        selectedAlbumGroupId = null
-        selectedFolderClusterPath = null
+    BackHandler(enabled = selectedIds.isEmpty() && destination == 1 && inSubpage && !searching) {
+        leaveAlbumPage()
     }
     BackHandler(enabled = selectedIds.isEmpty() && isVaultActive && selectedLockedAlbum != null && !isVaultSearching) {
         selectedLockedAlbum = null
@@ -2533,7 +2593,7 @@ internal fun GalleryScaffold(
         val isViewingLocked = activeViewerSourceKey == "vault" || activeViewerSourceKey == "vault_tab" ||
             (activeViewerSourceKey == null && isVaultActive)
         val isViewingTrash = activeViewerSourceKey == "trash" ||
-            (activeViewerSourceKey == null && destination == 3 && librarySection == "trash")
+            (activeViewerSourceKey == "album" && isAlbumTrash) || (activeViewerSourceKey == null && isTrashSelection)
         val removeViewerItemAndAdvance: (MediaImage) -> Unit = { media ->
             val activeList = viewerImages ?: images
             val currentIndex = activeList.indexOfFirst { it.id == media.id }

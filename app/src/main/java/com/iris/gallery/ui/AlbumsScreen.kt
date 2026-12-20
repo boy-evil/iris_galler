@@ -902,7 +902,7 @@ internal fun AlbumGroupCoverPickerSheet(
 }
 
 @Composable
-private fun GroupCoverCollage(
+internal fun GroupCoverCollage(
     covers: List<MediaImage>,
     cornerStyle: CornerStyle,
     targetSizePx: Int,
@@ -1009,8 +1009,10 @@ private fun GroupCoverCollage(
 }
 
 @Composable
-fun AlbumsGrid(
+internal fun AlbumsGrid(
     images: List<MediaImage>,
+    overview: AlbumOverviewState? = null,
+    remainingOnly: Boolean = false,
     searchQuery: String = "",
     onClearSearch: () -> Unit = {},
     padding: PaddingValues,
@@ -1053,7 +1055,7 @@ fun AlbumsGrid(
     val currentCellSize by rememberUpdatedState(cellSize)
     val currentOnCellSizeChange by rememberUpdatedState(onCellSizeChange)
     val coroutineScope = rememberCoroutineScope()
-    var selectedCategory by remember { mutableStateOf(AlbumCategory.ALL) }
+    var selectedCategory by remember(overview != null, remainingOnly, isEditingOrder, activeGroup, activeCluster) { mutableStateOf(AlbumCategory.ALL) }
     var selectedAlbumForOptions by remember { mutableStateOf<MediaAlbum?>(null) }
     var selectedGroupForOptions by remember { mutableStateOf<AlbumDisplayItem.ManualGroup?>(null) }
     var coverPickerTargetGroup by remember { mutableStateOf<AlbumDisplayItem.ManualGroup?>(null) }
@@ -1108,7 +1110,7 @@ fun AlbumsGrid(
         }
     }
 
-    val displayItems: List<AlbumDisplayItem> = remember(
+    val sortedItems: List<AlbumDisplayItem> = remember(
         categorizedAlbums,
         albumGroups,
         activeGroup,
@@ -1164,6 +1166,9 @@ fun AlbumsGrid(
         }
     }
 
+    val displayItems = remember(sortedItems, remainingOnly) {
+        if (remainingOnly) splitAlbumFolders(sortedItems).other else sortedItems
+    }
     val globalSearchMedia = remember(images, searchQuery, globalAlbumSearch) {
         if (searchQuery.isBlank() || !globalAlbumSearch) emptyList()
         else filterMediaList(images, searchQuery)
@@ -1191,7 +1196,25 @@ fun AlbumsGrid(
         currentOnOrderChanged(order)
     }
 
-    Box(
+    if (overview != null) {
+        AlbumOverview(
+            overview, displayItems, cornerStyle, showCount, showLabels, padding,
+            onOpen = { entry ->
+                when (entry) {
+                    is AlbumDisplayItem.SingleAlbum -> onOpen(entry.album)
+                    is AlbumDisplayItem.SubfolderGroup -> onOpenFolderCluster?.invoke(entry.cluster)
+                    is AlbumDisplayItem.ManualGroup -> onOpenAlbumGroup?.invoke(entry.group)
+                }
+            },
+            onOptions = { entry ->
+                when (entry) {
+                    is AlbumDisplayItem.SingleAlbum -> selectedAlbumForOptions = entry.album
+                    is AlbumDisplayItem.ManualGroup -> selectedGroupForOptions = entry
+                    is AlbumDisplayItem.SubfolderGroup -> selectedAlbumForOptions = entry.cluster.directAlbum
+                }
+            },
+        )
+    } else Box(
         Modifier
             .fillMaxSize()
             .padding(start = startPadding, top = topPadding, end = endPadding, bottom = 0.dp)
@@ -1226,7 +1249,7 @@ fun AlbumsGrid(
             )
         }
         val targetThumbnailPx = remember(actualColumns) { getThumbnailTargetSizePx(actualColumns) }
-        val showChipsNow = showFilterChips && activeGroup == null && activeCluster == null && !isEditingOrder
+        val showChipsNow = showFilterChips && !remainingOnly && activeGroup == null && activeCluster == null && !isEditingOrder
 
         if (viewMode == AlbumsViewMode.LIST && searchQuery.isBlank()) {
             LazyColumn(

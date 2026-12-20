@@ -1,0 +1,33 @@
+<resources>
+    <string name="album_overview_all">全部照片</string>
+    <string name="album_overview_captures">截屏录屏</string>
+    <string name="album_overview_more">更多相册</string>
+    <string name="album_overview_other">其他相册</string>
+    <string name="album_overview_folders">全部相册</string>
+    <string name="album_overview_types">媒体分类</string>
+    <string name="album_overview_manage">照片整理</string>
+    <string name="album_overview_gif">GIF 格式</string>
+    <string name="album_overview_motion">动态照片</string>
+    <string name="album_overview_document">文档模式</string>
+    <string name="album_overview_hd">高清</string>
+    <string name="album_overview_panorama">全景照片</string>
+    <string name="album_overview_empty">暂无相关照片</string>
+    <string name="album_overview_hint">根据文件名和所在文件夹归类</string>
+    <string name="album_overview_hd_hint">筛选 800 万像素及以上的照片</string>
+    <string name="album_group_name_hint">相册组名称</string>
+    <string name="album_group_select_albums">选择相册（已选 %1$d 个）</string>
+    <string name="action_edit_group">编辑相册组</string>
+    <string name="action_rename_group">重命名相册组</string>
+    <string name="rename_group_desc">修改此相册组的显示名称</string>
+    <string name="action_ungroup_albums">解散相册组</string>
+    <string name="ungroup_albums_desc">解散后保留所有相册和照片</string>
+    <string name="action_add_to_group">添加到相册组</string>
+    <string name="add_to_group_desc">将这个相册归入自定义相册组</string>
+    <string name="action_remove_from_group">从“%1$s”中移出</string>
+    <string name="remove_from_group_desc">移出后可在全部相册中单独查看</string>
+    <string name="action_set_group_cover">设置相册组封面</string>
+    <string name="set_group_cover_desc">选择照片或视频作为相册组封面</string>
+    <string name="action_reset_group_cover">恢复拼图封面</string>
+    <string name="reset_group_cover_desc">自动组合多个相册的封面</string>
+    <string name="dialog_pick_group_cover_title">选择相册组封面</string>
+</resources>
